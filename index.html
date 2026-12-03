@@ -553,7 +553,7 @@
 
   <!-- 一起練 -->
   <div class="page" id="page-together">
-    <div class="page-title">一起練</div>
+    <div class="page-title">今日同行</div>
     <div id="together-content">
       <div class="loading-screen" style="min-height:200px;">
         <div class="spinner"></div>
@@ -590,7 +590,7 @@
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
         <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
       </svg>
-      一起練
+      今日同行
     </button>
     <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -1025,7 +1025,7 @@ async function renderTogether() {
     container.innerHTML = `
       <div class="card" style="text-align:center;padding:28px 20px;">
         <div style="font-size:60px;font-weight:800;color:var(--green);line-height:1;">${count}</div>
-        <div style="font-size:15px;color:var(--text-muted);margin-top:6px;">人今天和你一起練習</div>
+        <div style="font-size:15px;color:var(--text-muted);margin-top:6px;">人今天完成了練習</div>
         <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${formatDate(today)}</div>
       </div>
       <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:10px;">今日完成名單</div>
