@@ -10,7 +10,7 @@
 <title>航向你的 IKIGAI</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  
+
   :root {
     --green: #2d7a4f;
     --green-light: #e8f5ee;
@@ -42,38 +42,15 @@
     padding: 2rem;
     gap: 2rem;
   }
-  .login-logo {
-    font-size: 48px;
-  }
-  .login-title {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--green);
-    text-align: center;
-  }
-  .login-subtitle {
-    font-size: 15px;
-    color: var(--text-muted);
-    text-align: center;
-    line-height: 1.6;
-  }
+  .login-logo { font-size: 48px; }
+  .login-title { font-size: 28px; font-weight: 700; color: var(--green); text-align: center; }
+  .login-subtitle { font-size: 15px; color: var(--text-muted); text-align: center; line-height: 1.6; }
   .btn-google {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--white);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text);
-    cursor: pointer;
-    width: 100%;
-    max-width: 300px;
-    justify-content: center;
-    box-shadow: var(--shadow);
-    transition: background 0.15s;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px 24px; font-size: 16px; font-weight: 500; color: var(--text);
+    cursor: pointer; width: 100%; max-width: 300px; justify-content: center;
+    box-shadow: var(--shadow); transition: background 0.15s;
   }
   .btn-google:hover { background: var(--bg); }
   .btn-google svg { width: 20px; height: 20px; }
@@ -83,56 +60,28 @@
 
   /* ── 頂部 ── */
   .topbar {
-    background: var(--white);
-    padding: 16px 20px 12px;
+    background: var(--white); padding: 16px 20px 12px;
     border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .topbar-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--green);
-  }
+  .topbar-title { font-size: 18px; font-weight: 700; color: var(--green); }
   .topbar-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--green-light);
-    cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%;
+    overflow: hidden; background: var(--green-light); cursor: pointer;
   }
   .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
   /* ── 底部導航 ── */
   .bottomnav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--white);
-    border-top: 1px solid var(--border);
-    display: flex;
-    padding: 8px 0 env(safe-area-inset-bottom, 8px);
-    z-index: 100;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white); border-top: 1px solid var(--border);
+    display: flex; padding: 8px 0 env(safe-area-inset-bottom, 8px); z-index: 100;
   }
   .nav-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 6px 0;
-    cursor: pointer;
-    color: var(--text-muted);
-    font-size: 11px;
-    transition: color 0.15s;
-    border: none;
-    background: none;
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; padding: 6px 0; cursor: pointer; color: var(--text-muted);
+    font-size: 11px; transition: color 0.15s; border: none; background: none;
   }
   .nav-item.active { color: var(--green); }
   .nav-item svg { width: 22px; height: 22px; stroke-width: 1.8; }
@@ -143,355 +92,216 @@
 
   /* ── 卡片 ── */
   .card {
-    background: var(--white);
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    padding: 18px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 18px;
+    margin-bottom: 16px; box-shadow: var(--shadow);
   }
-  .card-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 12px;
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+  .card-label { font-size: 12px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.03em; margin-bottom: 6px; }
+
+  /* ── 廣場 ── */
+  .plaza-header {
+    padding: 4px 0 20px;
   }
-  .card-label {
-    font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    margin-bottom: 6px;
+  .plaza-greeting { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .plaza-sub { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+  .activity-card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--border); margin-bottom: 14px;
+    box-shadow: var(--shadow); overflow: hidden; cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .activity-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .activity-card-banner {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+    padding: 20px; color: var(--white);
+  }
+  .activity-card-emoji { font-size: 28px; margin-bottom: 8px; }
+  .activity-card-name { font-size: 18px; font-weight: 700; }
+  .activity-card-desc { font-size: 13px; opacity: 0.85; margin-top: 4px; line-height: 1.5; }
+  .activity-card-body { padding: 14px 18px; }
+  .activity-card-meta {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .activity-card-count { font-size: 13px; color: var(--text-muted); }
+  .activity-card-btn {
+    background: var(--green); color: var(--white);
+    border: none; border-radius: 8px; padding: 8px 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .activity-card-done-badge {
+    background: var(--green-light); color: var(--green);
+    border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600;
   }
 
   /* ── 今日練習頁 ── */
   .practice-header {
     background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 16px;
-    color: var(--white);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 16px; color: var(--white);
   }
   .practice-header-emoji { font-size: 32px; margin-bottom: 8px; }
   .practice-header-name { font-size: 20px; font-weight: 700; }
   .practice-header-day { font-size: 13px; opacity: 0.85; margin-top: 4px; }
 
-  /* ── 練習項目 ── */
+  /* ── 感恩區塊 ── */
+  .gratitude-block {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 10px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .gratitude-header {
+    padding: 14px 16px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+  .gratitude-emoji { font-size: 20px; }
+  .gratitude-label { font-size: 15px; font-weight: 500; flex: 1; }
+  .gratitude-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .gratitude-note-area {
+    display: none; padding: 0 16px 14px; border-top: 1px solid var(--border);
+  }
+  .gratitude-note-area.open { display: block; }
+  .gratitude-note-area textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    resize: none; min-height: 80px; color: var(--text);
+    background: var(--bg); margin-top: 10px; outline: none; line-height: 1.6;
+  }
+  .gratitude-note-area textarea:focus { border-color: var(--green); }
+
+  /* ── 練習區段標題 ── */
   .practice-section {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--green);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin: 20px 0 10px;
+    font-size: 12px; font-weight: 600; color: var(--green);
+    letter-spacing: 0.05em; text-transform: uppercase; margin: 20px 0 10px;
   }
 
+  /* ── 練習項目 ── */
   .practice-item {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 10px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow);
   }
   .practice-item-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer;
   }
   .practice-checkbox {
-    width: 22px;
-    height: 22px;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.15s;
+    width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s;
   }
-  .practice-checkbox.checked {
-    background: var(--green);
-    border-color: var(--green);
-  }
+  .practice-checkbox.checked { background: var(--green); border-color: var(--green); }
   .practice-checkbox.checked svg { display: block; }
-  .practice-checkbox svg {
-    display: none;
-    width: 13px;
-    height: 13px;
-    stroke: white;
-    stroke-width: 2.5;
-    fill: none;
-  }
-  .practice-item-text {
-    flex: 1;
-  }
-  .practice-item-label {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .practice-item-hint {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
+  .practice-checkbox svg { display: none; width: 13px; height: 13px; stroke: white; stroke-width: 2.5; fill: none; }
+  .practice-item-text { flex: 1; }
+  .practice-item-label { font-size: 15px; font-weight: 500; color: var(--text); }
+  .practice-item-hint { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
   .practice-expand-btn {
-    color: var(--text-muted);
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 2px;
+    color: var(--text-muted); font-size: 12px; display: flex; align-items: center; gap: 2px;
   }
-  .practice-expand-btn svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2;
-    transition: transform 0.2s;
-  }
+  .practice-expand-btn svg { width: 16px; height: 16px; stroke-width: 2; transition: transform 0.2s; }
   .practice-expand-btn.open svg { transform: rotate(180deg); }
-
-  .practice-note-area {
-    display: none;
-    padding: 0 16px 14px;
-    border-top: 1px solid var(--border);
-    margin-top: 0;
-  }
+  .practice-note-area { display: none; padding: 0 16px 14px; border-top: 1px solid var(--border); }
   .practice-note-area.open { display: block; }
   .practice-note-area textarea {
-    width: 100%;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-family: inherit;
-    resize: none;
-    min-height: 80px;
-    color: var(--text);
-    background: var(--bg);
-    margin-top: 10px;
-    outline: none;
-    line-height: 1.6;
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    resize: none; min-height: 80px; color: var(--text);
+    background: var(--bg); margin-top: 10px; outline: none; line-height: 1.6;
   }
-  .practice-note-area textarea:focus {
-    border-color: var(--green);
-  }
+  .practice-note-area textarea:focus { border-color: var(--green); }
   .practice-note-area textarea::placeholder { color: var(--text-muted); }
 
-  /* ── 완성 버튼 ── */
+  /* ── 完成按鈕 ── */
   .btn-complete {
-    width: 100%;
-    background: var(--green);
-    color: var(--white);
-    border: none;
-    border-radius: 10px;
-    padding: 16px;
-    font-size: 17px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: opacity 0.15s;
+    width: 100%; background: var(--green); color: var(--white);
+    border: none; border-radius: 10px; padding: 16px; font-size: 17px;
+    font-weight: 600; cursor: pointer; margin-top: 8px; transition: opacity 0.15s;
   }
   .btn-complete:hover { opacity: 0.9; }
   .btn-complete:disabled { opacity: 0.4; cursor: default; }
 
-  /* ── 완성 카드 ── */
+  /* ── 編輯按鈕 ── */
+  .btn-edit {
+    width: 100%; background: none; color: var(--green);
+    border: 1.5px solid var(--green); border-radius: 10px; padding: 12px; font-size: 15px;
+    font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.15s;
+  }
+  .btn-edit:hover { background: var(--green-light); }
+
+  /* ── 完成卡片 ── */
   .complete-card {
-    background: var(--green-light);
-    border: 1.5px solid var(--green);
-    border-radius: var(--radius);
-    padding: 24px 20px;
-    text-align: center;
-    margin-bottom: 16px;
+    background: var(--green-light); border: 1.5px solid var(--green);
+    border-radius: var(--radius); padding: 24px 20px; text-align: center; margin-bottom: 16px;
   }
   .complete-card-emoji { font-size: 40px; margin-bottom: 10px; }
   .complete-card-title { font-size: 20px; font-weight: 700; color: var(--green); }
   .complete-card-count { font-size: 15px; color: var(--green); margin-top: 6px; opacity: 0.8; }
 
-  /* ── 나의 연습 (기록) ── */
+  /* ── 我的紀錄 ── */
   .record-day {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-    box-shadow: var(--shadow);
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow);
   }
   .record-day-date { font-size: 13px; color: var(--text-muted); font-weight: 500; }
   .record-day-items { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .record-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 14px;
-  }
+  .record-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; }
   .record-item-check { color: var(--green); font-size: 15px; flex-shrink: 0; }
   .record-item-name { font-weight: 500; color: var(--text); }
   .record-item-note { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
-  .streak-bar {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
+  .streak-bar { display: flex; gap: 6px; margin-bottom: 16px; }
   .streak-dot {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 500;
+    width: 32px; height: 32px; border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-muted); font-weight: 500;
   }
   .streak-dot.done { background: var(--green); color: var(--white); }
 
-  /* ── 一起練人數 ── */
-  .together-count {
-    text-align: center;
-    padding: 32px 20px;
-  }
-  .together-number {
-    font-size: 72px;
-    font-weight: 800;
-    color: var(--green);
-    line-height: 1;
-  }
-  .together-label { font-size: 16px; color: var(--text-muted); margin-top: 8px; }
-  .together-date { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
-
-  .together-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 16px;
-  }
+  /* ── 今日同行 ── */
+  .together-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
   .together-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
   }
   .together-item-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--green-light);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--green);
-    flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+    background: var(--green-light); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600; color: var(--green); flex-shrink: 0;
   }
   .together-item-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .together-item-name { font-size: 14px; font-weight: 500; }
-  .together-item-time { font-size: 12px; color: var(--text-muted); margin-left: auto; }
 
   /* ── 個人設定 ── */
-  .profile-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 24px;
-  }
+  .profile-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
   .profile-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--green-light);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--green);
+    width: 60px; height: 60px; border-radius: 50%; overflow: hidden;
+    background: var(--green-light); display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: var(--green);
   }
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .profile-name { font-size: 18px; font-weight: 700; }
   .profile-email { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-
   .settings-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 15px;
   }
   .settings-row:last-child { border-bottom: none; }
-  .settings-row-label { color: var(--text); }
   .settings-row-value { color: var(--text-muted); font-size: 14px; }
-
   .btn-logout {
-    width: 100%;
-    background: none;
-    border: 1.5px solid #ef4444;
-    border-radius: 10px;
-    padding: 14px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #ef4444;
-    cursor: pointer;
-    margin-top: 24px;
+    width: 100%; background: none; border: 1.5px solid #ef4444; border-radius: 10px;
+    padding: 14px; font-size: 15px; font-weight: 600; color: #ef4444; cursor: pointer; margin-top: 24px;
   }
 
-  /* ── 載入中 ── */
+  /* ── 通用 ── */
   .loading-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 16px;
+    min-height: 100vh; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 16px;
   }
   .spinner {
-    width: 36px;
-    height: 36px;
-    border: 3px solid var(--border);
-    border-top-color: var(--green);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    width: 36px; height: 36px; border: 3px solid var(--border);
+    border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-muted);
-    font-size: 15px;
-  }
-
-  .page-title {
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 20px;
-    color: var(--text);
-  }
-
-  .today-done-banner {
-    background: var(--green-light);
-    border: 1px solid var(--green);
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 14px;
-    color: var(--green);
-    font-weight: 500;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 15px; }
+  .page-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
 </style>
 </head>
 <body>
@@ -532,12 +342,17 @@
     </div>
   </div>
 
+  <!-- 廣場 -->
+  <div class="page active" id="page-plaza">
+    <div id="plaza-content">
+      <div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>
+    </div>
+  </div>
+
   <!-- 今日練習 -->
-  <div class="page active" id="page-today">
+  <div class="page" id="page-today">
     <div id="today-content">
-      <div class="loading-screen" style="min-height:200px;">
-        <div class="spinner"></div>
-      </div>
+      <div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>
     </div>
   </div>
 
@@ -545,19 +360,15 @@
   <div class="page" id="page-records">
     <div class="page-title">我的紀錄</div>
     <div id="records-content">
-      <div class="loading-screen" style="min-height:200px;">
-        <div class="spinner"></div>
-      </div>
+      <div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>
     </div>
   </div>
 
-  <!-- 一起練 -->
+  <!-- 今日同行 -->
   <div class="page" id="page-together">
     <div class="page-title">今日同行</div>
     <div id="together-content">
-      <div class="loading-screen" style="min-height:200px;">
-        <div class="spinner"></div>
-      </div>
+      <div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>
     </div>
   </div>
 
@@ -565,35 +376,33 @@
   <div class="page" id="page-profile">
     <div class="page-title">我的</div>
     <div id="profile-content">
-      <div class="loading-screen" style="min-height:200px;">
-        <div class="spinner"></div>
-      </div>
+      <div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>
     </div>
   </div>
 
   <!-- 底部導航 -->
   <nav class="bottomnav">
-    <button class="nav-item active" id="nav-today" onclick="switchPage('today')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+    <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
       </svg>
-      今日練習
+      廣場
     </button>
     <button class="nav-item" id="nav-records" onclick="switchPage('records')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
       </svg>
       我的紀錄
     </button>
     <button class="nav-item" id="nav-together" onclick="switchPage('together')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
         <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
       </svg>
       今日同行
     </button>
     <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
       </svg>
       我的
@@ -607,7 +416,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, query, where,
-  orderBy, getDocs, serverTimestamp, increment, updateDoc }
+  orderBy, getDocs, serverTimestamp, increment }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // ── Firebase 設定 ──
@@ -625,29 +434,47 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-// ── 正念練習定義 ──
-const PRACTICE_ID = "mindfulness-v1";
-const PRACTICE_NAME = "每日正念觀察";
+// ── 活動定義（廣場資料，未來可移到 Firestore）──
+const ACTIVITIES = [
+  {
+    id: "mindfulness-v1",
+    emoji: "🌿",
+    name: "每日正念觀察",
+    desc: "從感官出發，觀察今天的內在輸入與輸出",
+    open: true,
+  }
+];
+
+// ── 正念練習項目（含感恩） ──
+const GRATITUDE_ITEM = {
+  id: "gratitude",
+  emoji: "🙏",
+  label: "每日感恩",
+  hint: "今天有什麼值得感謝的？",
+  isGratitude: true,
+};
 
 const ITEMS = [
-  // 輸入面向
-  { id: "touch",  group: "input",  emoji: "🤲", label: "觸覺", hint: "今天皮膚有哪些感受？" },
-  { id: "sound",  group: "input",  emoji: "👂", label: "聽覺", hint: "今天聽到了哪些聲音？" },
-  { id: "sight",  group: "input",  emoji: "👁", label: "視覺", hint: "今天看見哪些東西？" },
-  { id: "taste",  group: "input",  emoji: "👅", label: "味覺", hint: "今天感受到哪些味道？" },
-  { id: "body",   group: "input",  emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
-  // 輸出面向
-  { id: "speech", group: "output", emoji: "💬", label: "語言", hint: "說了什麼話？" },
-  { id: "action", group: "output", emoji: "🙌", label: "行為", hint: "做了什麼事？" },
-  { id: "thought",group: "output", emoji: "🧠", label: "念頭", hint: "腦中的想法是什麼？" },
+  { id: "touch",   group: "input",  emoji: "🤲", label: "觸覺",      hint: "今天皮膚有哪些感受？" },
+  { id: "sound",   group: "input",  emoji: "👂", label: "聽覺",      hint: "今天聽到了哪些聲音？" },
+  { id: "sight",   group: "input",  emoji: "👁",  label: "視覺",      hint: "今天看見哪些東西？" },
+  { id: "taste",   group: "input",  emoji: "👅", label: "味覺",      hint: "今天感受到哪些味道？" },
+  { id: "body",    group: "input",  emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
+  { id: "speech",  group: "output", emoji: "💬", label: "語言",      hint: "說了什麼話？" },
+  { id: "action",  group: "output", emoji: "🙌", label: "行為",      hint: "做了什麼事？" },
+  { id: "thought", group: "output", emoji: "🧠", label: "念頭",      hint: "腦中的想法是什麼？" },
 ];
+
+const ALL_ITEMS = [GRATITUDE_ITEM, ...ITEMS];
 
 // ── 狀態 ──
 let currentUser = null;
-let todayChecked = {}; // { itemId: true/false }
-let todayNotes = {};   // { itemId: "..." }
+let todayChecked = {};
+let todayNotes = {};
 let todayCompleted = false;
+let isEditing = false;
 let expandedItem = null;
+let gratitudeOpen = false;
 
 // ── 工具函式 ──
 function getTodayKey() {
@@ -672,6 +499,7 @@ window.switchPage = function(page) {
   document.getElementById(`page-${page}`).classList.add('active');
   document.getElementById(`nav-${page}`)?.classList.add('active');
 
+  if (page === 'plaza') renderPlaza();
   if (page === 'today') renderToday();
   if (page === 'records') renderRecords();
   if (page === 'together') renderTogether();
@@ -695,14 +523,12 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
 
-    // 更新大頭貼
     if (user.photoURL) {
       const img = document.getElementById('topbar-avatar-img');
       img.src = user.photoURL;
       img.style.display = 'block';
     }
 
-    // 建立/更新用戶資料
     await setDoc(doc(db, 'users', user.uid), {
       name: user.displayName || '練習者',
       email: user.email,
@@ -710,9 +536,8 @@ onAuthStateChanged(auth, async (user) => {
       updatedAt: serverTimestamp()
     }, { merge: true });
 
-    // 載入今日狀態
     await loadTodayState();
-    renderToday();
+    renderPlaza();
   } else {
     currentUser = null;
     document.getElementById('login-screen').style.display = 'flex';
@@ -736,26 +561,87 @@ async function loadTodayState() {
     todayNotes = {};
     todayCompleted = false;
   }
+  isEditing = false;
 }
+
+// ── 渲染廣場 ──
+async function renderPlaza() {
+  const container = document.getElementById('plaza-content');
+  const name = currentUser?.displayName?.split(' ')[0] || '練習者';
+  const today = getTodayKey();
+
+  let countMap = {};
+  try {
+    const snap = await getDoc(doc(db, 'dailyCounts', today));
+    if (snap.exists()) countMap[today] = snap.data().count || 0;
+  } catch(e) {}
+
+  const activitiesHtml = ACTIVITIES.map(act => {
+    const count = countMap[today] || 0;
+    const done = todayCompleted;
+    return `
+      <div class="activity-card" onclick="goToActivity('${act.id}')">
+        <div class="activity-card-banner">
+          <div class="activity-card-emoji">${act.emoji}</div>
+          <div class="activity-card-name">${act.name}</div>
+          <div class="activity-card-desc">${act.desc}</div>
+        </div>
+        <div class="activity-card-body">
+          <div class="activity-card-meta">
+            <div class="activity-card-count">今天 ${count} 人完成</div>
+            ${done
+              ? `<div class="activity-card-done-badge">✓ 今日已完成</div>`
+              : `<button class="activity-card-btn" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`
+            }
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="plaza-header">
+      <div class="plaza-greeting">嗨，${name} 👋</div>
+      <div class="plaza-sub">${formatDate(today)} · 選一個練習開始今天</div>
+    </div>
+    ${activitiesHtml}
+  `;
+}
+
+window.goToActivity = function(activityId) {
+  switchPage('today');
+};
 
 // ── 渲染今日練習 ──
 function renderToday() {
   const container = document.getElementById('today-content');
   const today = getTodayKey();
 
-  if (todayCompleted) {
+  if (todayCompleted && !isEditing) {
+    // 完成畫面（可編輯）
+    const gratNote = todayNotes['gratitude'];
+    const observedItems = ALL_ITEMS.filter(item =>
+      item.id !== 'gratitude' && (todayChecked[item.id] || todayNotes[item.id])
+    );
+
     container.innerHTML = `
       <div class="complete-card">
         <div class="complete-card-emoji">🎉</div>
         <div class="complete-card-title">今日練習完成！</div>
         <div class="complete-card-count" id="today-count-text">計算同行人數中⋯</div>
       </div>
+
+      ${gratNote ? `
+      <div class="card">
+        <div class="card-title">🙏 今日感恩</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.6;">${gratNote}</div>
+      </div>` : ''}
+
+      ${observedItems.length > 0 ? `
       <div class="card">
         <div class="card-title">今天的觀察</div>
-        ${ITEMS.map(item => {
+        ${observedItems.map(item => {
           const checked = todayChecked[item.id];
           const note = todayNotes[item.id];
-          if (!checked && !note) return '';
           return `
             <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
               <span style="font-size:18px;flex-shrink:0">${item.emoji}</span>
@@ -765,9 +651,11 @@ function renderToday() {
               </div>
             </div>`;
         }).join('')}
-      </div>`;
+      </div>` : ''}
 
-    // 取得今日完成人數
+      <button class="btn-edit" onclick="startEditing()">編輯今日紀錄</button>
+    `;
+
     getTodayCount().then(count => {
       const el = document.getElementById('today-count-text');
       if (el) el.textContent = `今天有 ${count} 人和你一起完成了練習`;
@@ -775,15 +663,17 @@ function renderToday() {
     return;
   }
 
-  // 未完成狀態
+  // 練習填寫畫面（新填 or 編輯中）
   const checkedCount = Object.values(todayChecked).filter(Boolean).length;
 
   container.innerHTML = `
     <div class="practice-header">
       <div class="practice-header-emoji">🌿</div>
-      <div class="practice-header-name">${PRACTICE_NAME}</div>
+      <div class="practice-header-name">每日正念觀察</div>
       <div class="practice-header-day">${formatDate(today)} · 任意觀察，可打勾，也可以記下來</div>
     </div>
+
+    ${renderGratitudeBlock()}
 
     <div class="practice-section">感官輸入</div>
     ${renderItems('input')}
@@ -792,14 +682,28 @@ function renderToday() {
     ${renderItems('output')}
 
     <button class="btn-complete" id="btn-complete-today" onclick="completeToday()">
-      完成今日練習
+      ${isEditing ? '儲存修改' : '完成今日練習'}
     </button>
-    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;">
+    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;" id="checked-hint">
       已觀察 ${checkedCount} 個面向
     </div>
+    ${isEditing ? `<button class="btn-edit" style="margin-top:8px;" onclick="cancelEditing()">取消</button>` : ''}
   `;
 
-  // 綁定事件
+  // 感恩區塊事件
+  document.getElementById('gratitude-header')?.addEventListener('click', () => {
+    gratitudeOpen = !gratitudeOpen;
+    const area = document.getElementById('gratitude-note-area');
+    if (area) area.classList.toggle('open', gratitudeOpen);
+  });
+  const gratTextarea = document.getElementById('gratitude-textarea');
+  if (gratTextarea) {
+    gratTextarea.value = todayNotes['gratitude'] || '';
+    gratTextarea.oninput = () => { todayNotes['gratitude'] = gratTextarea.value; };
+    if (gratitudeOpen) document.getElementById('gratitude-note-area')?.classList.add('open');
+  }
+
+  // 練習項目事件
   ITEMS.forEach(item => {
     const header = document.getElementById(`item-header-${item.id}`);
     if (header) header.onclick = () => toggleItem(item.id);
@@ -813,12 +717,32 @@ function renderToday() {
       textarea.oninput = () => { todayNotes[item.id] = textarea.value; };
     }
 
-    // 恢復展開狀態
     if (expandedItem === item.id) {
       document.getElementById(`note-area-${item.id}`)?.classList.add('open');
       document.getElementById(`expand-btn-${item.id}`)?.classList.add('open');
     }
   });
+}
+
+function renderGratitudeBlock() {
+  const note = todayNotes['gratitude'] || '';
+  return `
+    <div class="gratitude-block">
+      <div class="gratitude-header" id="gratitude-header">
+        <div class="gratitude-emoji">🙏</div>
+        <div class="gratitude-label">
+          <div style="font-size:15px;font-weight:500;">每日感恩</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="18" height="18" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+      <div class="gratitude-note-area ${gratitudeOpen ? 'open' : ''}" id="gratitude-note-area">
+        <textarea id="gratitude-textarea" placeholder="寫下今天感謝的人事物⋯">${note}</textarea>
+      </div>
+    </div>
+  `;
 }
 
 function renderItems(group) {
@@ -854,7 +778,7 @@ window.toggleItem = function(itemId) {
     else cb.classList.remove('checked');
   }
   const checkedCount = Object.values(todayChecked).filter(Boolean).length;
-  const hint = document.querySelector('#btn-complete-today + div');
+  const hint = document.getElementById('checked-hint');
   if (hint) hint.textContent = `已觀察 ${checkedCount} 個面向`;
 };
 
@@ -868,7 +792,17 @@ window.toggleExpand = function(itemId) {
   expandedItem = isOpen ? null : itemId;
 };
 
-// ── 完成今日練習 ──
+window.startEditing = function() {
+  isEditing = true;
+  renderToday();
+};
+
+window.cancelEditing = function() {
+  isEditing = false;
+  loadTodayState().then(() => renderToday());
+};
+
+// ── 完成 / 儲存 ──
 window.completeToday = async function() {
   const btn = document.getElementById('btn-complete-today');
   if (btn) { btn.disabled = true; btn.textContent = '儲存中⋯'; }
@@ -876,21 +810,21 @@ window.completeToday = async function() {
   const today = getTodayKey();
   const hasAnyCheck = Object.values(todayChecked).some(Boolean);
   const hasAnyNote = Object.values(todayNotes).some(v => v && v.trim());
+  const wasCompleted = todayCompleted;
 
   if (!hasAnyCheck && !hasAnyNote) {
     if (!confirm('還沒有任何觀察，確定要完成今日練習嗎？')) {
-      if (btn) { btn.disabled = false; btn.textContent = '完成今日練習'; }
+      if (btn) { btn.disabled = false; btn.textContent = isEditing ? '儲存修改' : '完成今日練習'; }
       return;
     }
   }
 
   try {
-    // 儲存打卡紀錄
     await setDoc(doc(db, 'checkins', `${currentUser.uid}_${today}`), {
       uid: currentUser.uid,
       name: currentUser.displayName || '練習者',
       photoURL: currentUser.photoURL || '',
-      practiceId: PRACTICE_ID,
+      practiceId: 'mindfulness-v1',
       date: today,
       checked: todayChecked,
       notes: todayNotes,
@@ -898,15 +832,17 @@ window.completeToday = async function() {
       completedAt: serverTimestamp()
     });
 
-    // 更新今日計數
-    const countRef = doc(db, 'dailyCounts', today);
-    await setDoc(countRef, { count: increment(1), date: today }, { merge: true });
+    // 只有第一次完成才計數
+    if (!wasCompleted) {
+      await setDoc(doc(db, 'dailyCounts', today), { count: increment(1), date: today }, { merge: true });
+    }
 
     todayCompleted = true;
+    isEditing = false;
     renderToday();
   } catch (e) {
     alert('儲存失敗：' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = '完成今日練習'; }
+    if (btn) { btn.disabled = false; btn.textContent = isEditing ? '儲存修改' : '完成今日練習'; }
   }
 };
 
@@ -924,7 +860,6 @@ async function getTodayCount() {
 async function renderRecords() {
   const container = document.getElementById('records-content');
   container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
-
   if (!currentUser) return;
 
   try {
@@ -942,7 +877,6 @@ async function renderRecords() {
       return;
     }
 
-    // 連續天數視覺化（最近 7 天）
     const last7 = [];
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
@@ -961,15 +895,26 @@ async function renderRecords() {
       </div>`;
 
     const listHtml = records.slice(0, 30).map(r => {
+      const gratNote = r.notes?.['gratitude'];
       const checkedItems = ITEMS.filter(item => r.checked?.[item.id]);
       const noteItems = ITEMS.filter(item => r.notes?.[item.id]);
+      const shownItems = [...new Set([...checkedItems, ...noteItems])];
+
       return `
         <div class="record-day">
           <div class="record-day-date">${formatDate(r.date)}</div>
           <div class="record-day-items">
-            ${checkedItems.length === 0 && noteItems.length === 0
+            ${gratNote ? `
+              <div class="record-item">
+                <span class="record-item-check">🙏</span>
+                <div>
+                  <div class="record-item-name">每日感恩</div>
+                  <div class="record-item-note">${gratNote}</div>
+                </div>
+              </div>` : ''}
+            ${shownItems.length === 0 && !gratNote
               ? '<div style="font-size:13px;color:var(--text-muted);">完成打卡</div>'
-              : [...new Set([...checkedItems, ...noteItems])].map(item => `
+              : shownItems.map(item => `
                 <div class="record-item">
                   <span class="record-item-check">${item.emoji}</span>
                   <div>
@@ -988,7 +933,7 @@ async function renderRecords() {
   }
 }
 
-// ── 渲染一起練 ──
+// ── 渲染今日同行 ──
 async function renderTogether() {
   const container = document.getElementById('together-content');
   container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
@@ -997,7 +942,6 @@ async function renderTogether() {
     const today = getTodayKey();
     const count = await getTodayCount();
 
-    // 取得今日完成的人（最多顯示 20 人）
     const q = query(
       collection(db, 'checkins'),
       where('date', '==', today),
