@@ -653,7 +653,8 @@ function renderToday() {
         }).join('')}
       </div>` : ''}
 
-      <button class="btn-edit" onclick="startEditing()">編輯今日紀錄</button>
+      <button class="btn-edit" onclick="copyTodayRecord()" id="btn-copy-record" style="margin-bottom:0;">複製今日紀錄</button>
+      <button class="btn-edit" onclick="startEditing()" style="border-color:var(--border);color:var(--text-muted);">編輯今日紀錄</button>
     `;
 
     getTodayCount().then(count => {
@@ -705,21 +706,31 @@ function renderToday() {
 
   // 練習項目事件
   ITEMS.forEach(item => {
-    const header = document.getElementById(`item-header-${item.id}`);
-    if (header) header.onclick = () => toggleItem(item.id);
-
-    const expandBtn = document.getElementById(`expand-btn-${item.id}`);
-    if (expandBtn) expandBtn.onclick = (e) => { e.stopPropagation(); toggleExpand(item.id); };
-
     const textarea = document.getElementById(`note-${item.id}`);
     if (textarea) {
       textarea.value = todayNotes[item.id] || '';
       textarea.oninput = () => { todayNotes[item.id] = textarea.value; };
     }
 
-    if (expandedItem === item.id) {
-      document.getElementById(`note-area-${item.id}`)?.classList.add('open');
-      document.getElementById(`expand-btn-${item.id}`)?.classList.add('open');
+    if (item.group === 'output') {
+      // 內在輸出：整個 header 點擊展開
+      const header = document.getElementById(`item-header-${item.id}`);
+      if (header) header.onclick = () => toggleExpand(item.id);
+      if (expandedItem === item.id) {
+        document.getElementById(`note-area-${item.id}`)?.classList.add('open');
+      }
+    } else {
+      // 感官輸入：header 點擊 = 打勾，expand 按鈕展開
+      const header = document.getElementById(`item-header-${item.id}`);
+      if (header) header.onclick = () => toggleItem(item.id);
+
+      const expandBtn = document.getElementById(`expand-btn-${item.id}`);
+      if (expandBtn) expandBtn.onclick = (e) => { e.stopPropagation(); toggleExpand(item.id); };
+
+      if (expandedItem === item.id) {
+        document.getElementById(`note-area-${item.id}`)?.classList.add('open');
+        document.getElementById(`expand-btn-${item.id}`)?.classList.add('open');
+      }
     }
   });
 }
@@ -734,7 +745,8 @@ function renderGratitudeBlock() {
           <div style="font-size:15px;font-weight:500;">每日感恩</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div>
         </div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="18" height="18" stroke-width="2">
+        <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </div>
@@ -748,6 +760,27 @@ function renderGratitudeBlock() {
 function renderItems(group) {
   return ITEMS.filter(i => i.group === group).map(item => {
     const checked = todayChecked[item.id];
+    if (group === 'output') {
+      // 內在輸出：無 checkbox，純文字展開（同感恩樣式）
+      return `
+        <div class="gratitude-block">
+          <div class="gratitude-header" id="item-header-${item.id}">
+            <div class="gratitude-emoji">${item.emoji}</div>
+            <div class="gratitude-label">
+              <div style="font-size:15px;font-weight:500;">${item.label}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>
+            </div>
+            <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;" id="expand-arrow-${item.id}">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="gratitude-note-area" id="note-area-${item.id}">
+            <textarea id="note-${item.id}" placeholder="寫下今天觀察到的⋯"></textarea>
+          </div>
+        </div>`;
+    }
+    // 感官輸入：保留 checkbox
     return `
       <div class="practice-item">
         <div class="practice-item-header" id="item-header-${item.id}">
@@ -759,7 +792,7 @@ function renderItems(group) {
             <div class="practice-item-hint">${item.hint}</div>
           </div>
           <button class="practice-expand-btn" id="expand-btn-${item.id}">
-            記下來
+            點擊記錄
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
         </div>
@@ -800,6 +833,48 @@ window.startEditing = function() {
 window.cancelEditing = function() {
   isEditing = false;
   loadTodayState().then(() => renderToday());
+};
+
+window.copyTodayRecord = function() {
+  const today = getTodayKey();
+  let lines = [`📅 ${formatDate(today)} 正念練習紀錄\n`];
+
+  const gratNote = todayNotes['gratitude'];
+  if (gratNote && gratNote.trim()) {
+    lines.push(`🙏 每日感恩\n${gratNote.trim()}\n`);
+  }
+
+  const inputItems = ITEMS.filter(i => i.group === 'input' && (todayChecked[i.id] || todayNotes[i.id]));
+  if (inputItems.length > 0) {
+    lines.push('【感官輸入】');
+    inputItems.forEach(item => {
+      const note = todayNotes[item.id];
+      lines.push(`${item.emoji} ${item.label}${todayChecked[item.id] ? ' ✓' : ''}${note ? '\n' + note.trim() : ''}`);
+    });
+    lines.push('');
+  }
+
+  const outputItems = ITEMS.filter(i => i.group === 'output' && todayNotes[i.id]);
+  if (outputItems.length > 0) {
+    lines.push('【內在輸出】');
+    outputItems.forEach(item => {
+      lines.push(`${item.emoji} ${item.label}\n${todayNotes[item.id].trim()}`);
+    });
+    lines.push('');
+  }
+
+  lines.push('——\n航向你的 IKIGAI');
+
+  const text = lines.join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('btn-copy-record');
+    if (btn) {
+      btn.textContent = '✓ 已複製';
+      setTimeout(() => { btn.textContent = '複製今日紀錄'; }, 2000);
+    }
+  }).catch(() => {
+    alert(text);
+  });
 };
 
 // ── 完成 / 儲存 ──
