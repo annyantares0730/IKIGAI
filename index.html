@@ -600,8 +600,8 @@ function offsetDate(dateKey, days) {
 }
 // 是否為「今天」（依 noon 邊界）
 function isToday(dateKey) { return dateKey === getTodayKey(); }
-// 是否可以再往前（最多7天前）
-function canGoBack(dateKey) { return offsetDate(getTodayKey(), -7) < dateKey; }
+// 往前無限制
+function canGoBack(dateKey) { return true; }
 // 是否可以再往後
 function canGoForward(dateKey) { return dateKey < getTodayKey(); }
 function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
