@@ -13,6 +13,7 @@
 :root {
   --green: #2d7a4f; --green-light: #e8f5ee; --green-mid: #4a9e6b;
   --blue: #2d5a8a; --blue-light: #e8f0f8; --blue-mid: #4a7ab0;
+  --orange: #b85c1a; --orange-light: #fdf0e8; --orange-mid: #d4793a;
   --text: #1a1a1a; --text-muted: #6b7280; --border: #e5e7eb;
   --bg: #f9fafb; --white: #ffffff; --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
@@ -50,22 +51,26 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .plaza-sub { font-size:14px; color:var(--text-muted); line-height:1.5; }
 .activity-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; cursor:pointer; }
 .activity-card-banner { padding:20px; color:var(--white); }
-.activity-card-banner.green { background:linear-gradient(135deg,var(--green) 0%,var(--green-mid) 100%); }
-.activity-card-banner.blue  { background:linear-gradient(135deg,var(--blue)  0%,var(--blue-mid)  100%); }
+.activity-card-banner.green  { background:linear-gradient(135deg,var(--green)  0%,var(--green-mid)  100%); }
+.activity-card-banner.blue   { background:linear-gradient(135deg,var(--blue)   0%,var(--blue-mid)   100%); }
+.activity-card-banner.orange { background:linear-gradient(135deg,var(--orange) 0%,var(--orange-mid) 100%); }
 .activity-card-emoji { font-size:28px; margin-bottom:8px; }
 .activity-card-name { font-size:18px; font-weight:700; }
 .activity-card-desc { font-size:13px; opacity:.85; margin-top:4px; line-height:1.5; }
 .activity-card-body { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; }
 .activity-card-count { font-size:13px; color:var(--text-muted); }
 .activity-card-btn { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer; }
-.activity-card-btn.blue { background:var(--blue); }
+.activity-card-btn.blue   { background:var(--blue); }
+.activity-card-btn.orange { background:var(--orange); }
 .activity-card-done-badge { background:var(--green-light); color:var(--green); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; }
-.activity-card-done-badge.blue { background:var(--blue-light); color:var(--blue); }
+.activity-card-done-badge.blue   { background:var(--blue-light);   color:var(--blue); }
+.activity-card-done-badge.orange { background:var(--orange-light); color:var(--orange); }
 
 /* 今日練習 - 正念 */
 .practice-header { border-radius:var(--radius); padding:20px; margin-bottom:16px; color:var(--white); }
-.practice-header.green { background:linear-gradient(135deg,var(--green) 0%,var(--green-mid) 100%); }
-.practice-header.blue  { background:linear-gradient(135deg,var(--blue)  0%,var(--blue-mid)  100%); }
+.practice-header.green  { background:linear-gradient(135deg,var(--green)  0%,var(--green-mid)  100%); }
+.practice-header.blue   { background:linear-gradient(135deg,var(--blue)   0%,var(--blue-mid)   100%); }
+.practice-header.orange { background:linear-gradient(135deg,var(--orange) 0%,var(--orange-mid) 100%); }
 .practice-header-emoji { font-size:32px; margin-bottom:8px; }
 .practice-header-name { font-size:20px; font-weight:700; }
 .practice-header-day { font-size:13px; opacity:.85; margin-top:4px; }
@@ -126,25 +131,67 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .review-field textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; resize:none; min-height:72px; color:var(--text); background:var(--bg); outline:none; line-height:1.6; }
 .review-field textarea:focus { border-color:var(--blue); }
 
+/* 能量紀錄 */
+.energy-entry-form { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
+.energy-time-label { font-size:22px; font-weight:800; color:var(--orange); margin-bottom:4px; }
+.energy-time-sub { font-size:12px; color:var(--text-muted); margin-bottom:14px; }
+.energy-event-input { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; color:var(--text); background:var(--bg); outline:none; margin-bottom:14px; }
+.energy-event-input:focus { border-color:var(--orange); }
+.energy-sliders { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.energy-slider-group label { font-size:12px; font-weight:700; letter-spacing:.5px; display:block; margin-bottom:6px; }
+.energy-slider-group.in  label { color:#2d7a5a; }
+.energy-slider-group.out label { color:#c9843a; }
+.energy-slider-wrap { display:flex; align-items:center; gap:8px; }
+.energy-slider-wrap input[type=range] { flex:1; accent-color:var(--orange); height:4px; }
+.energy-score-badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; flex-shrink:0; }
+.energy-score-badge.in  { background:#e8f5ee; color:#2d7a5a; }
+.energy-score-badge.out { background:#fdf0e8; color:#c9843a; }
+.energy-log-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.energy-log-row:last-child { border-bottom:none; }
+.energy-log-time { font-size:14px; font-weight:700; color:var(--orange); width:44px; flex-shrink:0; }
+.energy-log-event { flex:1; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.energy-log-scores { display:flex; gap:6px; flex-shrink:0; }
+.energy-log-score { font-size:12px; font-weight:700; padding:3px 7px; border-radius:12px; }
+.energy-log-score.in  { background:#e8f5ee; color:#2d7a5a; }
+.energy-log-score.out { background:#fdf0e8; color:#c9843a; }
+/* 能量週/月檢視 */
+.energy-view-tabs { display:flex; gap:0; margin-bottom:16px; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.energy-view-tab { flex:1; padding:9px 0; text-align:center; font-size:13px; font-weight:600; background:none; border:none; cursor:pointer; color:var(--text-muted); }
+.energy-view-tab.active { background:var(--orange); color:var(--white); }
+.energy-chart-row { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+.energy-chart-day { font-size:11px; color:var(--text-muted); width:24px; flex-shrink:0; text-align:right; }
+.energy-bar-wrap { flex:1; display:flex; gap:2px; height:14px; border-radius:4px; overflow:hidden; }
+.energy-bar-in  { background:#4a9e6b; border-radius:4px 0 0 4px; min-width:2px; }
+.energy-bar-out { background:#d4793a; border-radius:0 4px 4px 0; min-width:2px; }
+.energy-chart-avg { font-size:11px; color:var(--text-muted); width:36px; flex-shrink:0; text-align:right; }
+.energy-day-pill { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; padding:8px 10px; cursor:pointer; border:1.5px solid var(--border); background:var(--white); font-size:12px; gap:4px; }
+.energy-day-pill.has-data { border-color:var(--orange); }
+.energy-day-pill.selected { background:var(--orange); color:var(--white); border-color:var(--orange); }
+.energy-days-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:14px; }
+
 /* 完成畫面 */
 .complete-card { border-radius:var(--radius); padding:24px 20px; text-align:center; margin-bottom:16px; }
-.complete-card.green { background:var(--green-light); border:1.5px solid var(--green); }
-.complete-card.blue  { background:var(--blue-light);  border:1.5px solid var(--blue); }
+.complete-card.green  { background:var(--green-light);  border:1.5px solid var(--green); }
+.complete-card.blue   { background:var(--blue-light);   border:1.5px solid var(--blue); }
+.complete-card.orange { background:var(--orange-light); border:1.5px solid var(--orange); }
 .complete-card-emoji { font-size:40px; margin-bottom:10px; }
 .complete-card-title { font-size:20px; font-weight:700; }
-.complete-card.green .complete-card-title { color:var(--green); }
-.complete-card.blue  .complete-card-title { color:var(--blue); }
+.complete-card.green  .complete-card-title { color:var(--green); }
+.complete-card.blue   .complete-card-title { color:var(--blue); }
+.complete-card.orange .complete-card-title { color:var(--orange); }
 .complete-card-count { font-size:15px; margin-top:6px; opacity:.8; }
-.complete-card.green .complete-card-count { color:var(--green); }
-.complete-card.blue  .complete-card-count { color:var(--blue); }
+.complete-card.green  .complete-card-count { color:var(--green); }
+.complete-card.blue   .complete-card-count { color:var(--blue); }
+.complete-card.orange .complete-card-count { color:var(--orange); }
 
 /* Buttons */
 .btn-complete { width:100%; background:var(--green); color:var(--white); border:none; border-radius:10px; padding:16px; font-size:17px; font-weight:600; cursor:pointer; margin-top:8px; transition:opacity .15s; }
 .btn-complete.blue { background:var(--blue); }
 .btn-complete:disabled { opacity:.4; cursor:default; }
 .btn-secondary { width:100%; background:none; border:1.5px solid var(--border); color:var(--text-muted); border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
-.btn-outline-green { width:100%; background:none; color:var(--green); border:1.5px solid var(--green); border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
-.btn-outline-blue  { width:100%; background:none; color:var(--blue);  border:1.5px solid var(--blue);  border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
+.btn-outline-green  { width:100%; background:none; color:var(--green);  border:1.5px solid var(--green);  border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
+.btn-outline-blue   { width:100%; background:none; color:var(--blue);   border:1.5px solid var(--blue);   border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
+.btn-outline-orange { width:100%; background:none; color:var(--orange); border:1.5px solid var(--orange); border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
 
 /* 我的紀錄 */
 .records-activity-section { margin-bottom:28px; }
@@ -180,8 +227,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:15px; }
 .streak-bar { display:flex; gap:6px; margin-bottom:14px; }
 .streak-dot { width:32px; height:32px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-muted); font-weight:500; }
-.streak-dot.done.green { background:var(--green); color:var(--white); }
-.streak-dot.done.blue  { background:var(--blue);  color:var(--white); }
+.streak-dot.done.green  { background:var(--green);  color:var(--white); }
+.streak-dot.done.blue   { background:var(--blue);   color:var(--white); }
+.streak-dot.done.orange { background:var(--orange); color:var(--white); }
 </style>
 </head>
 <body>
@@ -272,8 +320,9 @@ const provider = new GoogleAuthProvider();
 // ════════════════════════════════════════
 
 const ACTIVITIES = [
-  { id: "mindfulness-v1", emoji: "🌿", name: "每日正念觀察", desc: "從感官出發，觀察今天的內在輸入與輸出", color: "green" },
-  { id: "leadership-v1",  emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue"  },
+  { id: "mindfulness-v1", emoji: "🌿", name: "每日正念觀察",   desc: "從感官出發，觀察今天的內在輸入與輸出",         color: "green"  },
+  { id: "leadership-v1",  emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue"   },
+  { id: "energy-v1",      emoji: "⚡", name: "當下能量紀錄",   desc: "記下這個時刻，感受能量的流動",                 color: "orange" },
 ];
 
 const GRATITUDE_ITEM = { id: "gratitude", emoji: "🙏", label: "每日感恩", hint: "今天有什麼值得感謝的？" };
@@ -348,6 +397,13 @@ let mfChecked = {}, mfNotes = {}, mfCompleted = false, mfEditing = false;
 let mfExpandedItem = null, mfGratitudeOpen = false;
 // 領導力狀態
 let ldSelectedId = null, ldGood = '', ldBad = '', ldCompleted = false, ldEditing = false;
+// 能量紀錄狀態
+let enLogs = [];          // [{id, hour, minute, event, inScore, outScore, ts}]
+let enEditingLogId = null; // 正在編輯的 log id（null=新增）
+let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
+// 能量檢視狀態
+let enViewMode = 'week';    // 'week' | 'month'
+let enSelectedDate = null;  // null=今天
 // 當前活動
 let currentActivityId = 'mindfulness-v1';
 
@@ -355,7 +411,9 @@ let currentActivityId = 'mindfulness-v1';
 // 工具
 // ════════════════════════════════════════
 function getTodayKey() {
+  // 一天的邊界是中午 12:00 — 12:00 前算前一天的紀錄
   const d = new Date();
+  if (d.getHours() < 12) d.setDate(d.getDate() - 1);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function formatDate(dateStr) {
@@ -372,11 +430,12 @@ window.switchPage = function(page) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById(`page-${page}`).classList.add('active');
   document.getElementById(`nav-${page}`)?.classList.add('active');
-  if (page === 'plaza') renderPlaza();
-  if (page === 'today') renderToday();
+  if (page === 'plaza')   renderPlaza();
+  if (page === 'today')   renderToday();
   if (page === 'records') renderRecords();
   if (page === 'together') renderTogether();
   if (page === 'profile') renderProfile();
+  if (page === 'energy')  renderEnergyRecords();
 };
 
 // ════════════════════════════════════════
@@ -398,6 +457,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
     await loadTodayStates();
+    await loadEnergyLogs(getTodayKey());
     renderPlaza();
   } else {
     currentUser = null;
@@ -432,6 +492,7 @@ async function loadTodayStates() {
 
 function mfDocId() { return `${currentUser.uid}_mindfulness-v1_${getTodayKey()}`; }
 function ldDocId() { return `${currentUser.uid}_leadership-v1_${getTodayKey()}`; }
+function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
 
 // ════════════════════════════════════════
 // 廣場
@@ -444,9 +505,14 @@ async function renderPlaza() {
   try { const s = await getDoc(doc(db,'dailyCounts',today)); if(s.exists()) count = s.data().count||0; } catch(e){}
 
   const cards = ACTIVITIES.map(act => {
-    const done = act.id === 'mindfulness-v1' ? mfCompleted : ldCompleted;
-    const btnClass = act.color === 'blue' ? 'blue' : '';
-    const badgeClass = act.color === 'blue' ? 'blue' : '';
+    let done;
+    if (act.id === 'mindfulness-v1') done = mfCompleted;
+    else if (act.id === 'leadership-v1') done = ldCompleted;
+    else done = enLogs.length > 0; // 能量：今天有記過就算
+    const colorClass = act.color === 'green' ? '' : act.color;
+    const isEnergy = act.id === 'energy-v1';
+    const btnLabel = isEnergy ? '記錄當下' : '開始練習';
+    const badgeLabel = isEnergy ? `✓ 今日已記 ${enLogs.length} 筆` : '✓ 今日已完成';
     return `
       <div class="activity-card" onclick="goToActivity('${act.id}')">
         <div class="activity-card-banner ${act.color}">
@@ -457,8 +523,8 @@ async function renderPlaza() {
         <div class="activity-card-body">
           <div class="activity-card-count">今天 ${count} 人完成</div>
           ${done
-            ? `<div class="activity-card-done-badge ${badgeClass}">✓ 今日已完成</div>`
-            : `<button class="activity-card-btn ${btnClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`}
+            ? `<div class="activity-card-done-badge ${colorClass}">${badgeLabel}</div>`
+            : `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">${btnLabel}</button>`}
         </div>
       </div>`;
   }).join('');
@@ -471,9 +537,16 @@ async function renderPlaza() {
     ${cards}`;
 }
 
-window.goToActivity = function(actId) {
+window.goToActivity = async function(actId) {
   currentActivityId = actId;
   mfEditing = false; ldEditing = false;
+  if (actId === 'energy-v1') {
+    // 重新載入今日能量 log，預填當下時間
+    await loadEnergyLogs(getTodayKey());
+    enEditingLogId = null;
+    enCurrentEvent = '';
+    enCurrentInput = 5; enCurrentOutput = 5;
+  }
   switchPage('today');
 };
 
@@ -482,7 +555,8 @@ window.goToActivity = function(actId) {
 // ════════════════════════════════════════
 function renderToday() {
   if (currentActivityId === 'mindfulness-v1') renderMindfulness();
-  else renderLeadership();
+  else if (currentActivityId === 'leadership-v1') renderLeadership();
+  else renderEnergyToday();
 }
 
 // ─── 正念觀察 ───────────────────────────
@@ -767,6 +841,274 @@ window.copyLeadershipRecord = function() {
 };
 
 // ════════════════════════════════════════
+// 能量紀錄
+// ════════════════════════════════════════
+
+async function loadEnergyLogs(dateKey) {
+  if (!currentUser) return;
+  try {
+    const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`)).catch(()=>null);
+    if (snap && snap.exists()) { enLogs = snap.data().logs || []; }
+    else { enLogs = []; }
+  } catch(e) { enLogs = []; }
+}
+
+async function saveEnergyLogs(dateKey) {
+  await setDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`), {
+    uid: currentUser.uid, date: dateKey, logs: enLogs, updatedAt: serverTimestamp()
+  });
+}
+
+function getNowHourMinute() {
+  const now = new Date();
+  return { hour: now.getHours(), minute: now.getMinutes() };
+}
+function formatHM(hour, minute) {
+  return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+}
+
+// 能量紀錄 — 今日輸入頁
+function renderEnergyToday() {
+  const container = document.getElementById('today-content');
+  const today = getTodayKey();
+  const { hour, minute } = getNowHourMinute();
+  const isEditing = enEditingLogId !== null;
+  let editLog = null;
+  if (isEditing) { editLog = enLogs.find(l => l.id === enEditingLogId); }
+
+  const displayHour   = isEditing ? editLog.hour   : hour;
+  const displayMinute = isEditing ? editLog.minute  : minute;
+  const displayEvent  = isEditing ? editLog.event   : enCurrentEvent;
+  const displayIn     = isEditing ? editLog.inScore  : enCurrentInput;
+  const displayOut    = isEditing ? editLog.outScore : enCurrentOutput;
+
+  // 今日 log 列表（倒序）
+  const sortedLogs = [...enLogs].sort((a,b)=>b.hour*60+b.minute - (a.hour*60+a.minute));
+  const logRows = sortedLogs.length === 0
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄，記下當下這一刻吧 ⚡</div>'
+    : sortedLogs.map(l => `
+        <div class="energy-log-row" onclick="enEditLog('${l.id}')">
+          <div class="energy-log-time">${formatHM(l.hour, l.minute)}</div>
+          <div class="energy-log-event">${l.event || '—'}</div>
+          <div class="energy-log-scores">
+            ${l.inScore  ? `<span class="energy-log-score in">↓${l.inScore}</span>`  : ''}
+            ${l.outScore ? `<span class="energy-log-score out">↑${l.outScore}</span>` : ''}
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="14" height="14" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>`).join('');
+
+  container.innerHTML = `
+    <div class="practice-header orange">
+      <div class="practice-header-emoji">⚡</div>
+      <div class="practice-header-name">當下能量紀錄</div>
+      <div class="practice-header-day">${formatDate(today)} · 記下這個時刻的能量流動</div>
+    </div>
+
+    <div class="energy-entry-form">
+      <div class="energy-time-label">${formatHM(displayHour, displayMinute)}</div>
+      <div class="energy-time-sub">${isEditing ? '編輯紀錄' : '現在時刻'} · ${formatDate(today)}</div>
+      <input class="energy-event-input" id="en-event" type="text" placeholder="在做什麼？（可空白）" value="${displayEvent}" oninput="enCurrentEvent=this.value" maxlength="40">
+      <div class="energy-sliders">
+        <div class="energy-slider-group in">
+          <label>⬇ 輸入能量</label>
+          <div class="energy-slider-wrap">
+            <input type="range" id="en-in" min="1" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
+            <div class="energy-score-badge in" id="en-in-badge">${displayIn}</div>
+          </div>
+        </div>
+        <div class="energy-slider-group out">
+          <label>⬆ 輸出能量</label>
+          <div class="energy-slider-wrap">
+            <input type="range" id="en-out" min="1" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
+            <div class="energy-score-badge out" id="en-out-badge">${displayOut}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLog(${displayHour},${displayMinute})">
+        ${isEditing ? '儲存修改' : '記錄當下 ⚡'}
+      </button>
+      ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
+    </div>
+    ${isEditing ? `<button class="btn-secondary" style="margin-bottom:16px;" onclick="enCancelEdit()">取消</button>` : ''}
+
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">今日紀錄（${enLogs.length} 筆）</div>
+    <div class="card" style="padding:4px 14px;">${logRows}</div>`;
+
+  // sync state from sliders on re-render
+  document.getElementById('en-in')?.addEventListener('input', e => { enCurrentInput = +e.target.value; });
+  document.getElementById('en-out')?.addEventListener('input', e => { enCurrentOutput = +e.target.value; });
+  document.getElementById('en-event')?.addEventListener('input', e => { enCurrentEvent = e.target.value; });
+}
+
+window.enEditLog = function(id) {
+  enEditingLogId = id;
+  const log = enLogs.find(l=>l.id===id);
+  if (log) { enCurrentEvent=log.event||''; enCurrentInput=log.inScore||5; enCurrentOutput=log.outScore||5; }
+  renderEnergyToday();
+};
+window.enCancelEdit = function() {
+  enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
+  renderEnergyToday();
+};
+window.enDeleteLog = async function(id) {
+  if (!confirm('刪除這筆紀錄？')) return;
+  enLogs = enLogs.filter(l=>l.id!==id);
+  await saveEnergyLogs(getTodayKey());
+  enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
+  renderEnergyToday(); renderPlaza();
+};
+
+window.enSaveLog = async function(hour, minute) {
+  const btn = document.getElementById('btn-en-save');
+  if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
+  // 讀取 textarea / slider 當下值
+  const eventVal = document.getElementById('en-event')?.value?.trim() || enCurrentEvent;
+  const inVal    = +(document.getElementById('en-in')?.value  || enCurrentInput);
+  const outVal   = +(document.getElementById('en-out')?.value || enCurrentOutput);
+
+  const today = getTodayKey();
+  if (enEditingLogId) {
+    // 更新既有
+    enLogs = enLogs.map(l => l.id===enEditingLogId
+      ? { ...l, event:eventVal, inScore:inVal, outScore:outVal } : l);
+  } else {
+    // 新增
+    const newLog = { id: `${Date.now()}`, hour, minute, event:eventVal, inScore:inVal, outScore:outVal };
+    enLogs.push(newLog);
+  }
+  try {
+    await saveEnergyLogs(today);
+    enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
+    renderEnergyToday(); renderPlaza();
+  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下 ⚡';} }
+};
+
+// ─── 能量紀錄 — 我的紀錄頁 ──────────────
+async function renderEnergyRecords() {
+  // 由 renderRecords 呼叫，渲染在 records-energy-section
+  const container = document.getElementById('records-energy-section');
+  if (!container || !currentUser) return;
+
+  // 取最近 30 天的 key
+  const today = getTodayKey();
+  const days = [];
+  for (let i=29;i>=0;i--) {
+    const d = new Date();
+    if ((new Date()).getHours()<12) d.setDate(d.getDate()-1);
+    d.setDate(d.getDate()-i);
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    days.push(key);
+  }
+
+  // 批次查詢（最多 30 筆 doc）
+  const snaps = await Promise.all(days.map(k => getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)).catch(()=>null)));
+  const dataByDay = {};
+  snaps.forEach((s,i) => {
+    if (s && s.exists()) dataByDay[days[i]] = s.data().logs || [];
+  });
+
+  if (enSelectedDate && !dataByDay[enSelectedDate]) enSelectedDate = null;
+
+  // 計算每日平均
+  function dayAvg(key) {
+    const logs = dataByDay[key] || [];
+    if (!logs.length) return null;
+    const inAvg  = logs.filter(l=>l.inScore).reduce((a,b)=>a+b.inScore,0)  / (logs.filter(l=>l.inScore).length||1);
+    const outAvg = logs.filter(l=>l.outScore).reduce((a,b)=>a+b.outScore,0) / (logs.filter(l=>l.outScore).length||1);
+    return { inAvg: Math.round(inAvg*10)/10, outAvg: Math.round(outAvg*10)/10, count: logs.length };
+  }
+
+  const last7  = days.slice(-7);
+  const last30 = days;
+  const viewDays = enViewMode==='week' ? last7 : last30;
+
+  // 選中日期的細項
+  const viewKey = enSelectedDate || today;
+  const detailLogs = (dataByDay[viewKey]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
+
+  // 月視圖 grid
+  const monthGrid = enViewMode==='month' ? `
+    <div class="energy-days-grid">
+      ${last30.map(k=>{
+        const avg=dayAvg(k);
+        const isSel = k===enSelectedDate;
+        const isToday = k===today;
+        return `<div class="energy-day-pill ${avg?'has-data':''} ${isSel?'selected':''}" onclick="enSelectDate('${k}')">
+          <span style="font-size:10px;">${parseInt(k.split('-')[2])}</span>
+          ${avg?`<span style="font-size:9px;opacity:.8;">${avg.count}</span>`:''}
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  // bar chart（週/月）
+  const chartRows = viewDays.map(k => {
+    const avg = dayAvg(k);
+    const label = k.split('-')[2]+'日';
+    const inW  = avg ? Math.round(avg.inAvg *5) : 0; // 1-10 → 5-50px
+    const outW = avg ? Math.round(avg.outAvg*5) : 0;
+    const isSel = k===(enSelectedDate||today);
+    return `
+      <div class="energy-chart-row" onclick="enSelectDate('${k}')" style="cursor:pointer;${isSel?'opacity:1;':'opacity:.7;'}">
+        <div class="energy-chart-day">${parseInt(k.split('-')[2])}</div>
+        <div class="energy-bar-wrap">
+          ${avg ? `<div class="energy-bar-in"  style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
+        </div>
+        <div class="energy-chart-avg">${avg ? `${avg.inAvg}/${avg.outAvg}` : '—'}</div>
+      </div>`;
+  }).join('');
+
+  // 細項列表
+  const detailTitle = viewKey===today ? '今日明細' : `${parseInt(viewKey.split('-')[1])}/${parseInt(viewKey.split('-')[2])} 明細`;
+  const detailRows = detailLogs.length===0
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">這天沒有紀錄</div>'
+    : detailLogs.map(l=>`
+        <div class="energy-log-row">
+          <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
+          <div class="energy-log-event">${l.event||'—'}</div>
+          <div class="energy-log-scores">
+            ${l.inScore  ? `<span class="energy-log-score in">↓${l.inScore}</span>` : ''}
+            ${l.outScore ? `<span class="energy-log-score out">↑${l.outScore}</span>` : ''}
+          </div>
+        </div>`).join('');
+
+  container.innerHTML = `
+    <div class="records-activity-header">
+      <div class="records-activity-emoji">⚡</div>
+      <div class="records-activity-name">當下能量紀錄</div>
+      <div style="margin-left:auto;">
+        <button onclick="goToActivity('energy-v1')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
+      </div>
+    </div>
+    <div class="energy-view-tabs">
+      <button class="energy-view-tab ${enViewMode==='week'?'active':''}" onclick="enSetView('week')">近 7 天</button>
+      <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
+    </div>
+    ${monthGrid}
+    <div class="card" style="padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
+        <span style="color:#2d7a5a;">⬇ 輸入</span>
+        <span style="color:#c9843a;">⬆ 輸出</span>
+        <span style="color:var(--text-muted);margin-left:auto;">平均分</span>
+      </div>
+      ${chartRows}
+    </div>
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${detailTitle}</div>
+    <div class="card" style="padding:4px 14px;">${detailRows}</div>`;
+}
+
+window.enSelectDate = function(key) {
+  enSelectedDate = key;
+  renderEnergyRecords();
+};
+window.enSetView = function(mode) {
+  enViewMode = mode; enSelectedDate = null;
+  renderEnergyRecords();
+};
+
+// ════════════════════════════════════════
 // 我的紀錄（分兩個活動）
 // ════════════════════════════════════════
 async function renderRecords() {
@@ -798,7 +1140,9 @@ async function renderRecords() {
 
     container.innerHTML = `
       ${renderActivityRecordsSection(ACTIVITIES[0], mfRecords, 'mf')}
-      ${renderActivityRecordsSection(ACTIVITIES[1], ldRecords, 'ld')}`;
+      ${renderActivityRecordsSection(ACTIVITIES[1], ldRecords, 'ld')}
+      <div class="records-activity-section" id="records-energy-section"></div>`;
+    await renderEnergyRecords();
   } catch(e) {
     container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
@@ -908,7 +1252,7 @@ function renderProfile() {
       <div><div class="profile-name">${currentUser.displayName||'練習者'}</div><div class="profile-email">${currentUser.email}</div></div>
     </div>
     <div class="card">
-      <div class="settings-row"><span>正在練習</span><span class="settings-row-value">正念觀察 · 領導力操練</span></div>
+      <div class="settings-row"><span>正在練習</span><span class="settings-row-value">正念觀察 · 領導力操練 · 能量紀錄</span></div>
       <div class="settings-row"><span>登入方式</span><span class="settings-row-value">Google</span></div>
     </div>
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
