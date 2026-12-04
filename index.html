@@ -91,6 +91,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 
 /* 今日練習 - 正念 */
 .practice-header { border-radius:var(--radius); padding:20px; margin-bottom:16px; color:var(--white); }
+.date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.date-nav-btn { background:none; border:none; cursor:pointer; color:var(--text-muted); padding:6px 10px; font-size:18px; border-radius:8px; transition:background .15s; line-height:1; }
+.date-nav-btn:hover:not(:disabled) { background:var(--border); color:var(--text); }
+.date-nav-btn:disabled { opacity:.25; cursor:default; }
+.date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
+.date-nav-today { font-size:11px; color:var(--green); font-weight:500; margin-left:6px; }
 .practice-header.green  { background:linear-gradient(135deg,var(--green)  0%,var(--green-mid)  100%); }
 .practice-header.blue   { background:linear-gradient(135deg,var(--blue)   0%,var(--blue-mid)   100%); }
 .practice-header.orange { background:linear-gradient(135deg,var(--orange) 0%,var(--orange-mid) 100%); }
@@ -440,7 +446,10 @@ function findLeadershipItem(id) {
 // 狀態
 // ════════════════════════════════════════
 let currentUser = null;
+let customName = ''; // 使用者自定義名稱
+let customPhotoURL = ''; // 使用者自定義頭像 URL
 // 正念狀態
+let currentPracticeDate = null; // 練習頁目前查看的日期，null = 今天
 let mfChecked = {}, mfNotes = {}, mfCompleted = false, mfEditing = false;
 let mfExpandedItem = null, mfGratitudeOpen = false;
 // 領導力狀態
@@ -470,6 +479,24 @@ function formatDate(dateStr) {
 }
 function getInitials(name) { return name ? name.charAt(0).toUpperCase() : '?'; }
 
+function renderDateNav() {
+  const cur = getPracticeDate();
+  const todayKey = getTodayKey();
+  const isT = isToday(cur);
+  const canBack = canGoBack(cur);
+  const canFwd  = canGoForward(cur);
+  // 顯示：今天 / 昨天 / MM/DD
+  let label;
+  if (isT) label = `今天 · ${formatDate(cur)}`;
+  else if (cur === offsetDate(todayKey, -1)) label = `昨天 · ${formatDate(cur)}`;
+  else label = formatDate(cur);
+  return `<div class="date-nav">
+    <button class="date-nav-btn" onclick="changePracticeDate(-1)" ${canBack?'':'disabled'}>‹</button>
+    <span class="date-nav-label">${label}</span>
+    <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'}>›</button>
+  </div>`;
+}
+
 // ════════════════════════════════════════
 // 頁面切換
 // ════════════════════════════════════════
@@ -495,16 +522,31 @@ document.getElementById('btn-google-login').onclick = async () => {
   try { await signInWithPopup(auth, provider); } catch(e) { alert('登入失敗：' + e.message); }
 };
 
+// 取得實際顯示的名稱（自定義 > Google）
+function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || '練習者'; }
+// 取得實際顯示的頭像（自定義 > Google）
+function getDisplayPhoto() { return customPhotoURL || currentUser?.photoURL || ''; }
+
+function updateTopbarAvatar() {
+  const img = document.getElementById('topbar-avatar-img');
+  if (!img) return;
+  const photo = getDisplayPhoto();
+  if (photo) { img.src = photo; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+}
+
 onAuthStateChanged(auth, async (user) => {
   document.getElementById('loading-screen').style.display = 'none';
   if (user) {
     currentUser = user;
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
-    if (user.photoURL) {
-      const img = document.getElementById('topbar-avatar-img');
-      img.src = user.photoURL; img.style.display = 'block';
-    }
+    // 讀取 Firestore 裡的自定義資料
+    try {
+      const snap = await getDoc(doc(db,'users',user.uid));
+      if (snap.exists()) { customName = snap.data().customName||''; customPhotoURL = snap.data().customPhotoURL||''; }
+    } catch(e){}
+    updateTopbarAvatar();
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
     await loadTodayStates();
     await loadEnergyLogs(getTodayKey());
@@ -520,11 +562,17 @@ onAuthStateChanged(auth, async (user) => {
 // 載入今日狀態（兩個活動）
 // ════════════════════════════════════════
 async function loadTodayStates() {
+  currentPracticeDate = null; // 重置回今天
+  await loadStateForDate(getTodayKey());
+}
+
+async function loadStateForDate(dateKey) {
   if (!currentUser) return;
-  const today = getTodayKey();
   // 正念
-  const mfSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_mindfulness-v1_${today}`)).catch(()=>null)
-                 || await getDoc(doc(db,'checkins',`${currentUser.uid}_${today}`)).catch(()=>null);
+  const mfSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_mindfulness-v1_${dateKey}`)).catch(()=>null)
+                 || (dateKey === getTodayKey()
+                     ? await getDoc(doc(db,'checkins',`${currentUser.uid}_${dateKey}`)).catch(()=>null)
+                     : null);
   if (mfSnap && mfSnap.exists()) {
     const d = mfSnap.data();
     mfChecked = d.checked || {}; mfNotes = d.notes || {}; mfCompleted = d.completed || false;
@@ -532,7 +580,7 @@ async function loadTodayStates() {
   mfEditing = false;
 
   // 領導力
-  const ldSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_leadership-v1_${today}`)).catch(()=>null);
+  const ldSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_leadership-v1_${dateKey}`)).catch(()=>null);
   if (ldSnap && ldSnap.exists()) {
     const d = ldSnap.data();
     ldSelectedId = d.selectedId || null; ldGood = d.good || ''; ldBad = d.bad || ''; ldCompleted = d.completed || false;
@@ -540,8 +588,22 @@ async function loadTodayStates() {
   ldEditing = false;
 }
 
-function mfDocId() { return `${currentUser.uid}_mindfulness-v1_${getTodayKey()}`; }
-function ldDocId() { return `${currentUser.uid}_leadership-v1_${getTodayKey()}`; }
+function getPracticeDate() { return currentPracticeDate || getTodayKey(); }
+function mfDocId(dateKey) { return `${currentUser.uid}_mindfulness-v1_${dateKey||getPracticeDate()}`; }
+function ldDocId(dateKey) { return `${currentUser.uid}_leadership-v1_${dateKey||getPracticeDate()}`; }
+
+// 日期偏移工具：dateKey ± days
+function offsetDate(dateKey, days) {
+  const d = new Date(dateKey + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+// 是否為「今天」（依 noon 邊界）
+function isToday(dateKey) { return dateKey === getTodayKey(); }
+// 是否可以再往前（最多7天前）
+function canGoBack(dateKey) { return offsetDate(getTodayKey(), -7) < dateKey; }
+// 是否可以再往後
+function canGoForward(dateKey) { return dateKey < getTodayKey(); }
 function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
 
 // ════════════════════════════════════════
@@ -549,7 +611,7 @@ function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
 // ════════════════════════════════════════
 async function renderPlaza() {
   const container = document.getElementById('plaza-content');
-  const name = currentUser?.displayName?.split(' ')[0] || '練習者';
+  const name = getDisplayName();
   const today = getTodayKey();
   let count = 0;
   try { const s = await getDoc(doc(db,'dailyCounts',today)); if(s.exists()) count = s.data().count||0; } catch(e){}
@@ -589,15 +651,34 @@ async function renderPlaza() {
 
 window.goToActivity = async function(actId) {
   currentActivityId = actId;
+  currentPracticeDate = null; // 每次從廣場進來都回到今天
   mfEditing = false; ldEditing = false;
   if (actId === 'energy-v1') {
-    // 重新載入今日能量 log，預填當下時間
     await loadEnergyLogs(getTodayKey());
     enEditingLogId = null;
     enCurrentEvent = '';
     enCurrentInput = 5; enCurrentOutput = 5;
+  } else {
+    await loadStateForDate(getTodayKey());
   }
   switchPage('today');
+};
+
+// 切換練習日期（左右箭頭）
+window.changePracticeDate = async function(direction) {
+  const cur = getPracticeDate();
+  const next = offsetDate(cur, direction);
+  if (direction < 0 && !canGoBack(cur)) return;
+  if (direction > 0 && !canGoForward(cur)) return;
+  currentPracticeDate = next;
+  mfEditing = false; ldEditing = false;
+  if (currentActivityId === 'energy-v1') {
+    await loadEnergyLogs(next);
+    enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
+  } else {
+    await loadStateForDate(next);
+  }
+  renderToday();
 };
 
 // ════════════════════════════════════════
@@ -612,15 +693,16 @@ function renderToday() {
 // ─── 正念觀察 ───────────────────────────
 function renderMindfulness() {
   const container = document.getElementById('today-content');
-  const today = getTodayKey();
+  const today = getPracticeDate();
 
   if (mfCompleted && !mfEditing) {
     const gratNote = mfNotes['gratitude'];
     const shownItems = MINDFULNESS_ITEMS.filter(i => mfChecked[i.id] || mfNotes[i.id]);
     container.innerHTML = `
+      ${renderDateNav()}
       <div class="complete-card green">
         <div class="complete-card-emoji">🎉</div>
-        <div class="complete-card-title">今日正念完成！</div>
+        <div class="complete-card-title">${isToday(today)?'今日':'當日'}正念完成！</div>
         <div class="complete-card-count" id="today-count-text">計算同行人數中⋯</div>
       </div>
       ${gratNote ? `<div class="card"><div class="card-title">🙏 今日感恩</div><div style="font-size:14px;line-height:1.6;">${gratNote}</div></div>` : ''}
@@ -644,6 +726,7 @@ function renderMindfulness() {
 
   const checkedCount = Object.values(mfChecked).filter(Boolean).length;
   container.innerHTML = `
+    ${renderDateNav()}
     <div class="practice-header green">
       <div class="practice-header-emoji">🌿</div>
       <div class="practice-header-name">每日正念觀察</div>
@@ -746,12 +829,12 @@ window.mfToggleExpand = function(id) {
   mfExpandedItem = isOpen ? null : id;
 };
 window.mfStartEditing   = () => { mfEditing=true; renderMindfulness(); };
-window.mfCancelEditing  = () => { mfEditing=false; loadTodayStates().then(renderMindfulness); };
+window.mfCancelEditing  = () => { mfEditing=false; loadStateForDate(getPracticeDate()).then(renderMindfulness); };
 
 window.completeMindfulness = async function() {
   const btn = document.getElementById('btn-complete-mf');
   if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  const today = getTodayKey();
+  const today = getPracticeDate();
   const hasCheck = Object.values(mfChecked).some(Boolean);
   const hasNote  = Object.values(mfNotes).some(v=>v&&v.trim());
   const wasCompleted = mfCompleted;
@@ -759,7 +842,7 @@ window.completeMindfulness = async function() {
     if (!confirm('還沒有任何觀察，確定要完成嗎？')) { if(btn){btn.disabled=false;btn.textContent=mfEditing?'儲存修改':'完成今日練習';} return; }
   }
   try {
-    await setDoc(doc(db,'checkins',mfDocId()), { uid:currentUser.uid, name:currentUser.displayName||'練習者', photoURL:currentUser.photoURL||'', practiceId:'mindfulness-v1', date:today, checked:mfChecked, notes:mfNotes, completed:true, completedAt:serverTimestamp() });
+    await setDoc(doc(db,'checkins',mfDocId()), { uid:currentUser.uid, name:getDisplayName(), photoURL:getDisplayPhoto(), practiceId:'mindfulness-v1', date:today, checked:mfChecked, notes:mfNotes, completed:true, completedAt:serverTimestamp() });
     if (!wasCompleted) await setDoc(doc(db,'dailyCounts',today),{count:increment(1),date:today},{merge:true});
     mfCompleted=true; mfEditing=false; renderMindfulness();
   } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent=mfEditing?'儲存修改':'完成今日練習';} }
@@ -784,14 +867,15 @@ window.copyMindfulnessRecord = function() {
 // ─── 領導力操練 ──────────────────────────
 function renderLeadership() {
   const container = document.getElementById('today-content');
-  const today = getTodayKey();
+  const today = getPracticeDate();
 
   if (ldCompleted && !ldEditing) {
     const item = findLeadershipItem(ldSelectedId);
     container.innerHTML = `
+      ${renderDateNav()}
       <div class="complete-card blue">
         <div class="complete-card-emoji">🎯</div>
-        <div class="complete-card-title">今日領導力覆盤完成！</div>
+        <div class="complete-card-title">${isToday(today)?'今日':'當日'}領導力覆盤完成！</div>
         <div class="complete-card-count" id="ld-count-text">計算同行人數中⋯</div>
       </div>
       ${item ? `
@@ -835,6 +919,7 @@ function renderLeadership() {
     </div>` : `<div class="empty-state" style="padding:20px 0;">選一個今天想操練的能力</div>`;
 
   container.innerHTML = `
+    ${renderDateNav()}
     <div class="practice-header blue">
       <div class="practice-header-emoji">🧭</div>
       <div class="practice-header-name">每日領導力操練</div>
@@ -862,19 +947,19 @@ window.ldSelectItem = function(id) {
 };
 window.ldPickRandom = function() { ldSelectItem(Math.floor(Math.random()*31)+1); };
 window.ldStartEditing   = () => { ldEditing=true; renderLeadership(); };
-window.ldCancelEditing  = () => { ldEditing=false; loadTodayStates().then(renderLeadership); };
+window.ldCancelEditing  = () => { ldEditing=false; loadStateForDate(getPracticeDate()).then(renderLeadership); };
 
 window.completeLeadership = async function() {
   if (!ldSelectedId) return;
   const btn = document.getElementById('btn-complete-ld');
   if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  const today = getTodayKey();
+  const today = getPracticeDate();
   const wasCompleted = ldCompleted;
   // sync textarea values
   const goodTA=document.getElementById('ld-good'); if(goodTA) ldGood=goodTA.value;
   const badTA=document.getElementById('ld-bad');   if(badTA)  ldBad=badTA.value;
   try {
-    await setDoc(doc(db,'checkins',ldDocId()), { uid:currentUser.uid, name:currentUser.displayName||'練習者', photoURL:currentUser.photoURL||'', practiceId:'leadership-v1', date:today, selectedId:ldSelectedId, good:ldGood, bad:ldBad, completed:true, completedAt:serverTimestamp() });
+    await setDoc(doc(db,'checkins',ldDocId()), { uid:currentUser.uid, name:getDisplayName(), photoURL:getDisplayPhoto(), practiceId:'leadership-v1', date:today, selectedId:ldSelectedId, good:ldGood, bad:ldBad, completed:true, completedAt:serverTimestamp() });
     if (!wasCompleted) await setDoc(doc(db,'dailyCounts',today),{count:increment(1),date:today},{merge:true});
     ldCompleted=true; ldEditing=false; renderLeadership();
   } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent=ldEditing?'儲存修改':'完成今日覆盤';} }
@@ -920,7 +1005,7 @@ function formatHM(hour, minute) {
 // 能量紀錄 — 今日輸入頁
 function renderEnergyToday() {
   const container = document.getElementById('today-content');
-  const today = getTodayKey();
+  const today = getPracticeDate();
   const { hour, minute } = getNowHourMinute();
   const isEditing = enEditingLogId !== null;
   let editLog = null;
@@ -948,6 +1033,7 @@ function renderEnergyToday() {
         </div>`).join('');
 
   container.innerHTML = `
+    ${renderDateNav()}
     <div class="practice-header orange">
       <div class="practice-header-emoji">⚡</div>
       <div class="practice-header-name">當下能量紀錄</div>
@@ -955,19 +1041,27 @@ function renderEnergyToday() {
     </div>
 
     <div class="energy-entry-form">
-      <div class="energy-time-label">${formatHM(displayHour, displayMinute)}</div>
+      <div style="display:flex;align-items:baseline;gap:10px;justify-content:center;">
+        <div class="energy-time-label" id="en-time-display">${formatHM(displayHour, displayMinute)}</div>
+        <button onclick="enToggleTimePicker()" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;">${isEditing ? '改時間' : '補登記'}</button>
+      </div>
       <div class="energy-time-sub">${isEditing ? '編輯紀錄' : '現在時刻'} · ${formatDate(today)}</div>
+      <div id="en-time-picker" style="display:none;margin:8px 0 4px;text-align:center;">
+        <input type="time" id="en-time-input" value="${String(displayHour).padStart(2,'0')}:${String(displayMinute).padStart(2,'0')}"
+          style="font-size:18px;border:1.5px solid var(--orange);border-radius:8px;padding:6px 12px;background:var(--orange-light);color:var(--text);outline:none;"
+          onchange="enApplyTime(this.value)">
+      </div>
       <input class="energy-event-input" id="en-event" type="text" placeholder="在做什麼？（可空白）" value="${displayEvent}" oninput="enCurrentEvent=this.value" maxlength="40">
       <div class="energy-sliders">
         <div class="energy-slider-group in">
-          <label>⬇ 輸入能量</label>
+          <label>🔋 輸入能量</label>
           <div class="energy-slider-wrap">
             <input type="range" id="en-in" min="1" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
             <div class="energy-score-badge in" id="en-in-badge">${displayIn}</div>
           </div>
         </div>
         <div class="energy-slider-group out">
-          <label>⬆ 輸出能量</label>
+          <label>🪫 輸出能量</label>
           <div class="energy-slider-wrap">
             <input type="range" id="en-out" min="1" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
             <div class="energy-score-badge out" id="en-out-badge">${displayOut}</div>
@@ -977,7 +1071,7 @@ function renderEnergyToday() {
     </div>
 
     <div style="display:flex;gap:8px;margin-bottom:16px;">
-      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLog(${displayHour},${displayMinute})">
+      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLogFromPicker()">
         ${isEditing ? '儲存修改' : '記錄當下 ⚡'}
       </button>
       ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
@@ -993,6 +1087,28 @@ function renderEnergyToday() {
   document.getElementById('en-event')?.addEventListener('input', e => { enCurrentEvent = e.target.value; });
 }
 
+window.enToggleTimePicker = function() {
+  const picker = document.getElementById('en-time-picker');
+  if (picker) picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+};
+window.enApplyTime = function(val) {
+  // val = "HH:MM"
+  const [h, m] = val.split(':').map(Number);
+  const display = document.getElementById('en-time-display');
+  if (display) display.textContent = formatHM(h, m);
+};
+window.enSaveLogFromPicker = function() {
+  // 讀 time picker 的值（有補登記就用那個，否則用現在）
+  const input = document.getElementById('en-time-input');
+  let h, m;
+  if (input) {
+    [h, m] = input.value.split(':').map(Number);
+  } else {
+    const now = new Date();
+    h = now.getHours(); m = now.getMinutes();
+  }
+  enSaveLog(h, m);
+};
 window.enEditLog = function(id) {
   enEditingLogId = id;
   const log = enLogs.find(l=>l.id===id);
@@ -1019,7 +1135,7 @@ window.enSaveLog = async function(hour, minute) {
   const inVal    = +(document.getElementById('en-in')?.value  || enCurrentInput);
   const outVal   = +(document.getElementById('en-out')?.value || enCurrentOutput);
 
-  const today = getTodayKey();
+  const today = getPracticeDate();
   if (enEditingLogId) {
     // 更新既有
     enLogs = enLogs.map(l => l.id===enEditingLogId
@@ -1292,14 +1408,61 @@ async function getTodayCount() {
 // ════════════════════════════════════════
 // 個人設定
 // ════════════════════════════════════════
-function renderProfile() {
+function renderProfile(editing=false) {
   const container = document.getElementById('profile-content');
   if (!currentUser) return;
-  const initial = getInitials(currentUser.displayName);
+  const dispName  = getDisplayName();
+  const dispPhoto = getDisplayPhoto();
+  const initial   = getInitials(dispName);
+  const avatarHtml = dispPhoto
+    ? `<img src="${dispPhoto}" alt="${dispName}" onerror="this.style.display='none';this.nextSibling.style.display='flex'">`
+    : '';
+
+  if (editing) {
+    container.innerHTML = `
+      <div class="profile-header">
+        <div class="profile-avatar">${dispPhoto?`<img src="${dispPhoto}" alt="" onerror="this.style.display='none'">`:initial}</div>
+        <div><div class="profile-name">${dispName}</div><div class="profile-email">${currentUser.email}</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:12px;">自定義顯示資訊</div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示名稱</label>
+          <input id="edit-name" type="text" value="${customName}" placeholder="${currentUser.displayName||'練習者'}"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg);color:var(--text);outline:none;"
+            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">留空則顯示 Google 帳號名稱</div>
+        </div>
+        <div style="margin-bottom:4px;">
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">頭像圖片網址</label>
+          <input id="edit-photo" type="url" value="${customPhotoURL}" placeholder="https://..."
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg);color:var(--text);outline:none;"
+            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'"
+            oninput="previewEditAvatar(this.value)">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">貼上圖片連結（如 Google Photos、Imgur 等），留空則顯示 Google 頭像</div>
+        </div>
+        <div id="edit-avatar-preview" style="margin-top:10px;display:${customPhotoURL?'block':'none'};">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">預覽</div>
+          <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;">
+            <img id="edit-avatar-img" src="${customPhotoURL}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button class="btn-complete" style="flex:1;margin-top:0;" onclick="saveCustomProfile()">儲存</button>
+        <button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="renderProfile(false)">取消</button>
+      </div>`;
+    return;
+  }
+
   container.innerHTML = `
     <div class="profile-header">
-      <div class="profile-avatar">${currentUser.photoURL?`<img src="${currentUser.photoURL}" alt="${currentUser.displayName}">`:initial}</div>
-      <div><div class="profile-name">${currentUser.displayName||'練習者'}</div><div class="profile-email">${currentUser.email}</div></div>
+      <div class="profile-avatar">${dispPhoto?`<img src="${dispPhoto}" alt="${dispName}" onerror="this.style.display='none'">`:initial}</div>
+      <div style="flex:1;">
+        <div class="profile-name">${dispName}</div>
+        <div class="profile-email">${currentUser.email}</div>
+      </div>
+      <button onclick="renderProfile(true)" style="font-size:13px;color:var(--green);background:none;border:1.5px solid var(--green);border-radius:8px;padding:6px 14px;cursor:pointer;">編輯</button>
     </div>
     <div class="card">
       <div class="settings-row"><span>正在練習</span><span class="settings-row-value">正念觀察 · 領導力操練 · 能量紀錄</span></div>
@@ -1308,6 +1471,27 @@ function renderProfile() {
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
     <button class="btn-logout" onclick="handleLogout()">登出</button>`;
 }
+
+window.previewEditAvatar = function(url) {
+  const wrap = document.getElementById('edit-avatar-preview');
+  const img  = document.getElementById('edit-avatar-img');
+  if (!url) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  img.src = url; img.style.display = 'block';
+};
+
+window.saveCustomProfile = async function() {
+  const name  = document.getElementById('edit-name')?.value.trim() || '';
+  const photo = document.getElementById('edit-photo')?.value.trim() || '';
+  customName     = name;
+  customPhotoURL = photo;
+  try {
+    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL: photo, updatedAt: serverTimestamp() }, { merge: true });
+  } catch(e) { alert('儲存失敗：' + e.message); return; }
+  updateTopbarAvatar();
+  renderProfile(false);
+  renderPlaza(); // 更新廣場問候
+};
 
 window.handleLogout = async function() {
   if (confirm('確定要登出嗎？')) await signOut(auth);
