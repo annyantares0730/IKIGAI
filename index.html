@@ -11,13 +11,15 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
-  --green: #2d7a4f; --green-light: #e8f5ee; --green-mid: #4a9e6b;
-  --blue: #2d5a8a; --blue-light: #e8f0f8; --blue-mid: #4a7ab0;
-  --orange: #b85c1a; --orange-light: #fdf0e8; --orange-mid: #d4793a;
-  --text: #1a1a1a; --text-muted: #6b7280; --border: #e5e7eb;
-  --bg: #f9fafb; --white: #ffffff; --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  /* 照片調色：鼠尾草綠、霧藍、暖沙橘，底色米白 */
+  --green: #4a7c5f; --green-light: #eef4f0; --green-mid: #6a9e80;
+  --blue: #4a6880; --blue-light: #eef2f6; --blue-mid: #6a8aa0;
+  --orange: #9a6a40; --orange-light: #f8f0e8; --orange-mid: #b8855a;
+  --text: #2c2820; --text-muted: #8a7f74; --border: #e8e2da;
+  --bg: #f7f4ef; --white: #fdfcfa; --radius: 14px; --shadow: 0 1px 4px rgba(44,40,32,0.07);
 }
 body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+@media (min-width:768px) { body { padding-bottom: 0; } }
 
 /* 登入 */
 #login-screen { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; gap:2rem; }
@@ -30,6 +32,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 /* App shell */
 #app { display:none; }
 .topbar { background:var(--white); padding:16px 20px 12px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; }
+.topbar-inner { max-width:1100px; margin:0 auto; width:100%; display:flex; align-items:center; justify-content:space-between; }
 .topbar-title { font-size:18px; font-weight:700; color:var(--green); }
 .topbar-avatar { width:32px; height:32px; border-radius:50%; overflow:hidden; background:var(--green-light); cursor:pointer; }
 .topbar-avatar img { width:100%; height:100%; object-fit:cover; }
@@ -37,8 +40,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; cursor:pointer; color:var(--text-muted); font-size:11px; border:none; background:none; }
 .nav-item.active { color:var(--green); }
 .nav-item svg { width:22px; height:22px; stroke-width:1.8; }
-.page { display:none; padding:20px; }
+.page { display:none; padding:24px 20px; }
 .page.active { display:block; }
+/* 桌面置中容器 */
+.page-inner { max-width:720px; margin:0 auto; }
+@media (min-width:768px) {
+  .topbar { padding:16px 40px 12px; }
+  .page { padding:32px 40px; }
+  .bottomnav { display:none; }
+  /* 桌面側欄導航 */
+  #app { display:flex; flex-direction:column; min-height:100vh; }
+  .desktop-nav { position:fixed; left:0; top:0; bottom:0; width:200px; background:var(--white); border-right:1px solid var(--border); padding:24px 0; display:flex; flex-direction:column; gap:4px; z-index:100; }
+  .desktop-nav-logo { padding:0 20px 20px; font-size:15px; font-weight:700; color:var(--green); border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .desktop-nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; cursor:pointer; color:var(--text-muted); font-size:14px; border:none; background:none; width:100%; text-align:left; border-radius:0; transition:background .15s; }
+  .desktop-nav-item:hover { background:var(--bg); color:var(--text); }
+  .desktop-nav-item.active { color:var(--green); font-weight:600; background:var(--green-light); }
+  .desktop-nav-item svg { width:18px; height:18px; stroke-width:1.8; flex-shrink:0; }
+  .app-body { margin-left:200px; flex:1; }
+  .topbar { padding:16px 40px 12px; margin-left:200px; }
+  /* 廣場三欄 grid */
+  .plaza-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .plaza-grid .activity-card { margin-bottom:0; }
+}
 
 /* Cards */
 .card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
@@ -260,37 +283,62 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 </div>
 
 <div id="app">
-  <div class="topbar">
-    <div class="topbar-title">🧭 航向你的 IKIGAI</div>
-    <div class="topbar-avatar" id="topbar-avatar" onclick="switchPage('profile')">
-      <img id="topbar-avatar-img" src="" alt="" style="display:none;">
-    </div>
-  </div>
-
-  <div class="page active" id="page-plaza"><div id="plaza-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div>
-  <div class="page" id="page-today"><div id="today-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div>
-  <div class="page" id="page-records"><div class="page-title">我的紀錄</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div>
-  <div class="page" id="page-together"><div class="page-title">今日同行</div><div id="together-content"></div></div>
-  <div class="page" id="page-profile"><div class="page-title">我的</div><div id="profile-content"></div></div>
-
-  <nav class="bottomnav">
-    <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
+  <!-- 桌面側欄（手機隱藏） -->
+  <nav class="desktop-nav" id="desktop-nav">
+    <div class="desktop-nav-logo">🧭 IKIGAI</div>
+    <button class="desktop-nav-item active" id="dnav-plaza" onclick="switchPage('plaza')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       廣場
     </button>
-    <button class="nav-item" id="nav-records" onclick="switchPage('records')">
+    <button class="desktop-nav-item" id="dnav-records" onclick="switchPage('records')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
       我的紀錄
     </button>
-    <button class="nav-item" id="nav-together" onclick="switchPage('together')">
+    <button class="desktop-nav-item" id="dnav-together" onclick="switchPage('together')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
       今日同行
     </button>
-    <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+    <button class="desktop-nav-item" id="dnav-profile" onclick="switchPage('profile')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       我的
     </button>
   </nav>
+
+  <div class="app-body">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-title">🧭 航向你的 IKIGAI</div>
+        <div class="topbar-avatar" id="topbar-avatar" onclick="switchPage('profile')">
+          <img id="topbar-avatar-img" src="" alt="" style="display:none;">
+        </div>
+      </div>
+    </div>
+
+    <div class="page active" id="page-plaza"><div class="page-inner"><div id="plaza-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-today"><div class="page-inner"><div id="today-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的紀錄</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-together"><div class="page-inner"><div class="page-title">今日同行</div><div id="together-content"></div></div></div>
+    <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">我的</div><div id="profile-content"></div></div></div>
+
+    <nav class="bottomnav">
+      <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        廣場
+      </button>
+      <button class="nav-item" id="nav-records" onclick="switchPage('records')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        我的紀錄
+      </button>
+      <button class="nav-item" id="nav-together" onclick="switchPage('together')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        今日同行
+      </button>
+      <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        我的
+      </button>
+    </nav>
+  </div>
 </div>
 
 <script type="module">
@@ -428,8 +476,10 @@ function getInitials(name) { return name ? name.charAt(0).toUpperCase() : '?'; }
 window.switchPage = function(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.desktop-nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById(`page-${page}`).classList.add('active');
   document.getElementById(`nav-${page}`)?.classList.add('active');
+  document.getElementById(`dnav-${page}`)?.classList.add('active');
   if (page === 'plaza')   renderPlaza();
   if (page === 'today')   renderToday();
   if (page === 'records') renderRecords();
@@ -450,7 +500,7 @@ onAuthStateChanged(auth, async (user) => {
   if (user) {
     currentUser = user;
     document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
+    document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
     if (user.photoURL) {
       const img = document.getElementById('topbar-avatar-img');
       img.src = user.photoURL; img.style.display = 'block';
@@ -534,7 +584,7 @@ async function renderPlaza() {
       <div class="plaza-greeting">嗨，${name} 👋</div>
       <div class="plaza-sub">${formatDate(today)} · 選一個練習開始今天</div>
     </div>
-    ${cards}`;
+    <div class="plaza-grid">${cards}</div>`;
 }
 
 window.goToActivity = async function(actId) {
