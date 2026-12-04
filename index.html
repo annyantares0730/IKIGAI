@@ -18,7 +18,8 @@
   --text: #2c2820; --text-muted: #8a7f74; --border: #e8e2da;
   --bg: #f7f4ef; --white: #fdfcfa; --radius: 14px; --shadow: 0 1px 4px rgba(44,40,32,0.07);
 }
-body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+html { background: var(--bg); overscroll-behavior: none; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; overscroll-behavior: none; }
 @media (min-width:768px) { body { padding-bottom: 0; } }
 
 /* 登入 */
@@ -300,10 +301,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
       我的小窩
     </button>
-    <button class="desktop-nav-item" id="dnav-together" onclick="switchPage('together')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-      今日同行
-    </button>
     <button class="desktop-nav-item" id="dnav-profile" onclick="switchPage('profile')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       我的
@@ -334,10 +331,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
       <button class="nav-item" id="nav-records" onclick="switchPage('records')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
         我的小窩
-      </button>
-      <button class="nav-item" id="nav-together" onclick="switchPage('together')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        今日同行
       </button>
       <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -513,7 +506,12 @@ function renderDateNav() {
   if (isT) label = `今天 · ${formatDate(cur)}`;
   else if (cur === offsetDate(todayKey, -1)) label = `昨天 · ${formatDate(cur)}`;
   else label = formatDate(cur);
-  return `<div class="date-nav">
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;display:flex;align-items:center;gap:4px;">← 廣場</button>
+    <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">紀錄 →</button>
+  </div>
+  <div class="date-nav">
     <button class="date-nav-btn" onclick="changePracticeDate(-1)" ${canBack?'':'disabled'}>‹</button>
     <span class="date-nav-label">${label}</span>
     <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'}>›</button>
@@ -541,27 +539,39 @@ window.switchPage = function(page) {
 // ════════════════════════════════════════
 // 登入 / Auth
 // ════════════════════════════════════════
-// iOS PWA / Safari 用 redirect，其他用 popup
-function isIOSOrPWA() {
+// Safari（含 iOS、桌面 Safari）一律用 redirect；Chrome 用 popup
+function usesRedirect() {
   const ua = navigator.userAgent;
-  const isIOS = /iPhone|iPad|iPod/.test(ua);
-  const isPWA = window.navigator.standalone === true;
-  return isIOS || isPWA;
+  const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS/.test(ua);
+  const isPWA    = window.navigator.standalone === true;
+  return isSafari || isPWA;
 }
 
 document.getElementById('btn-google-login').onclick = async () => {
+  const btn = document.getElementById('btn-google-login');
+  if (btn) { btn.disabled = true; btn.textContent = '登入中…'; }
   try {
-    if (isIOSOrPWA()) {
+    if (usesRedirect()) {
       await signInWithRedirect(auth, provider);
-      // 頁面會跳走，onAuthStateChanged 會在回來後接收
+      // 頁面跳走，回來後 getRedirectResult 接住
     } else {
       await signInWithPopup(auth, provider);
     }
-  } catch(e) { alert('登入失敗：' + e.message); }
+  } catch(e) {
+    if (btn) { btn.disabled = false; btn.textContent = '使用 Google 帳號登入'; }
+    alert('登入失敗：' + e.message);
+  }
 };
 
-// 接收 redirect 登入結果（iOS 跳回來時）
-getRedirectResult(auth).catch(() => {});
+// 頁面載入時主動接收 redirect 回來的登入結果
+getRedirectResult(auth).then(result => {
+  // result?.user 有值時 onAuthStateChanged 會自動觸發，不需再處理
+}).catch(e => {
+  // 忽略「沒有 pending redirect」的正常狀態
+  if (e.code !== 'auth/no-current-user' && e.code !== 'auth/null-user') {
+    console.warn('redirect result error:', e.code);
+  }
+});
 
 // 取得實際顯示的名稱（自定義 > Google）
 function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || '練習者'; }
@@ -880,8 +890,24 @@ async function renderPlaza() {
   const container = document.getElementById('plaza-content');
   const name = getDisplayName();
   const today = getTodayKey();
-  let count = 0;
-  try { const s = await getDoc(doc(db,'dailyCounts',today)); if(s.exists()) count = s.data().count||0; } catch(e){}
+
+  // 各活動各自查今日完成人數
+  const activityIds = ACTIVITIES.filter(a => a.id !== 'energy-v1').map(a => a.id);
+  const countMap = {};
+  try {
+    const snaps = await Promise.all(
+      activityIds.map(id =>
+        getDocs(query(collection(db,'checkins'), where('date','==',today), where('practiceId','==',id), where('completed','==',true)))
+      )
+    );
+    activityIds.forEach((id, i) => { countMap[id] = snaps[i].size; });
+  } catch(e) {}
+  // 能量紀錄人數：查今天有 energyLogs 的 uid 數
+  let enCount = 0;
+  try {
+    const enSnap = await getDocs(query(collection(db,'energyLogs'), where('date','==',today)));
+    enCount = enSnap.size;
+  } catch(e) {}
 
   // 日曆框
   const greeting = getGreetingByHour();
@@ -889,36 +915,37 @@ async function renderPlaza() {
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
   const calCard = `
     <div style="background:var(--white);border-radius:16px;border:1px solid var(--border);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;">
-      <div style="display:flex;flex-direction:column;align-items:center;background:var(--green);color:white;border-radius:12px;padding:10px 18px;min-width:64px;text-align:center;">
-        <div style="font-size:11px;font-weight:600;opacity:.85;letter-spacing:.5px;">${mo} 月</div>
+      <div style="display:flex;flex-direction:column;align-items:center;background:var(--green-light);color:var(--green);border-radius:12px;padding:10px 18px;min-width:64px;text-align:center;border:1.5px solid var(--green);">
+        <div style="font-size:11px;font-weight:600;opacity:.8;letter-spacing:.5px;">${mo} 月</div>
         <div style="font-size:36px;font-weight:800;line-height:1.1;">${dy}</div>
-        <div style="font-size:11px;font-weight:600;opacity:.85;">週${weekday}</div>
+        <div style="font-size:11px;font-weight:600;opacity:.8;">週${weekday}</div>
       </div>
-      <div>
-        <div style="font-size:18px;font-weight:700;color:var(--text);">${greeting}，${name} 👋</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;line-height:1.5;">${getDailyQuote(today)}</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;color:var(--text-muted);margin-bottom:6px;">${greeting}，${name} 👋</div>
+        <div style="font-size:15px;font-weight:600;color:var(--text);line-height:1.6;">${getDailyQuote(today)}</div>
       </div>
     </div>`;
 
-  // 能量橫條
+  // 能量橫條（橙色色調）
   const enDone = enLogs.length > 0;
   const energyBar = `
-    <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goToActivity('energy-v1')">
+    <div style="background:var(--orange-light);border-radius:14px;border:1px solid #e8d4c0;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goToActivity('energy-v1')">
       <span style="font-size:20px;">⚡</span>
       <div style="flex:1;">
         <div style="font-size:14px;font-weight:700;color:var(--text);">當下能量紀錄</div>
-        ${count > 0 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${count} 人在練</div>` : ''}
+        ${enCount > 0 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${enCount} 人在練</div>` : ''}
       </div>
       ${enDone
         ? `<div style="font-size:12px;font-weight:600;color:var(--orange);background:#fff3e6;border-radius:8px;padding:5px 10px;">✓ 已記 ${enLogs.length} 筆</div>`
         : `<button style="background:var(--orange);color:white;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();goToActivity('energy-v1')">記錄</button>`}
     </div>`;
 
-  // 活動卡片（排除能量）
+  // 活動卡片（排除能量，各自用自己的 count）
   const actCards = ACTIVITIES.filter(a => a.id !== 'energy-v1').map(act => {
     let done = false;
     if (act.id === 'mindfulness-v1') done = mfCompleted;
     else if (act.id === 'leadership-v1') done = ldCompleted;
+    const actCount = countMap[act.id] || 0;
     const colorClass = act.color === 'green' ? '' : act.color;
     return `
       <div class="activity-card" onclick="goToActivity('${act.id}')">
@@ -928,7 +955,7 @@ async function renderPlaza() {
           <div class="activity-card-desc">${act.desc}</div>
         </div>
         <div class="activity-card-body">
-          ${count > 0 ? `<div class="activity-card-count">今天 ${count} 人在練</div>` : '<div class="activity-card-count" style="visibility:hidden;">佔位</div>'}
+          ${actCount > 0 ? `<div class="activity-card-count">今天 ${actCount} 人在練</div>` : '<div class="activity-card-count" style="visibility:hidden;">佔位</div>'}
           ${done
             ? `<div class="activity-card-done-badge ${colorClass}">✓ 今日已完成</div>`
             : `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`}
@@ -1004,14 +1031,20 @@ async function renderSimpleCheckin() {
   } catch(e){}
 
   container.innerHTML = `
-    <div style="text-align:center;padding:40px 20px;">
+    <div style="padding:4px 0 12px;">
+      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;display:flex;align-items:center;gap:4px;padding:4px 0;">
+        ← 返回廣場
+      </button>
+    </div>
+    <div style="text-align:center;padding:24px 20px 40px;">
       <div style="font-size:64px;margin-bottom:16px;">${act.emoji}</div>
       <div style="font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
       <div style="font-size:14px;color:var(--text-muted);margin-bottom:32px;">${act.desc}</div>
       ${done
         ? `<div style="font-size:48px;margin-bottom:12px;">✅</div>
            <div style="font-size:16px;font-weight:600;color:var(--green);">今天打卡完成！</div>
-           <button class="btn-secondary" style="margin-top:20px;" onclick="simpleUncheck()">取消打卡</button>`
+           <button onclick="switchPage('records')" style="display:block;width:100%;margin-top:16px;background:none;border:1.5px solid var(--green);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;">查看累積紀錄 →</button>
+           <button class="btn-secondary" style="margin-top:10px;" onclick="simpleUncheck()">取消打卡</button>`
         : `<button class="btn-complete" onclick="simpleCheck()">✓ 今日打卡</button>`}
     </div>`;
 
@@ -1398,14 +1431,14 @@ function renderEnergyToday() {
         <div class="energy-slider-group in">
           <label>🔋 輸入能量</label>
           <div class="energy-slider-wrap">
-            <input type="range" id="en-in" min="1" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
+            <input type="range" id="en-in" min="0" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
             <div class="energy-score-badge in" id="en-in-badge">${displayIn}</div>
           </div>
         </div>
         <div class="energy-slider-group out">
           <label>🪫 輸出能量</label>
           <div class="energy-slider-wrap">
-            <input type="range" id="en-out" min="1" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
+            <input type="range" id="en-out" min="0" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
             <div class="energy-score-badge out" id="en-out-badge">${displayOut}</div>
           </div>
         </div>
@@ -1574,7 +1607,7 @@ async function renderEnergyRecords() {
       </div>
     </div>
     <div class="energy-view-tabs">
-      <button class="energy-view-tab ${enViewMode==='today'?'active':''}" onclick="enSetView('today')">今日明細</button>
+      <button class="energy-view-tab ${enViewMode==='today'?'active':''}" onclick="enSetView('today')">每日明細</button>
       <button class="energy-view-tab ${enViewMode==='week'?'active':''}" onclick="enSetView('week')">近 7 天</button>
       <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
     </div>
