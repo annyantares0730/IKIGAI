@@ -460,7 +460,7 @@ let enLogs = [];          // [{id, hour, minute, event, inScore, outScore, ts}]
 let enEditingLogId = null; // 正在編輯的 log id（null=新增）
 let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
 // 能量檢視狀態
-let enViewMode = 'week';    // 'week' | 'month'
+let enViewMode = 'today';   // 'today' | 'week' | 'month'
 let enSelectedDate = null;  // null=今天
 // 當前活動
 let currentActivityId = 'mindfulness-v1';
@@ -1202,59 +1202,24 @@ async function renderEnergyRecords() {
 
   if (enSelectedDate && !dataByDay[enSelectedDate]) enSelectedDate = null;
 
-  // 計算每日平均
-  function dayAvg(key) {
+  // 計算每日加總淨值（輸入總和 - 輸出總和）
+  function dayNet(key) {
     const logs = dataByDay[key] || [];
     if (!logs.length) return null;
-    const inAvg  = logs.filter(l=>l.inScore).reduce((a,b)=>a+b.inScore,0)  / (logs.filter(l=>l.inScore).length||1);
-    const outAvg = logs.filter(l=>l.outScore).reduce((a,b)=>a+b.outScore,0) / (logs.filter(l=>l.outScore).length||1);
-    return { inAvg: Math.round(inAvg*10)/10, outAvg: Math.round(outAvg*10)/10, count: logs.length };
+    const inSum  = logs.reduce((a,b)=>a+(b.inScore||0),0);
+    const outSum = logs.reduce((a,b)=>a+(b.outScore||0),0);
+    return { inSum, outSum, net: inSum - outSum, count: logs.length };
   }
 
   const last7  = days.slice(-7);
   const last30 = days;
   const viewDays = enViewMode==='week' ? last7 : last30;
 
-  // 選中日期的細項
-  const viewKey = enSelectedDate || today;
-  const detailLogs = (dataByDay[viewKey]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
-
-  // 月視圖 grid
-  const monthGrid = enViewMode==='month' ? `
-    <div class="energy-days-grid">
-      ${last30.map(k=>{
-        const avg=dayAvg(k);
-        const isSel = k===enSelectedDate;
-        const isToday = k===today;
-        return `<div class="energy-day-pill ${avg?'has-data':''} ${isSel?'selected':''}" onclick="enSelectDate('${k}')">
-          <span style="font-size:10px;">${parseInt(k.split('-')[2])}</span>
-          ${avg?`<span style="font-size:9px;opacity:.8;">${avg.count}</span>`:''}
-        </div>`;
-      }).join('')}
-    </div>` : '';
-
-  // bar chart（週/月）
-  const chartRows = viewDays.map(k => {
-    const avg = dayAvg(k);
-    const label = k.split('-')[2]+'日';
-    const inW  = avg ? Math.round(avg.inAvg *5) : 0; // 1-10 → 5-50px
-    const outW = avg ? Math.round(avg.outAvg*5) : 0;
-    const isSel = k===(enSelectedDate||today);
-    return `
-      <div class="energy-chart-row" onclick="enSelectDate('${k}')" style="cursor:pointer;${isSel?'opacity:1;':'opacity:.7;'}">
-        <div class="energy-chart-day">${parseInt(k.split('-')[2])}</div>
-        <div class="energy-bar-wrap">
-          ${avg ? `<div class="energy-bar-in"  style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
-        </div>
-        <div class="energy-chart-avg">${avg ? `${avg.inAvg}/${avg.outAvg}` : '—'}</div>
-      </div>`;
-  }).join('');
-
-  // 細項列表
-  const detailTitle = viewKey===today ? '今日明細' : `${parseInt(viewKey.split('-')[1])}/${parseInt(viewKey.split('-')[2])} 明細`;
-  const detailRows = detailLogs.length===0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">這天沒有紀錄</div>'
-    : detailLogs.map(l=>`
+  // 今日明細
+  const todayLogs = (dataByDay[today]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
+  const todayDetailRows = todayLogs.length===0
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄 ⚡</div>'
+    : todayLogs.map(l=>`
         <div class="energy-log-row">
           <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
           <div class="energy-log-event">${l.event||'—'}</div>
@@ -1263,6 +1228,24 @@ async function renderEnergyRecords() {
             ${l.outScore ? `<span class="energy-log-score out">↑${l.outScore}</span>` : ''}
           </div>
         </div>`).join('');
+
+  // bar chart（週/月）
+  const maxBar = 60; // px 最大寬度，對應 10分×6筆
+  const chartRows = viewDays.map(k => {
+    const d = dayNet(k);
+    const inW  = d ? Math.min(Math.round(d.inSum  / 50 * maxBar), maxBar) : 0;
+    const outW = d ? Math.min(Math.round(d.outSum / 50 * maxBar), maxBar) : 0;
+    const netStr = d ? (d.net >= 0 ? `+${d.net}` : `${d.net}`) : '—';
+    const netColor = !d ? 'var(--text-muted)' : d.net >= 0 ? '#2d7a5a' : '#c9843a';
+    return `
+      <div class="energy-chart-row">
+        <div class="energy-chart-day">${parseInt(k.split('-')[2])}</div>
+        <div class="energy-bar-wrap">
+          ${d ? `<div class="energy-bar-in"  style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
+        </div>
+        <div class="energy-chart-avg" style="color:${netColor};font-weight:600;">${netStr}</div>
+      </div>`;
+  }).join('');
 
   container.innerHTML = `
     <div class="records-activity-header">
@@ -1273,20 +1256,22 @@ async function renderEnergyRecords() {
       </div>
     </div>
     <div class="energy-view-tabs">
+      <button class="energy-view-tab ${enViewMode==='today'?'active':''}" onclick="enSetView('today')">今日明細</button>
       <button class="energy-view-tab ${enViewMode==='week'?'active':''}" onclick="enSetView('week')">近 7 天</button>
       <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
     </div>
-    ${monthGrid}
-    <div class="card" style="padding:14px 16px;margin-bottom:14px;">
-      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
-        <span style="color:#2d7a5a;">⬇ 輸入</span>
-        <span style="color:#c9843a;">⬆ 輸出</span>
-        <span style="color:var(--text-muted);margin-left:auto;">平均分</span>
+    ${enViewMode==='today' ? `
+      <div class="card" style="padding:4px 14px;">${todayDetailRows}</div>
+    ` : `
+      <div class="card" style="padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
+          <span style="color:#2d7a5a;">🔋 輸入</span>
+          <span style="color:#c9843a;">🪫 輸出</span>
+          <span style="color:var(--text-muted);margin-left:auto;">淨值</span>
+        </div>
+        ${chartRows}
       </div>
-      ${chartRows}
-    </div>
-    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${detailTitle}</div>
-    <div class="card" style="padding:4px 14px;">${detailRows}</div>`;
+    `}`;
 }
 
 window.enSelectDate = function(key) {
