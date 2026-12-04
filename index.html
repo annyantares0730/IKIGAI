@@ -448,6 +448,7 @@ function findLeadershipItem(id) {
 let currentUser = null;
 let customName = ''; // 使用者自定義名稱
 let customPhotoURL = ''; // 使用者自定義頭像 URL
+let userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // 預設裝置時區
 // 正念狀態
 let currentPracticeDate = null; // 練習頁目前查看的日期，null = 今天
 let mfChecked = {}, mfNotes = {}, mfCompleted = false, mfEditing = false;
@@ -468,10 +469,29 @@ let currentActivityId = 'mindfulness-v1';
 // 工具
 // ════════════════════════════════════════
 function getTodayKey() {
+  // 用使用者選擇的時區取得當地時間
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: userTimezone,
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', hour12:false
+  }).formatToParts(now);
+  const get = type => parts.find(p=>p.type===type)?.value||'';
+  const hour = parseInt(get('hour'));
+  let year = parseInt(get('year')), month = parseInt(get('month')), day = parseInt(get('day'));
   // 一天的邊界是中午 12:00 — 12:00 前算前一天的紀錄
-  const d = new Date();
-  if (d.getHours() < 12) d.setDate(d.getDate() - 1);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if (hour < 12) {
+    const d = new Date(`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T12:00:00`);
+    d.setDate(d.getDate() - 1);
+    year = d.getFullYear(); month = d.getMonth()+1; day = d.getDate();
+  }
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+function getNowLocalHour() {
+  // 取得使用者時區的當前小時
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: userTimezone, hour:'2-digit', hour12:false
+  }).formatToParts(new Date());
+  return parseInt(parts.find(p=>p.type==='hour')?.value||'0');
 }
 function formatDate(dateStr) {
   const [y,m,d] = dateStr.split('-');
@@ -544,7 +564,11 @@ onAuthStateChanged(auth, async (user) => {
     // 讀取 Firestore 裡的自定義資料
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
-      if (snap.exists()) { customName = snap.data().customName||''; customPhotoURL = snap.data().customPhotoURL||''; }
+      if (snap.exists()) {
+        customName = snap.data().customName||'';
+        customPhotoURL = snap.data().customPhotoURL||'';
+        if (snap.data().timezone) userTimezone = snap.data().timezone;
+      }
     } catch(e){}
     updateTopbarAvatar();
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
@@ -1408,7 +1432,7 @@ async function getTodayCount() {
 // ════════════════════════════════════════
 // 個人設定
 // ════════════════════════════════════════
-function renderProfile(editing=false) {
+window.renderProfile = function(editing=false) {
   const container = document.getElementById('profile-content');
   if (!currentUser) return;
   const dispName  = getDisplayName();
@@ -1447,6 +1471,22 @@ function renderProfile(editing=false) {
             <img id="edit-avatar-img" src="${customPhotoURL}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
           </div>
         </div>
+        <div style="margin-top:16px;">
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">時區</label>
+          <select id="edit-timezone"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg);color:var(--text);outline:none;"
+            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+            ${[
+              ['Asia/Taipei','台北（UTC+8）'],['Asia/Tokyo','東京（UTC+9）'],
+              ['Asia/Hong_Kong','香港（UTC+8）'],['Asia/Singapore','新加坡（UTC+8）'],
+              ['Asia/Seoul','首爾（UTC+9）'],['America/New_York','紐約（UTC-5/4）'],
+              ['America/Los_Angeles','洛杉磯（UTC-8/7）'],['America/Chicago','芝加哥（UTC-6/5）'],
+              ['Europe/London','倫敦（UTC+0/1）'],['Europe/Paris','巴黎（UTC+1/2）'],
+              ['Australia/Sydney','雪梨（UTC+10/11）'],['Pacific/Auckland','奧克蘭（UTC+12/13）'],
+            ].map(([tz,label])=>`<option value="${tz}" ${userTimezone===tz?'selected':''}>${label}</option>`).join('')}
+          </select>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">影響「今天」的日期邊界計算</div>
+        </div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:16px;">
         <button class="btn-complete" style="flex:1;margin-top:0;" onclick="saveCustomProfile()">儲存</button>
@@ -1483,10 +1523,12 @@ window.previewEditAvatar = function(url) {
 window.saveCustomProfile = async function() {
   const name  = document.getElementById('edit-name')?.value.trim() || '';
   const photo = document.getElementById('edit-photo')?.value.trim() || '';
+  const tz    = document.getElementById('edit-timezone')?.value || userTimezone;
   customName     = name;
   customPhotoURL = photo;
+  userTimezone   = tz;
   try {
-    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL: photo, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL: photo, timezone: tz, updatedAt: serverTimestamp() }, { merge: true });
   } catch(e) { alert('儲存失敗：' + e.message); return; }
   updateTopbarAvatar();
   renderProfile(false);
