@@ -364,7 +364,7 @@ const firebaseConfig = {
   appId: "1:984926201854:web:c0a0504605728e4cc542af"
 };
 
-const app = initializeApp(firebaseConfig);
+const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 const provider = new GoogleAuthProvider();
@@ -654,6 +654,220 @@ function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
 // ════════════════════════════════════════
 // 廣場
 // ════════════════════════════════════════
+const QUOTES = [
+  "很多時候我們不是缺乏答案，是缺乏誠實。",
+  "想想你希望自己的訃聞怎麼寫，然後活出那樣的人生。",
+  "策略的本質，在於選擇「不做什么」，而不只是選擇「做什么」。",
+  "真實的自我不是被「找到」，而是在一連串的人生選擇中，被選出來的。",
+  "美好不在遙遠的假日裡，而在你願意慢下腳步看一眼的此刻。",
+  "決策的本質不是決定什麼，而是放棄什麼。",
+  "我沒有特殊的天賦，我只是充滿熱情的好奇。",
+  "成就感不是來自被稱讚，而是來自自己知道已經更好。",
+  "人生最稀缺的三件事：錢、時間、注意力。",
+  "智慧=知識+經驗，AI 取代的是知識，無法取代經驗。",
+  "支持別人最好的方式，就是允許他們做自己。",
+  "生命是一場大膽的冒險，要麼什麼都不是。",
+  "恐懼的邊界就是你成長的邊界。",
+  "偉大並非來自累積巨額財富、名聲或政治權力，而是取決於你能為他人帶來什麼樣的幫助。",
+  "成熟不是看你經歷了多少事，而是看你如何回應。",
+  "幸福不是已建立的東西，而是來自你自己的行動。",
+  "很多時候，我們並不需要更多答案，而是需要更多耐心。",
+  "先問對的問題，往往比急著找答案更重要。",
+  "選擇本身是中性的，是我們對選擇的反應給予了其意義。",
+  "風景會變，但願意欣賞風景的心境，是你可以隨身攜帶的寶藏。",
+  "當保守一個秘密比傳播一個秘密更有意義時，你就成熟了。",
+  "你的時間有限，所以不要為別人而活。",
+  "要先有邊界，才能定義你的自由。",
+  "信任=給一個人+一件事+一段時間+得到一個結果",
+  "陽光穿過樹葉的斑駁、一杯熱茶的溫度，都是生活給你的溫柔提示。",
+  "一個人只要有活下去的理由，幾乎什麼樣的處境都能承受。",
+  "當你開始鋪陳要講什麼時，全世界都知道你在鋪陳。",
+  "真正的影響力，來自把你的核心優勢放在能產生最大槓桿的地方。",
+  "先學會問對問題，答案就會自己浮現。",
+  "小事做得好，大事才會開始找上你。",
+  "多數人輸在猶豫，不是無能。",
+  "保持飢餓，保持愚蠢。",
+  "當你鬆弛的時候，你才會善待旁邊的人，同時也才能善待自己。",
+  "目標從來不是不好，目標是一個動力，但是追求目標忘了珍惜現在就有點可惜。",
+  "與其去做出正確的決定，不如把決定做正確。",
+  "幸福的人對當下足夠滿足，不會整天糾結於未來。",
+  "人通常都是贏才有距離，你只要願意輸，都沒有距離。",
+  "累的不是做事情，是在許多事情之間折返跑。",
+  "上課可以給你帶來安全感，但是不能透過上課隱藏人生本來該面對的事情。",
+  "如果你想成為稀缺的人，就去解決稀缺問題。",
+  "當你的行動與價值觀一致時，連平凡的星期一都會多一分底氣。",
+  "世界上最棒的事，不在於我們站在哪裡，而在於我們往哪個方向移動。",
+  "接納自己的不完美，才能騰出雙手去握住真正屬於你的優勢。",
+  "與其盲目追逐熱門賽道，不如找到你能持續累積複利的能力。",
+  "生活中的小確幸不是廉價的安慰，而是幫我們續航的能量站。",
+  "唯有為他人而活的生命，才算值得。",
+  "試著對生活多問一句「為什麼」與「如果呢」，靈感往往就在轉角。",
+  "你不需要樣樣精通，把擅長的事做到深刻，就已經很有力量。",
+  "隨著時間過去，我們並沒有變得更聰明，只是稍微變得更有智慧。",
+  "善待自己，也是在這個世界上創造美好的一種方式。",
+  "生命的軸心不在外界的掌聲裡，而在你安靜獨處時的篤定感裡。",
+  "別問世界需要什麼；問問是什麼讓你覺得自己真正活過來，然後去做那件事。",
+  "記錄下每一次做得順手的時刻，你會看見自己的能力輪廓。",
+  "在錯誤的道路上，奔跑也沒有用。",
+  "抬頭看看天空，你會發現很多煩惱在廣闊面前都顯得輕了許多。",
+  "當你停止假裝成為別人，你的天賦才有機會自然舒展。",
+  "可持續的價值，永遠建立在為他人創造真實改善之上，而不是短期的喧嘩。",
+  "在平凡的崗位上守住良善與專業，本身就是一種了不起的使命。",
+  "願意相信善意、願意欣賞他人，本身就是一種美好的能力。",
+  "找回生活重心最好的方式，是先停止與自己內心拔河。",
+  "有些熱情藏在童年最單純的快樂裡，別把長大當成遺忘的藉口。",
+  "你的獨特不是缺陷，而是這個世界無法複製的風景。",
+  "今天有人能坐在樹蔭下，是因為很久以前有人種下了一棵樹。",
+  "把美好的片刻記下來，未來某天翻開時，它會再次溫暖你。",
+  "熱情不是燃燒殆盡的爆裂，而是像炭火一樣細水長流的溫暖。",
+  "別用「沒用」來扼殺一份單純的喜歡，無用之用有時最滋養人心。",
+  "把複雜的日子拆解成可行動的小步驟，焦慮就會變成可控的推進。",
+  "真正的使命，是讓你在付出之後感到充實，而不是被掏空。",
+  "美好不需要昂貴的代價，往往只需要一顆願意專注與感恩的心。",
+  "你存在的本身就有價值，而 Ikigai 是你把這份價值送出去的方式。",
+  "熱情需要空間呼吸，給自己留白，靈感才有機會落下來。",
+  "天賦需要被看見，也需要被放進真實的行動裡才能發光。",
+  "只有退潮時，你才會知道誰一直在裸泳。",
+  "只要你願意看見，生命處處都是值得停留與微笑的理由。",
+  "別害怕暫時找不到方向，迷路有時正是重新認識地形的開始。",
+  "走進不同的圈子、讀不同的書，你會發現自己還有好多面向沒被喚醒。",
+  "不要低估你天生敏銳的感受力，它能幫你讀懂許多未被說出口的事。",
+  "今天的微光，是明天回頭看時最溫柔的印記。",
+  "當你開始活出自己的樣子，世界也會用更溫柔的方式回應你。",
+  "喜歡一件事不需要理由，願意為它堅持下去，就是最好的理由。",
+  "天賦是起點，持續投入與深耕才是讓它發光的關鍵。",
+  "重大機會並不常出現，當黃金雨落下時，要拿水桶去接。",
+  "放慢呼吸，感受此刻的安靜，也是一種美好的禮物。",
+  "使命會在行動中越來越清晰，坐在原地想破頭很難想出答案。",
+  "把「我想試試看」說出口，往往比「我應該怎麼做」更靠近自由。",
+  "善用你的強項去解決真實問題，價值就會在過程中被創造出來。",
+  "每一天都是新的空白頁，哪怕昨天不盡如人意，今天依然可以重新開始。",
+  "允許自己在不同人生階段重新校準 Ikigai，成長本來就是一場動態對齊。",
+  "熱情不是找到一個終點，而是享受在路上不斷發現的過程。",
+  "你的優勢不一定是最張揚的才華，有時是細膩的傾聽或穩定的陪伴。",
+  "留一點好奇給日常的小事，平凡也能開出花來。",
+  "當你不再只為自己而活，生命的格局會悄悄打開。",
+  "當你開始為自己喜歡的事付出一點心力，生活就不再只是應付。",
+  "在挫折與磨練中依然能站起來的韌性，也是一種珍貴的天賦。",
+  "感謝今天遇見的每一個微笑與善意，它們讓世界更靠近我們。",
+  "生命的意義不一定藏在宏大的志向裡，有時就在你專注做好一件小事的當下。",
+  "熱情就像種子，給它一點陽光與耐心，總有一天會長出屬於它的風景。",
+  "每個人都有一套獨特的內在工具箱，重點是學會挑對工具做事。",
+  "願意停下來看看身邊的人，往往能發現被忽略的溫暖。",
+  "別只問「這能賺多少錢」，也問問自己「這件事是否讓我的靈魂發亮」。",
+  "相信你的直覺，那些讓你心動的小念頭，值得被認真對待。",
+  "真正的天賦，是在反覆練習後依然能帶給你成就感與能量。",
+  "即使在忙碌的行程中，也能為自己留下一口氣的喘息與美好。",
+  "有些路看似繞遠路，其實是在幫你拼湊出最完整的生命拼圖。",
+  "熱情不是別人眼中的高大上，而是你願意為它花時間打磨的執著。",
+  "放下與他人的盲目比較，你的花期與別人的本來就不在同一季。",
+  "學會與自己的情緒和平共處，也是一種安穩的美好。",
+  "你不需要成為全世界最厲害的人，你只需要成為最適合走這段路的人。",
+  "別讓別人的冷言冷語，澆熄你剛冒出頭的一點火花。",
+  "真正的順流，是你的能力剛好能接住別人的需要，而你也剛好樂在其中。",
+  "把焦點放在已經擁有的事物上，幸福感會悄悄放大。",
+  "Ikigai 的起點往往不是完美藍圖，而是一個你願意持續好奇的起點。",
+  "當你談起某件事時語氣變快、眼神發光，那就是熱情的訊號。",
+  "走過風雨後的晴朗，總是特別讓人懂得珍惜。",
+  "當你不再盲目追逐別人的標準，屬於你的生命節奏就會慢慢浮現。",
+  "好奇心是熱情的敲門磚，不用急著給它貼標籤，先去靠近它。",
+  "一句真心的感謝，往往能點亮兩顆心。",
+  "使命不一定是一句驚天動地的口號，而是你願意為他人多走一步的心意。",
+  "你不需要先「準備好」才去喜歡一件事，喜歡本身就會推著你學習。",
+  "那些別人總來向你請教的事，很可能就是你的天賦所在。",
+  "生活的溫度，藏在那些不經意的關懷與細節裡。",
+  "當你的存在能讓某個人的處境好一點點，使命就在發生了。",
+  "留意那些讓你忘記看時間的時刻，那裡通常藏著熱情的線索。",
+  "有些天賦需要時間熟成，別因為還沒開花就否定種子的力量。",
+  "享受當下的寧靜，就是給自己最好的禮物。",
+  "使命感不是沉重的枷鎖，而是讓你即使遇到風雨也知道往哪裡走。",
+  "你不需要拯救全世界，只要照顧好你能力範圍內的那一小片土壤。",
+  "觀察自己在什麼情境下最有掌控感，那裡藏著你的能力地圖。",
+  "保持一顆柔軟的心，就能在日常裡遇見很多溫柔。",
+  "別只盯著自己的短板猛敲，把長處擦亮，往往能走得更遠。",
+  "每一個值得微笑的瞬間，都值得被好好收藏。",
+  "留意這個世界讓你感到心疼或想改變的地方，那裡常有使命的呼喚。",
+  "允許自己三分鐘熱度去探索，每一次試探都在幫你排除不適合的選項。",
+  "問問自己：「如果沒有報酬，我依然願意為誰做這件事？」",
+  "把個人的傷痛轉化為理解他人的溫柔，是一種深沉的使命。",
+  "感謝身邊的每一個支持與陪伴。",
+  "使命不在遠方，就在你願意伸出援手的此刻。",
+  "天賦往往是你覺得「這很簡單啊，大家不都會嗎？」的那件事。",
+  "每一個真誠的分享、每一次耐心的引導，都在悄悄改變某個人的軌跡。",
+  "把快樂分享出去，美好會加倍回到身邊。",
+  "當你願意為他人多走一步，世界也會變得更溫暖。",
+  "使命不是外求的任務，而是內在價值觀自然流露的結果。",
+  "把注意力放在美好的人事物上，心境會變得輕盈許多。",
+  "你的使命，就藏在你願意反覆付出卻不覺得委屈的地方。",
+  "每一份真誠的付出，都是對世界溫柔的回應。",
+  "生活中的美好，總在等著願意停下腳步的人。",
+  "你的經驗與故事，對某些正在迷茫的人來說，可能是及時雨。",
+  "那些別人總來向你請教的事，很可能就是你的天賦所在。",
+  "學會為自己的小進步鼓掌，也是美好的練習。",
+  "使命是找到屬於你的位置，並在那裡發光。",
+  "你的光，能照亮別人的路，也能溫暖自己的心。",
+  "願意傾聽別人的故事，也是一種溫柔的使命。",
+  "帶著感恩的心去服務他人，生命會更加充實。",
+  "你的存在，讓這個世界多了一份獨特的色彩。",
+  "用溫柔與耐心對待世界，世界也會溫柔以待。",
+  "使命不是沉重的負擔，而是內心的呼喚。",
+  "帶著善意與熱忱走入人群，世界會更美好。",
+  "你的每一個善舉，都在讓這個世界變得更好一點。",
+  "用你的能力去成就他人，生命會更有分量。",
+  "使命感讓人即使在低谷，也能看見前方的燈火。",
+  "當你對齊了使命，困難不再是絆腳石，而是必須跨過的關卡。",
+  "把自己的故事與經驗分享出去，或許能幫助到某個人。",
+  "使命是當你看見需要，並且願意站出來。",
+  "每一次的付出，都在為未來播下美好的種子。",
+  "讓自己的光，成為別人的希望。",
+  "使命在於活出真實的自己，並影響他人。",
+  "你的每一個善念，都在創造更好的世界。",
+  "把愛與關懷化為行動，是最踏實的使命。",
+  "每一份真誠的關懷，都是對生命最好的禮讚。",
+  "願意成為他人生命中的貴人，是一種美好的使命。",
+  "你的善意，會以意想不到的方式回到你身邊。",
+  "願意陪伴他人走過低潮，是一種深厚的使命。",
+  "帶著溫暖的心，走過每一個春夏秋冬。",
+  "用你的溫度，去融化身邊的冷漠。",
+  "別小看微小的善意，漣漪擴散出去的距離往往超乎想像。",
+  "願意成為橋樑、成為燈火、成為陪伴，都是使命的模樣。",
+  "你的存在，本身就是一種獨特的貢獻。",
+  "讓心靜下來，聽聽微風與生活的故事。",
+  "每天睡前微笑一下，感謝今天的自己。",
+  "每一天都是新的禮物，用心去珍惜。",
+  "學會珍惜身邊的每一個人與每一件事。",
+  "讓快樂成為一種習慣，生活會更明亮。",
+  "在忙碌中不忘微笑，是一種美好的力量。",
+  "享受生活中的每一份平靜與喜悅。",
+  "在寧靜中感受生命的呼吸與美好。",
+  "讓心靈放假，享受片刻的悠閒與美好。",
+  "感謝今天遇見的每一道陽光與微風。",
+  "在日常的小事裡，藏著大大的幸福。",
+  "把煩惱放下，擁抱今天的陽光。",
+  "每天都有值得感恩的小事，用心去感受。",
+  "讓陽光灑進心裡，每一天都可以很溫暖。",
+  "在平凡的日子裡找到樂趣，是一種溫柔的本事。",
+  "生活中的美好，需要一顆願意細細品味的心。",
+  "把美好的片刻記下來，未來某天翻開時，它會再次溫暖你。",
+  "感謝每一次相遇與陪伴，讓生命更加完整。",
+  "每一天都有值得期待的小事，讓生活更有盼頭。",
+  "每天都能找到一件開心的事，就是豐盛的一天。",
+  "享受當下的每一刻，就是最棒的生活。",
+  "感謝生命中的每一個經歷，它們成就了現在的你。",
+  "學會放下執念，心就會變得自由而美好。",
+  "享受與自己獨處的時光，也是一種美好。",
+  "在平凡的日子裡，依然能看見閃閃發光的瞬間。",
+  "願你每天都能在生活裡，遇見屬於自己的美好與微光。",
+];
+
+function getDailyQuote(dateKey) {
+  // 用日期字串的數字 hash 決定當天金句，全年固定
+  const nums = dateKey.replace(/-/g,'');
+  let hash = 0;
+  for (let i = 0; i < nums.length; i++) hash = (hash * 31 + parseInt(nums[i])) % QUOTES.length;
+  return QUOTES[hash];
+}
+
 function getGreetingByHour() {
   const h = getNowLocalHour();
   if (h >= 5  && h < 12) return '早安啊';
@@ -682,7 +896,7 @@ async function renderPlaza() {
       </div>
       <div>
         <div style="font-size:18px;font-weight:700;color:var(--text);">${greeting}，${name} 👋</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;"><!-- 金句留白，之後填入 --></div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;line-height:1.5;">${getDailyQuote(today)}</div>
       </div>
     </div>`;
 
@@ -693,7 +907,7 @@ async function renderPlaza() {
       <span style="font-size:20px;">⚡</span>
       <div style="flex:1;">
         <div style="font-size:14px;font-weight:700;color:var(--text);">當下能量紀錄</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${count} 人在練</div>
+        ${count > 0 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${count} 人在練</div>` : ''}
       </div>
       ${enDone
         ? `<div style="font-size:12px;font-weight:600;color:var(--orange);background:#fff3e6;border-radius:8px;padding:5px 10px;">✓ 已記 ${enLogs.length} 筆</div>`
@@ -714,7 +928,7 @@ async function renderPlaza() {
           <div class="activity-card-desc">${act.desc}</div>
         </div>
         <div class="activity-card-body">
-          <div class="activity-card-count">今天 ${count} 人在練</div>
+          ${count > 0 ? `<div class="activity-card-count">今天 ${count} 人在練</div>` : '<div class="activity-card-count" style="visibility:hidden;">佔位</div>'}
           ${done
             ? `<div class="activity-card-done-badge ${colorClass}">✓ 今日已完成</div>`
             : `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`}
@@ -1430,16 +1644,26 @@ async function renderRecords() {
       { act: ACTIVITIES[4], records: simpleRecords[1],dayCount: simpleRecords[1].length },
       { act: ACTIVITIES[5], records: simpleRecords[2],dayCount: simpleRecords[2].length },
     ];
-    // 有紀錄的排前面（天數多到少），沒有的排後面
-    sections.sort((a,b) => b.dayCount - a.dayCount);
+    // 只顯示有紀錄的，依天數多到少排
+    const activeSections = sections.filter(s => s.dayCount > 0);
+    activeSections.sort((a,b) => b.dayCount - a.dayCount);
 
-    const sectionsHtml = sections.map(s => {
+    if (activeSections.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+        <div style="font-size:40px;margin-bottom:16px;">🌱</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:8px;">你的小窩還空著</div>
+        <div style="font-size:13px;">去廣場完成第一次練習，就會出現在這裡</div>
+      </div>`;
+      return;
+    }
+
+    const sectionsHtml = activeSections.map(s => {
       if (s.isEnergy) return `<div class="records-activity-section" id="records-energy-section"></div>`;
       return renderActivityRecordsSection(s.act, s.records);
     }).join('');
 
     container.innerHTML = sectionsHtml;
-    await renderEnergyRecords();
+    if (activeSections.some(s => s.isEnergy)) await renderEnergyRecords();
   } catch(e) {
     container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
@@ -1567,17 +1791,19 @@ window.renderProfile = function(editing=false) {
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">留空則顯示 Google 帳號名稱</div>
         </div>
         <div style="margin-bottom:4px;">
-          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">頭像圖片網址</label>
-          <input id="edit-photo" type="url" value="${customPhotoURL}" placeholder="https://..."
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg);color:var(--text);outline:none;"
-            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'"
-            oninput="previewEditAvatar(this.value)">
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">貼上圖片連結（如 Google Photos、Imgur 等），留空則顯示 Google 頭像</div>
-        </div>
-        <div id="edit-avatar-preview" style="margin-top:10px;display:${customPhotoURL?'block':'none'};">
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">預覽</div>
-          <div style="width:60px;height:60px;border-radius:50%;overflow:hidden;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;">
-            <img id="edit-avatar-img" src="${customPhotoURL}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:8px;">頭像圖片</label>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--green-light);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <img id="edit-avatar-img" src="${customPhotoURL || currentUser?.photoURL || ''}" style="width:100%;height:100%;object-fit:cover;${customPhotoURL||currentUser?.photoURL?'':'display:none'}" onerror="this.style.display='none'">
+              <span id="edit-avatar-fallback" style="font-size:24px;color:var(--green);${customPhotoURL||currentUser?.photoURL?'display:none':''}">👤</span>
+            </div>
+            <div style="flex:1;">
+              <label id="upload-avatar-btn" style="display:inline-block;padding:9px 16px;background:var(--green-light);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--green);">
+                📷 選擇圖片
+                <input id="edit-photo-file" type="file" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
+              </label>
+              <div id="upload-avatar-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;">建議正方形，檔案小於 2MB</div>
+            </div>
           </div>
         </div>
         <div style="margin-top:16px;">
@@ -1622,22 +1848,54 @@ window.renderProfile = function(editing=false) {
 }
 
 window.previewEditAvatar = function(url) {
-  const wrap = document.getElementById('edit-avatar-preview');
-  const img  = document.getElementById('edit-avatar-img');
-  if (!url) { wrap.style.display = 'none'; return; }
-  wrap.style.display = 'block';
-  img.src = url; img.style.display = 'block';
+  // 保留函式以防舊連結呼叫，現已改為檔案上傳
+  const img = document.getElementById('edit-avatar-img');
+  if (img && url) { img.src = url; img.style.display = 'block'; }
+};
+
+// 頭像上傳處理（壓縮成 base64 存 Firestore，不需要 Storage）
+window.handleAvatarUpload = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('upload-avatar-status');
+  const imgEl    = document.getElementById('edit-avatar-img');
+  const fallback = document.getElementById('edit-avatar-fallback');
+  if (statusEl) statusEl.textContent = '處理中...';
+  try {
+    // 用 canvas 壓縮到最大 200x200
+    const dataUrl = await new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const MAX = 200;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+        else        { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+    customPhotoURL = dataUrl;
+    if (imgEl)    { imgEl.src = dataUrl; imgEl.style.display = 'block'; }
+    if (fallback) fallback.style.display = 'none';
+    if (statusEl) statusEl.textContent = '✓ 圖片已選好，按儲存完成';
+  } catch(e) {
+    if (statusEl) statusEl.textContent = '處理失敗，請換一張圖片試試';
+  }
 };
 
 window.saveCustomProfile = async function() {
   const name  = document.getElementById('edit-name')?.value.trim() || '';
-  const photo = document.getElementById('edit-photo')?.value.trim() || '';
   const tz    = document.getElementById('edit-timezone')?.value || userTimezone;
-  customName     = name;
-  customPhotoURL = photo;
-  userTimezone   = tz;
+  customName   = name;
+  userTimezone = tz;
   try {
-    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL: photo, timezone: tz, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL, timezone: tz, updatedAt: serverTimestamp() }, { merge: true });
   } catch(e) { alert('儲存失敗：' + e.message); return; }
   updateTopbarAvatar();
   renderProfile(false);
