@@ -725,6 +725,8 @@ let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
 // 能量檢視狀態
 let enViewMode = 'today';   // 'today' | 'week' | 'month'
 let enSelectedDate = null;  // null=今天
+let enRecordDate = null;    // 我的小窩每日明細查看的日期，null=今天
+let enCalendarOpen = false; // 月曆是否打開
 // 當前活動
 let currentActivityId = 'mindfulness-v1';
 
@@ -1181,29 +1183,37 @@ async function renderPlaza() {
   const [yr, mo, dy] = today.split('-').map(Number);
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
   const calCard = `
-    <div style="background:var(--white);border-radius:16px;border:1px solid var(--border);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;">
-      <div style="display:flex;flex-direction:column;align-items:center;background:var(--green-light);color:var(--green);border-radius:10px;padding:10px 16px;min-width:60px;text-align:center;border:1px solid var(--green);">
-        <div style="font-size:11px;font-weight:600;opacity:.8;letter-spacing:.5px;">${mo} 月</div>
-        <div style="font-size:26px;font-weight:700;line-height:1.2;">${dy}</div>
-        <div style="font-size:11px;font-weight:600;opacity:.8;">週${weekday}</div>
+    <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;">
+      <div style="display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text-muted);border-radius:8px;padding:8px 12px;min-width:50px;text-align:center;font-size:11px;">
+        <div>${mo} 月</div>
+        <div style="font-size:20px;font-weight:700;line-height:1.2;color:var(--text);">${dy}</div>
+        <div>週${weekday}</div>
       </div>
       <div style="flex:1;">
-        <div style="font-size:14px;color:var(--text-muted);margin-bottom:6px;">${greeting}，${name}</div>
-        <div style="font-size:15px;font-weight:600;color:var(--text);line-height:1.6;">${getDailyQuote(today)}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">${greeting}，${name}</div>
+        <div style="font-size:17px;font-weight:500;color:var(--text);line-height:1.7;position:relative;padding-bottom:2px;">${getDailyQuote(today)}<span style="position:absolute;bottom:-2px;right:0;font-size:14px;opacity:.6;">🌱</span></div>
       </div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,oklch(85% 0.04 158),oklch(75% 0.05 158),oklch(85% 0.04 158));opacity:.45;"></div>
     </div>`;
 
-  // 能量橫條（橙色色調）
+  // 能量紀錄卡（脈搏圓點 + 大按鈕）
   const enDone = enLogs.length > 0;
+  const maxPulse = 10;
+  const pulseDots = Array.from({length: maxPulse}, (_, i) =>
+    `<div style="width:8px;height:8px;border-radius:50%;background:${i < enLogs.length ? 'var(--orange)' : 'oklch(88% 0.02 60)'};"></div>`
+  ).join('');
   const energyBar = `
-    <div style="background:var(--orange-light);border-radius:12px;border:1px solid #e8d4c0;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goToActivity('energy-v1')">
-      <div style="flex:1;">
-        <div style="font-size:14px;font-weight:700;color:var(--text);">當下能量紀錄</div>
-        ${enCount > 0 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${enCount} 人在練</div>` : ''}
+    <div style="background:var(--orange-light);border-radius:14px;border:1.5px solid oklch(78% 0.04 54);padding:18px 20px;margin-bottom:20px;cursor:pointer;" onclick="goToActivity('energy-v1')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">當下能量紀錄</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">隨時記下這一刻的感受${enCount > 0 ? ` · 今天 ${enCount} 人在練` : ''}</div>
+        </div>
+        ${enDone ? `<div style="font-size:12px;font-weight:600;color:var(--orange);">已記 ${enLogs.length} 筆</div>` : ''}
       </div>
-      ${enDone
-        ? `<div style="font-size:12px;font-weight:600;color:var(--orange);background:#fff3e6;border-radius:8px;padding:5px 10px;">✓ 已記 ${enLogs.length} 筆</div>`
-        : `<button style="background:var(--orange);color:white;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();goToActivity('energy-v1')">記錄</button>`}
+      <div style="display:flex;gap:4px;margin-bottom:12px;">${pulseDots}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">今天的能量脈搏</div>
+      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();goToActivity('energy-v1')">⚡ 記錄當下</button>
     </div>`;
 
   // 活動卡片 SVG icon map
@@ -1840,11 +1850,12 @@ async function renderEnergyRecords() {
   const last30 = days;
   const viewDays = enViewMode==='week' ? last7 : last30;
 
-  // 今日明細
-  const todayLogs = (dataByDay[today]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
-  const todayDetailRows = todayLogs.length===0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄</div>'
-    : todayLogs.map(l=>`
+  // 每日明細 — 用 enRecordDate 決定顯示哪天
+  const detailDate = enRecordDate || today;
+  const detailLogs = (dataByDay[detailDate]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
+  const todayDetailRows = detailLogs.length===0
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">這天沒有紀錄</div>'
+    : detailLogs.map(l=>`
         <div class="energy-log-row">
           <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
           <div class="energy-log-event">${l.event||'—'}</div>
@@ -1853,6 +1864,53 @@ async function renderEnergyRecords() {
             ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
           </div>
         </div>`).join('');
+
+  // 日期導航（每日明細 tab 內用）
+  const detailIsToday = detailDate === today;
+  const detailWeekday = ['日','一','二','三','四','五','六'][new Date(`${detailDate}T12:00:00`).getDay()];
+  const detailLabel = detailIsToday ? `今天 · ${formatDate(detailDate)}` : `${formatDate(detailDate)} 週${detailWeekday}`;
+  const canDetailFwd = detailDate < today;
+
+  // 月曆生成
+  function buildCalendarHtml(centerDate) {
+    const [cy, cm] = centerDate.split('-').map(Number);
+    const firstDay = new Date(cy, cm-1, 1).getDay();
+    const daysInMonth = new Date(cy, cm, 0).getDate();
+    let calHtml = `<div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">`;
+    calHtml += `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">`;
+    calHtml += `<button onclick="enCalMonth(-1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">‹</button>`;
+    calHtml += `<span style="font-size:14px;font-weight:600;">${cy} 年 ${cm} 月</span>`;
+    calHtml += `<button onclick="enCalMonth(1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">›</button>`;
+    calHtml += `</div>`;
+    calHtml += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">`;
+    ['日','一','二','三','四','五','六'].forEach(d => {
+      calHtml += `<div style="font-size:11px;color:var(--text-muted);padding:4px 0;">${d}</div>`;
+    });
+    for (let i=0;i<firstDay;i++) calHtml += `<div></div>`;
+    for (let d=1;d<=daysInMonth;d++) {
+      const dk = `${cy}-${String(cm).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const hasData = !!dataByDay[dk];
+      const isSelected = dk === detailDate;
+      const isFuture = dk > today;
+      let style = 'font-size:13px;padding:6px 0;border-radius:8px;cursor:pointer;border:none;background:none;width:100%;';
+      if (isSelected) style += 'background:var(--orange);color:var(--white);font-weight:700;';
+      else if (isFuture) style += 'color:var(--border);cursor:default;';
+      else if (hasData) style += 'color:var(--orange);font-weight:600;';
+      else style += 'color:var(--text-muted);';
+      calHtml += `<button style="${style}" ${isFuture?'disabled':''}onclick="enPickDate('${dk}')">${d}</button>`;
+    }
+    calHtml += `</div></div>`;
+    return calHtml;
+  }
+  const calendarHtml = enCalendarOpen ? buildCalendarHtml(detailDate) : '';
+
+  const dateNavHtml = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${enCalendarOpen?'8':'12'}px;">
+      <button class="date-nav-btn" onclick="enRecordNav(-1)">‹</button>
+      <span class="date-nav-label" style="cursor:pointer;" onclick="enToggleCal()">${detailLabel} ▾</span>
+      <button class="date-nav-btn" onclick="enRecordNav(1)" ${canDetailFwd?'':'disabled'}>›</button>
+    </div>
+    ${calendarHtml}`;
 
   // bar chart（週/月）
   const maxBar = 60; // px 最大寬度，對應 10分×6筆
@@ -1885,6 +1943,7 @@ async function renderEnergyRecords() {
       <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
     </div>
     ${enViewMode==='today' ? `
+      ${dateNavHtml}
       <div class="card" style="padding:4px 14px;">${todayDetailRows}</div>
     ` : `
       <div class="card" style="padding:14px 16px;margin-bottom:14px;">
@@ -1904,6 +1963,35 @@ window.enSelectDate = function(key) {
 };
 window.enSetView = function(mode) {
   enViewMode = mode; enSelectedDate = null;
+  if (mode === 'today') { enCalendarOpen = false; }
+  renderEnergyRecords();
+};
+window.enRecordNav = function(dir) {
+  const cur = enRecordDate || getTodayKey();
+  const next = offsetDate(cur, dir);
+  if (dir > 0 && next > getTodayKey()) return;
+  enRecordDate = next === getTodayKey() ? null : next;
+  enCalendarOpen = false;
+  renderEnergyRecords();
+};
+window.enToggleCal = function() {
+  enCalendarOpen = !enCalendarOpen;
+  renderEnergyRecords();
+};
+window.enPickDate = function(dk) {
+  if (dk > getTodayKey()) return;
+  enRecordDate = dk === getTodayKey() ? null : dk;
+  enCalendarOpen = false;
+  renderEnergyRecords();
+};
+window.enCalMonth = function(dir) {
+  const cur = enRecordDate || getTodayKey();
+  const [y, m] = cur.split('-').map(Number);
+  const newMonth = m + dir;
+  let ny = y, nm = newMonth;
+  if (nm < 1) { nm = 12; ny--; }
+  if (nm > 12) { nm = 1; ny++; }
+  enRecordDate = `${ny}-${String(nm).padStart(2,'0')}-01`;
   renderEnergyRecords();
 };
 
