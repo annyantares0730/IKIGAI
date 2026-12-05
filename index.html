@@ -8,37 +8,95 @@
 <meta name="apple-mobile-web-app-title" content="航向你的 IKIGAI">
 <meta name="theme-color" content="#ffffff">
 <title>航向你的 IKIGAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
-  /* 照片調色：鼠尾草綠、霧藍、暖沙橘，底色米白 */
-  --green: #4a7c5f; --green-light: #eef4f0; --green-mid: #6a9e80;
-  --blue: #4a6880; --blue-light: #eef2f6; --blue-mid: #6a8aa0;
-  --orange: #9a6a40; --orange-light: #f8f0e8; --orange-mid: #b8855a;
-  --text: #2c2820; --text-muted: #8a7f74; --border: #e8e2da;
-  --bg: #f7f4ef; --white: #fdfcfa; --radius: 14px; --shadow: 0 1px 4px rgba(44,40,32,0.07);
+  /* oklch 色彩系統：感知均勻，溫暖人文調 */
+  --green:        oklch(52% 0.13 158);
+  --green-light:  oklch(96% 0.025 158);
+  --green-mid:    oklch(65% 0.11 158);
+  --blue:         oklch(50% 0.11 248);
+  --blue-light:   oklch(96% 0.022 248);
+  --blue-mid:     oklch(63% 0.09 248);
+  --orange:       oklch(60% 0.13 54);
+  --orange-light: oklch(96% 0.03 54);
+  --orange-mid:   oklch(72% 0.11 54);
+  --text:         oklch(24% 0.01 60);
+  --text-muted:   oklch(60% 0.015 60);
+  --border:       oklch(90% 0.008 60);
+  --bg:           oklch(97% 0.008 70);
+  --white:        oklch(99.5% 0.003 70);
+  --radius: 12px;
+  --shadow: 0 1px 3px oklch(0% 0 0 / 6%), 0 1px 8px oklch(0% 0 0 / 4%);
+  --shadow-hover: 0 3px 12px oklch(0% 0 0 / 10%), 0 1px 4px oklch(0% 0 0 / 6%);
+  --transition: all 0.18s ease;
 }
 html { background: var(--bg); overscroll-behavior: none; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; overscroll-behavior: none; }
+body {
+  font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding-bottom: 80px; overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
 @media (min-width:768px) { body { padding-bottom: 0; } }
 
 /* 登入 */
-#login-screen { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; gap:2rem; }
+#login-screen {
+  min-height:100vh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:2rem; gap:2rem;
+  background: var(--bg);
+}
 .login-logo { font-size:48px; }
-.login-title { font-size:28px; font-weight:700; color:var(--green); text-align:center; }
-.login-subtitle { font-size:15px; color:var(--text-muted); text-align:center; line-height:1.6; }
-.btn-google { display:flex; align-items:center; gap:10px; background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:14px 24px; font-size:16px; font-weight:500; color:var(--text); cursor:pointer; width:100%; max-width:300px; justify-content:center; box-shadow:var(--shadow); }
+.login-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:30px; font-weight:700; color:var(--green); text-align:center;
+  letter-spacing:0.02em; line-height:1.3;
+}
+.login-subtitle { font-size:15px; color:var(--text-muted); text-align:center; line-height:1.7; }
+.btn-google {
+  display:flex; align-items:center; gap:10px; background:var(--white);
+  border:1.5px solid var(--border); border-radius:10px; padding:14px 24px;
+  font-size:15px; font-weight:500; color:var(--text); cursor:pointer;
+  width:100%; max-width:300px; justify-content:center;
+  box-shadow:var(--shadow); transition:var(--transition);
+}
+.btn-google:hover { box-shadow:var(--shadow-hover); border-color: oklch(80% 0.01 60); }
 .btn-google svg { width:20px; height:20px; }
 
 /* App shell */
 #app { display:none; }
-.topbar { background:var(--white); padding:16px 20px 12px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; }
+.topbar {
+  background:var(--white); padding:14px 20px 12px;
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  backdrop-filter: blur(8px);
+}
 .topbar-inner { max-width:1100px; margin:0 auto; width:100%; display:flex; align-items:center; justify-content:space-between; }
-.topbar-title { font-size:18px; font-weight:700; color:var(--green); }
-.topbar-avatar { width:32px; height:32px; border-radius:50%; overflow:hidden; background:var(--green-light); cursor:pointer; }
+.topbar-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:17px; font-weight:700; color:var(--green);
+  letter-spacing:0.03em;
+}
+.topbar-avatar {
+  width:32px; height:32px; border-radius:50%; overflow:hidden;
+  background:var(--green-light); cursor:pointer;
+  transition: var(--transition);
+}
+.topbar-avatar:hover { opacity: 0.8; }
 .topbar-avatar img { width:100%; height:100%; object-fit:cover; }
-.bottomnav { position:fixed; bottom:0; left:0; right:0; background:var(--white); border-top:1px solid var(--border); display:flex; padding:8px 0 env(safe-area-inset-bottom,8px); z-index:100; }
-.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; cursor:pointer; color:var(--text-muted); font-size:11px; border:none; background:none; }
+.bottomnav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--white);
+  border-top:1px solid var(--border); display:flex;
+  padding:8px 0 env(safe-area-inset-bottom,8px); z-index:100;
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  gap:3px; padding:6px 0; cursor:pointer; color:var(--text-muted);
+  font-size:11px; border:none; background:none; transition:var(--transition);
+}
 .nav-item.active { color:var(--green); }
 .nav-item svg { width:22px; height:22px; stroke-width:1.8; }
 .page { display:none; padding:24px 20px; }
@@ -46,103 +104,197 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 /* 桌面置中容器 */
 .page-inner { max-width:720px; margin:0 auto; }
 @media (min-width:768px) {
-  .topbar { padding:16px 40px 12px; }
+  .topbar { padding:14px 40px 12px; }
   .page { padding:32px 40px; }
   .bottomnav { display:none; }
   /* 桌面側欄導航 */
   #app { display:flex; flex-direction:column; min-height:100vh; }
-  .desktop-nav { position:fixed; left:0; top:0; bottom:0; width:200px; background:var(--white); border-right:1px solid var(--border); padding:24px 0; display:flex; flex-direction:column; gap:4px; z-index:100; }
-  .desktop-nav-logo { padding:0 20px 20px; font-size:15px; font-weight:700; color:var(--green); border-bottom:1px solid var(--border); margin-bottom:8px; }
-  .desktop-nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; cursor:pointer; color:var(--text-muted); font-size:14px; border:none; background:none; width:100%; text-align:left; border-radius:0; transition:background .15s; }
+  .desktop-nav {
+    position:fixed; left:0; top:0; bottom:0; width:200px;
+    background:var(--white); border-right:1px solid var(--border);
+    padding:24px 0; display:flex; flex-direction:column; gap:4px; z-index:100;
+  }
+  .desktop-nav-logo {
+    padding:0 20px 20px;
+    font-family: "Noto Serif TC", serif;
+    font-size:15px; font-weight:700; color:var(--green);
+    border-bottom:1px solid var(--border); margin-bottom:8px;
+    letter-spacing:0.03em;
+  }
+  .desktop-nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 20px;
+    cursor:pointer; color:var(--text-muted); font-size:14px;
+    border:none; background:none; width:100%; text-align:left;
+    border-radius:0; transition:var(--transition);
+  }
   .desktop-nav-item:hover { background:var(--bg); color:var(--text); }
-  .desktop-nav-item.active { color:var(--green); font-weight:600; background:var(--green-light); }
+  .desktop-nav-item.active {
+    color:var(--green); font-weight:600; background:var(--green-light);
+    border-right: 2px solid var(--green);
+  }
   .desktop-nav-item svg { width:18px; height:18px; stroke-width:1.8; flex-shrink:0; }
   .app-body { margin-left:200px; flex:1; }
-  .topbar { padding:16px 40px 12px; margin-left:200px; }
+  .topbar { padding:14px 40px 12px; margin-left:200px; }
   /* 廣場三欄 grid */
   .plaza-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
   .plaza-grid .activity-card { margin-bottom:0; }
 }
 
 /* Cards */
-.card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
-.card-title { font-size:15px; font-weight:600; margin-bottom:12px; }
-.page-title { font-size:20px; font-weight:700; margin-bottom:20px; }
+.card {
+  background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
+  padding:18px; margin-bottom:16px; box-shadow:var(--shadow); transition:var(--transition);
+}
+.card-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:15px; font-weight:600; margin-bottom:12px;
+}
+.page-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:20px; font-weight:700; margin-bottom:20px;
+  letter-spacing:0.02em;
+}
 
 /* 廣場 */
 .plaza-header { padding:4px 0 20px; }
-.plaza-greeting { font-size:22px; font-weight:700; margin-bottom:4px; }
-.plaza-sub { font-size:14px; color:var(--text-muted); line-height:1.5; }
-.activity-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; cursor:pointer; }
-.activity-card-banner { padding:20px; color:var(--white); }
-.activity-card-banner.green  { background:linear-gradient(135deg,var(--green)  0%,var(--green-mid)  100%); }
-.activity-card-banner.blue   { background:linear-gradient(135deg,var(--blue)   0%,var(--blue-mid)   100%); }
-.activity-card-banner.orange { background:linear-gradient(135deg,var(--orange) 0%,var(--orange-mid) 100%); }
-.activity-card-emoji { font-size:28px; margin-bottom:8px; }
-.activity-card-name { font-size:18px; font-weight:700; }
-.activity-card-desc { font-size:13px; opacity:.85; margin-top:4px; line-height:1.5; }
+.plaza-greeting {
+  font-family: "Noto Serif TC", serif;
+  font-size:22px; font-weight:700; margin-bottom:4px;
+  letter-spacing:0.02em;
+}
+.plaza-sub { font-size:14px; color:var(--text-muted); line-height:1.6; }
+.activity-card {
+  background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
+  margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; cursor:pointer;
+  transition:var(--transition);
+}
+.activity-card:hover { box-shadow:var(--shadow-hover); transform: translateY(-1px); }
+.activity-card-banner { padding:22px 20px; color:var(--white); }
+.activity-card-banner.green  { background:var(--green); }
+.activity-card-banner.blue   { background:var(--blue); }
+.activity-card-banner.orange { background:var(--orange); }
+.activity-card-icon { width:24px; height:24px; margin-bottom:10px; opacity:.9; }
+.activity-card-name {
+  font-family: "Noto Serif TC", serif;
+  font-size:18px; font-weight:700; letter-spacing:0.02em;
+}
+.activity-card-desc { font-size:13px; opacity:.85; margin-top:5px; line-height:1.6; }
 .activity-card-body { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; }
 .activity-card-count { font-size:13px; color:var(--text-muted); }
-.activity-card-btn { background:var(--green); color:var(--white); border:none; border-radius:8px; padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer; }
+.activity-card-btn {
+  background:var(--green); color:var(--white); border:none; border-radius:8px;
+  padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;
+  transition:var(--transition);
+}
+.activity-card-btn:hover { opacity:0.88; }
 .activity-card-btn.blue   { background:var(--blue); }
 .activity-card-btn.orange { background:var(--orange); }
-.activity-card-done-badge { background:var(--green-light); color:var(--green); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; }
+.activity-card-done-badge {
+  background:var(--green-light); color:var(--green); border-radius:8px;
+  padding:6px 14px; font-size:13px; font-weight:600;
+}
 .activity-card-done-badge.blue   { background:var(--blue-light);   color:var(--blue); }
 .activity-card-done-badge.orange { background:var(--orange-light); color:var(--orange); }
 
 /* 今日練習 - 正念 */
-.practice-header { border-radius:var(--radius); padding:20px; margin-bottom:16px; color:var(--white); }
+.practice-header { border-radius:var(--radius); padding:22px 20px; margin-bottom:16px; color:var(--white); }
 .date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.date-nav-btn { background:none; border:none; cursor:pointer; color:var(--text-muted); padding:6px 10px; font-size:18px; border-radius:8px; transition:background .15s; line-height:1; }
+.date-nav-btn {
+  background:none; border:none; cursor:pointer; color:var(--text-muted);
+  padding:6px 10px; font-size:18px; border-radius:8px;
+  transition:var(--transition); line-height:1;
+}
 .date-nav-btn:hover:not(:disabled) { background:var(--border); color:var(--text); }
 .date-nav-btn:disabled { opacity:.25; cursor:default; }
 .date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 .date-nav-today { font-size:11px; color:var(--green); font-weight:500; margin-left:6px; }
-.practice-header.green  { background:linear-gradient(135deg,var(--green)  0%,var(--green-mid)  100%); }
-.practice-header.blue   { background:linear-gradient(135deg,var(--blue)   0%,var(--blue-mid)   100%); }
-.practice-header.orange { background:linear-gradient(135deg,var(--orange) 0%,var(--orange-mid) 100%); }
-.practice-header-emoji { font-size:32px; margin-bottom:8px; }
-.practice-header-name { font-size:20px; font-weight:700; }
-.practice-header-day { font-size:13px; opacity:.85; margin-top:4px; }
-.practice-section { font-size:12px; font-weight:600; color:var(--green); letter-spacing:.05em; margin:20px 0 10px; }
+.practice-header.green  { background:var(--green); }
+.practice-header.blue   { background:var(--blue); }
+.practice-header.orange { background:var(--orange); }
+.practice-header-icon { width:22px; height:22px; margin-bottom:10px; opacity:.85; }
+.practice-header-name {
+  font-family: "Noto Serif TC", serif;
+  font-size:20px; font-weight:700; letter-spacing:0.02em;
+}
+.practice-header-day { font-size:13px; opacity:.85; margin-top:5px; line-height:1.5; }
+.practice-section {
+  font-size:11px; font-weight:700; color:var(--green);
+  letter-spacing:.08em; margin:20px 0 10px; text-transform:uppercase;
+}
 .practice-section.blue { color:var(--blue); }
 
 /* 感恩 & 內在輸出區塊 */
-.gratitude-block { background:var(--white); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; box-shadow:var(--shadow); overflow:hidden; }
+.gratitude-block {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:10px; margin-bottom:10px; box-shadow:var(--shadow);
+  overflow:hidden; transition:var(--transition);
+}
+.gratitude-block:hover { box-shadow:var(--shadow-hover); }
 .gratitude-header { padding:14px 16px; display:flex; align-items:center; gap:10px; cursor:pointer; }
 .gratitude-emoji { font-size:20px; }
 .gratitude-note-area { display:none; padding:0 16px 14px; border-top:1px solid var(--border); }
 .gratitude-note-area.open { display:block; }
-.gratitude-note-area textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; resize:none; min-height:80px; color:var(--text); background:var(--bg); margin-top:10px; outline:none; line-height:1.6; }
+.gratitude-note-area textarea {
+  width:100%; border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; font-size:14px; font-family:inherit; resize:none;
+  min-height:80px; color:var(--text); background:var(--bg);
+  margin-top:10px; outline:none; line-height:1.7; transition:var(--transition);
+}
 .gratitude-note-area textarea:focus { border-color:var(--green); }
 
 /* 感官輸入 checkbox 項目 */
-.practice-item { background:var(--white); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; overflow:hidden; box-shadow:var(--shadow); }
+.practice-item {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:10px; margin-bottom:10px; overflow:hidden;
+  box-shadow:var(--shadow); transition:var(--transition);
+}
 .practice-item-header { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; }
-.practice-checkbox { width:22px; height:22px; border:2px solid var(--border); border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s; }
+.practice-checkbox {
+  width:22px; height:22px; border:2px solid var(--border); border-radius:6px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:var(--transition);
+}
 .practice-checkbox.checked { background:var(--green); border-color:var(--green); }
 .practice-checkbox.checked svg { display:block; }
 .practice-checkbox svg { display:none; width:13px; height:13px; stroke:white; stroke-width:2.5; fill:none; }
 .practice-item-text { flex:1; }
-.practice-item-label { font-size:15px; font-weight:500; }
-.practice-item-hint { font-size:12px; color:var(--text-muted); margin-top:2px; }
-.practice-expand-btn { color:var(--green); font-size:12px; font-weight:500; display:flex; align-items:center; gap:2px; white-space:nowrap; background:none; border:none; cursor:pointer; }
+.practice-item-label { font-size:15px; font-weight:500; line-height:1.4; }
+.practice-item-hint { font-size:12px; color:var(--text-muted); margin-top:2px; line-height:1.4; }
+.practice-expand-btn {
+  color:var(--green); font-size:12px; font-weight:500;
+  display:flex; align-items:center; gap:2px; white-space:nowrap;
+  background:none; border:none; cursor:pointer; transition:var(--transition);
+}
 .practice-expand-btn svg { width:16px; height:16px; stroke-width:2; transition:transform .2s; }
 .practice-expand-btn.open svg { transform:rotate(180deg); }
 .practice-note-area { display:none; padding:0 16px 14px; border-top:1px solid var(--border); }
 .practice-note-area.open { display:block; }
-.practice-note-area textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; resize:none; min-height:80px; color:var(--text); background:var(--bg); margin-top:10px; outline:none; line-height:1.6; }
+.practice-note-area textarea {
+  width:100%; border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; font-size:14px; font-family:inherit; resize:none;
+  min-height:80px; color:var(--text); background:var(--bg);
+  margin-top:10px; outline:none; line-height:1.7; transition:var(--transition);
+}
 .practice-note-area textarea:focus { border-color:var(--green); }
 .practice-note-area textarea::placeholder { color:var(--text-muted); }
 
 /* 領導力操練 */
 .leadership-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:16px; }
-.leadership-chip { display:flex; align-items:center; justify-content:center; padding:8px 4px; background:var(--bg); border:1.5px solid var(--border); border-radius:10px; font-size:11px; font-weight:500; cursor:pointer; text-align:center; line-height:1.3; transition:all .15s; }
+.leadership-chip {
+  display:flex; align-items:center; justify-content:center;
+  padding:8px 4px; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:10px; font-size:11px; font-weight:500; cursor:pointer;
+  text-align:center; line-height:1.3; transition:var(--transition);
+}
+.leadership-chip:hover { border-color:var(--blue-mid); background:var(--blue-light); }
 .leadership-chip.selected { border-color:var(--blue); background:var(--blue-light); font-weight:700; color:var(--blue); }
-.leadership-cat-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.05em; margin:14px 0 6px; }
+.leadership-cat-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.06em; margin:14px 0 6px; }
 .competency-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
-.competency-num { font-size:13px; font-weight:700; color:var(--blue); }
-.competency-title { font-size:20px; font-weight:700; margin:4px 0 2px; }
+.competency-num { font-size:12px; font-weight:700; color:var(--blue); letter-spacing:.05em; }
+.competency-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:20px; font-weight:700; margin:5px 0 2px; letter-spacing:0.02em;
+}
 .competency-en { font-size:13px; color:var(--text-muted); margin-bottom:14px; }
 .layer { margin-bottom:12px; padding-left:12px; border-left:3px solid; }
 .layer.l1 { border-color:#c9843a; }
@@ -152,49 +304,78 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .l1 .layer-label { color:#c9843a; }
 .l2 .layer-label { color:#2d7a5a; }
 .l3 .layer-label { color:#5a4a8a; }
-.layer-text { font-size:13px; line-height:1.6; color:var(--text-muted); }
+.layer-text { font-size:13px; line-height:1.7; color:var(--text-muted); }
 .practice-box-leadership { background:var(--blue-light); border-radius:10px; padding:12px 14px; margin:14px 0; }
 .practice-box-label { font-size:11px; font-weight:700; color:var(--blue); letter-spacing:.5px; margin-bottom:5px; }
-.practice-box-text { font-size:14px; line-height:1.6; }
+.practice-box-text { font-size:14px; line-height:1.7; }
 .review-fields { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
 .review-field label { font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px; }
-.review-field textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; resize:none; min-height:72px; color:var(--text); background:var(--bg); outline:none; line-height:1.6; }
+.review-field textarea {
+  width:100%; border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; font-size:14px; font-family:inherit; resize:none;
+  min-height:72px; color:var(--text); background:var(--bg);
+  outline:none; line-height:1.7; transition:var(--transition);
+}
 .review-field textarea:focus { border-color:var(--blue); }
 
 /* 能量紀錄 */
-.energy-entry-form { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:var(--shadow); }
-.energy-time-label { font-size:22px; font-weight:800; color:var(--orange); margin-bottom:4px; }
+.energy-entry-form {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:var(--shadow);
+}
+.energy-time-label { font-size:21px; font-weight:700; color:var(--orange); margin-bottom:4px; }
 .energy-time-sub { font-size:12px; color:var(--text-muted); margin-bottom:14px; }
-.energy-event-input { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; color:var(--text); background:var(--bg); outline:none; margin-bottom:14px; }
+.energy-event-input {
+  width:100%; border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; font-size:15px; font-family:inherit;
+  color:var(--text); background:var(--bg); outline:none;
+  margin-bottom:14px; transition:var(--transition);
+}
 .energy-event-input:focus { border-color:var(--orange); }
 .energy-sliders { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-.energy-slider-group label { font-size:12px; font-weight:700; letter-spacing:.5px; display:block; margin-bottom:6px; }
-.energy-slider-group.in  label { color:#2d7a5a; }
-.energy-slider-group.out label { color:#c9843a; }
+.energy-slider-group label { font-size:11px; font-weight:700; letter-spacing:.06em; display:block; margin-bottom:6px; }
+.energy-slider-group.in  label { color:var(--green); }
+.energy-slider-group.out label { color:var(--orange); }
 .energy-slider-wrap { display:flex; align-items:center; gap:8px; }
 .energy-slider-wrap input[type=range] { flex:1; accent-color:var(--orange); height:4px; }
-.energy-score-badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; flex-shrink:0; }
-.energy-score-badge.in  { background:#e8f5ee; color:#2d7a5a; }
-.energy-score-badge.out { background:#fdf0e8; color:#c9843a; }
-.energy-log-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.energy-score-badge { width:32px; height:32px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; flex-shrink:0; }
+.energy-score-badge.in  { background:var(--green-light); color:var(--green); }
+.energy-score-badge.out { background:var(--orange-light); color:var(--orange); }
+.energy-log-row {
+  display:flex; align-items:center; gap:8px; padding:10px 0;
+  border-bottom:1px solid var(--border); cursor:pointer; transition:var(--transition);
+}
+.energy-log-row:hover { background: oklch(98% 0.005 70); margin:0 -4px; padding-left:4px; padding-right:4px; border-radius:6px; }
 .energy-log-row:last-child { border-bottom:none; }
 .energy-log-time { font-size:14px; font-weight:700; color:var(--orange); width:44px; flex-shrink:0; }
 .energy-log-event { flex:1; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .energy-log-scores { display:flex; gap:6px; flex-shrink:0; }
 .energy-log-score { font-size:12px; font-weight:700; padding:3px 7px; border-radius:12px; }
-.energy-log-score.in  { background:#e8f5ee; color:#2d7a5a; }
-.energy-log-score.out { background:#fdf0e8; color:#c9843a; }
+.energy-log-score.in  { background:var(--green-light); color:var(--green); }
+.energy-log-score.out { background:var(--orange-light); color:var(--orange); }
 /* 能量週/月檢視 */
-.energy-view-tabs { display:flex; gap:0; margin-bottom:16px; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-.energy-view-tab { flex:1; padding:9px 0; text-align:center; font-size:13px; font-weight:600; background:none; border:none; cursor:pointer; color:var(--text-muted); }
+.energy-view-tabs {
+  display:flex; gap:0; margin-bottom:16px;
+  border:1px solid var(--border); border-radius:10px; overflow:hidden;
+}
+.energy-view-tab {
+  flex:1; padding:9px 0; text-align:center; font-size:13px; font-weight:600;
+  background:none; border:none; cursor:pointer; color:var(--text-muted);
+  transition:var(--transition);
+}
 .energy-view-tab.active { background:var(--orange); color:var(--white); }
 .energy-chart-row { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
 .energy-chart-day { font-size:11px; color:var(--text-muted); width:24px; flex-shrink:0; text-align:right; }
 .energy-bar-wrap { flex:1; display:flex; gap:2px; height:14px; border-radius:4px; overflow:hidden; }
-.energy-bar-in  { background:#4a9e6b; border-radius:4px 0 0 4px; min-width:2px; }
-.energy-bar-out { background:#d4793a; border-radius:0 4px 4px 0; min-width:2px; }
+.energy-bar-in  { background:var(--green-mid); border-radius:4px 0 0 4px; min-width:2px; }
+.energy-bar-out { background:var(--orange-mid); border-radius:0 4px 4px 0; min-width:2px; }
 .energy-chart-avg { font-size:11px; color:var(--text-muted); width:36px; flex-shrink:0; text-align:right; }
-.energy-day-pill { display:inline-flex; align-items:center; justify-content:center; border-radius:8px; padding:8px 10px; cursor:pointer; border:1.5px solid var(--border); background:var(--white); font-size:12px; gap:4px; }
+.energy-day-pill {
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:8px; padding:8px 10px; cursor:pointer;
+  border:1.5px solid var(--border); background:var(--white);
+  font-size:12px; gap:4px; transition:var(--transition);
+}
 .energy-day-pill.has-data { border-color:var(--orange); }
 .energy-day-pill.selected { background:var(--orange); color:var(--white); border-color:var(--orange); }
 .energy-days-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:14px; }
@@ -204,7 +385,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .complete-card.green  { background:var(--green-light);  border:1.5px solid var(--green); }
 .complete-card.blue   { background:var(--blue-light);   border:1.5px solid var(--blue); }
 .complete-card.orange { background:var(--orange-light); border:1.5px solid var(--orange); }
-.complete-card-emoji { font-size:40px; margin-bottom:10px; }
+.complete-card-icon { width:28px; height:28px; margin:0 auto 10px; display:block; }
 .complete-card-title { font-size:20px; font-weight:700; }
 .complete-card.green  .complete-card-title { color:var(--green); }
 .complete-card.blue   .complete-card-title { color:var(--blue); }
@@ -215,51 +396,127 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 .complete-card.orange .complete-card-count { color:var(--orange); }
 
 /* Buttons */
-.btn-complete { width:100%; background:var(--green); color:var(--white); border:none; border-radius:10px; padding:16px; font-size:17px; font-weight:600; cursor:pointer; margin-top:8px; transition:opacity .15s; }
+.btn-complete {
+  width:100%; background:var(--green); color:var(--white); border:none;
+  border-radius:10px; padding:16px; font-size:16px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+  letter-spacing:0.02em;
+}
+.btn-complete:hover:not(:disabled) { opacity:0.88; transform:translateY(-1px); box-shadow:var(--shadow-hover); }
 .btn-complete.blue { background:var(--blue); }
-.btn-complete:disabled { opacity:.4; cursor:default; }
-.btn-secondary { width:100%; background:none; border:1.5px solid var(--border); color:var(--text-muted); border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
-.btn-outline-green  { width:100%; background:none; color:var(--green);  border:1.5px solid var(--green);  border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
-.btn-outline-blue   { width:100%; background:none; color:var(--blue);   border:1.5px solid var(--blue);   border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
-.btn-outline-orange { width:100%; background:none; color:var(--orange); border:1.5px solid var(--orange); border-radius:10px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
+.btn-complete:disabled { opacity:.4; cursor:default; transform:none; }
+.btn-secondary {
+  width:100%; background:none; border:1.5px solid var(--border);
+  color:var(--text-muted); border-radius:10px; padding:12px;
+  font-size:15px; font-weight:600; cursor:pointer; margin-top:8px;
+  transition:var(--transition);
+}
+.btn-secondary:hover { border-color: oklch(80% 0.01 60); color:var(--text); }
+.btn-outline-green  {
+  width:100%; background:none; color:var(--green); border:1.5px solid var(--green);
+  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+}
+.btn-outline-green:hover  { background:var(--green-light); }
+.btn-outline-blue   {
+  width:100%; background:none; color:var(--blue); border:1.5px solid var(--blue);
+  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+}
+.btn-outline-blue:hover   { background:var(--blue-light); }
+.btn-outline-orange {
+  width:100%; background:none; color:var(--orange); border:1.5px solid var(--orange);
+  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+}
+.btn-outline-orange:hover { background:var(--orange-light); }
 
 /* 我的小窩 */
 .records-activity-section { margin-bottom:28px; }
-.records-activity-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid var(--border); }
+.records-activity-header {
+  display:flex; align-items:center; gap:10px; margin-bottom:14px;
+  padding-bottom:10px; border-bottom:1.5px solid var(--border);
+}
 .records-activity-emoji { font-size:22px; }
-.records-activity-name { font-size:17px; font-weight:700; }
-.record-day { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:8px; box-shadow:var(--shadow); cursor:pointer; }
-.record-day-date { font-size:13px; color:var(--text-muted); font-weight:500; margin-bottom:6px; }
-.record-day-preview { font-size:14px; color:var(--text); line-height:1.5; }
+.records-activity-name {
+  font-family: "Noto Serif TC", serif;
+  font-size:17px; font-weight:700; letter-spacing:0.02em;
+}
+.record-day {
+  background:var(--white); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; margin-bottom:8px; box-shadow:var(--shadow);
+  cursor:pointer; transition:var(--transition);
+}
+.record-day:hover { box-shadow:var(--shadow-hover); transform:translateY(-1px); }
+.record-day-date { font-size:12px; color:var(--text-muted); font-weight:500; margin-bottom:6px; letter-spacing:0.02em; }
+.record-day-preview { font-size:14px; color:var(--text); line-height:1.6; }
 .record-day-preview-muted { font-size:13px; color:var(--text-muted); }
 
 /* 今日同行 */
 .together-list { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
-.together-item { display:flex; align-items:center; gap:10px; background:var(--white); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
-.together-item-avatar { width:36px; height:36px; border-radius:50%; overflow:hidden; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; color:var(--green); flex-shrink:0; }
+.together-item {
+  display:flex; align-items:center; gap:10px; background:var(--white);
+  border:1px solid var(--border); border-radius:10px; padding:12px 14px;
+  transition:var(--transition);
+}
+.together-item:hover { box-shadow:var(--shadow-hover); }
+.together-item-avatar {
+  width:36px; height:36px; border-radius:50%; overflow:hidden;
+  background:var(--green-light); display:flex; align-items:center;
+  justify-content:center; font-size:15px; font-weight:600;
+  color:var(--green); flex-shrink:0;
+}
 .together-item-avatar img { width:100%; height:100%; object-fit:cover; }
 
 /* 個人 */
 .profile-header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
-.profile-avatar { width:60px; height:60px; border-radius:50%; overflow:hidden; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; color:var(--green); }
+.profile-avatar {
+  width:60px; height:60px; border-radius:50%; overflow:hidden;
+  background:var(--green-light); display:flex; align-items:center;
+  justify-content:center; font-size:22px; font-weight:700; color:var(--green);
+}
 .profile-avatar img { width:100%; height:100%; object-fit:cover; }
-.profile-name { font-size:18px; font-weight:700; }
+.profile-name {
+  font-family: "Noto Serif TC", serif;
+  font-size:18px; font-weight:700; letter-spacing:0.02em;
+}
 .profile-email { font-size:13px; color:var(--text-muted); margin-top:2px; }
-.settings-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); font-size:15px; }
+.settings-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 0; border-bottom:1px solid var(--border); font-size:15px;
+  transition:var(--transition);
+}
 .settings-row:last-child { border-bottom:none; }
 .settings-row-value { color:var(--text-muted); font-size:14px; }
-.btn-logout { width:100%; background:none; border:1.5px solid #ef4444; border-radius:10px; padding:14px; font-size:15px; font-weight:600; color:#ef4444; cursor:pointer; margin-top:24px; }
+.btn-logout {
+  width:100%; background:none; border:1.5px solid oklch(55% 0.19 25);
+  border-radius:10px; padding:14px; font-size:15px; font-weight:600;
+  color: oklch(55% 0.19 25); cursor:pointer; margin-top:24px;
+  transition:var(--transition);
+}
+.btn-logout:hover { background: oklch(97% 0.02 25); }
 
 /* Utility */
 .loading-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
-.spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
+.spinner { width:32px; height:32px; border:2.5px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-.empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:15px; }
+.empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:15px; line-height:1.6; }
 .streak-bar { display:flex; gap:6px; margin-bottom:14px; }
-.streak-dot { width:32px; height:32px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-muted); font-weight:500; }
+.streak-dot {
+  width:32px; height:32px; border-radius:50%; background:var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:var(--text-muted); font-weight:500;
+  transition:var(--transition);
+}
 .streak-dot.done.green  { background:var(--green);  color:var(--white); }
 .streak-dot.done.blue   { background:var(--blue);   color:var(--white); }
 .streak-dot.done.orange { background:var(--orange); color:var(--white); }
+
+/* 完成畫面卡片標題使用 serif */
+.complete-card-title {
+  font-family: "Noto Serif TC", serif;
+  font-size:19px; font-weight:700; letter-spacing:0.02em;
+}
 </style>
 </head>
 <body>
@@ -270,10 +527,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 </div>
 
 <div id="login-screen" style="display:none;">
-  <div class="login-logo">🧭</div>
   <div>
     <div class="login-title">航向你的 IKIGAI</div>
-    <div class="login-subtitle" style="margin-top:8px;">看見北極星<br>航向你的 IKIGAI</div>
+    <div class="login-subtitle" style="margin-top:8px;">看見北極星，航向你的 IKIGAI</div>
   </div>
   <button class="btn-google" id="btn-google-login">
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -292,7 +548,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
 <div id="app">
   <!-- 桌面側欄（手機隱藏） -->
   <nav class="desktop-nav" id="desktop-nav">
-    <div class="desktop-nav-logo">🧭 IKIGAI</div>
+    <div class="desktop-nav-logo">航向你的 IKIGAI</div>
     <button class="desktop-nav-item active" id="dnav-plaza" onclick="switchPage('plaza')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       廣場
@@ -310,7 +566,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-seri
   <div class="app-body">
     <div class="topbar">
       <div class="topbar-inner">
-        <div class="topbar-title">🧭 航向你的 IKIGAI</div>
+        <div class="topbar-title">航向你的 IKIGAI</div>
         <div class="topbar-avatar" id="topbar-avatar" onclick="switchPage('profile')">
           <img id="topbar-avatar-img" src="" alt="" style="display:none;">
         </div>
@@ -915,13 +1171,13 @@ async function renderPlaza() {
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
   const calCard = `
     <div style="background:var(--white);border-radius:16px;border:1px solid var(--border);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;">
-      <div style="display:flex;flex-direction:column;align-items:center;background:var(--green-light);color:var(--green);border-radius:12px;padding:10px 18px;min-width:64px;text-align:center;border:1.5px solid var(--green);">
+      <div style="display:flex;flex-direction:column;align-items:center;background:var(--green-light);color:var(--green);border-radius:10px;padding:10px 16px;min-width:60px;text-align:center;border:1px solid var(--green);">
         <div style="font-size:11px;font-weight:600;opacity:.8;letter-spacing:.5px;">${mo} 月</div>
-        <div style="font-size:36px;font-weight:800;line-height:1.1;">${dy}</div>
+        <div style="font-size:26px;font-weight:700;line-height:1.2;">${dy}</div>
         <div style="font-size:11px;font-weight:600;opacity:.8;">週${weekday}</div>
       </div>
       <div style="flex:1;">
-        <div style="font-size:14px;color:var(--text-muted);margin-bottom:6px;">${greeting}，${name} 👋</div>
+        <div style="font-size:14px;color:var(--text-muted);margin-bottom:6px;">${greeting}，${name}</div>
         <div style="font-size:15px;font-weight:600;color:var(--text);line-height:1.6;">${getDailyQuote(today)}</div>
       </div>
     </div>`;
@@ -929,8 +1185,7 @@ async function renderPlaza() {
   // 能量橫條（橙色色調）
   const enDone = enLogs.length > 0;
   const energyBar = `
-    <div style="background:var(--orange-light);border-radius:14px;border:1px solid #e8d4c0;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goToActivity('energy-v1')">
-      <span style="font-size:20px;">⚡</span>
+    <div style="background:var(--orange-light);border-radius:12px;border:1px solid #e8d4c0;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="goToActivity('energy-v1')">
       <div style="flex:1;">
         <div style="font-size:14px;font-weight:700;color:var(--text);">當下能量紀錄</div>
         ${enCount > 0 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天 ${enCount} 人在練</div>` : ''}
@@ -940,6 +1195,15 @@ async function renderPlaza() {
         : `<button style="background:var(--orange);color:white;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();goToActivity('energy-v1')">記錄</button>`}
     </div>`;
 
+  // 活動卡片 SVG icon map
+  const ACT_ICONS = {
+    'mindfulness-v1':  `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+    'leadership-v1':   `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>`,
+    'sunshine-v1':     `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`,
+    'barefoot-v1':     `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M8 3c0 2-2 4-2 7s2 5 2 8M12 2c0 2-1 5-1 8s1 5 1 8M16 4c0 2 1 4 1 7s-1 5-1 7"/></svg>`,
+    'water-v1':        `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2C6 9 4 13 4 16a8 8 0 0016 0c0-3-2-7-8-14z"/></svg>`,
+  };
+
   // 活動卡片（排除能量，各自用自己的 count）
   const actCards = ACTIVITIES.filter(a => a.id !== 'energy-v1').map(act => {
     let done = false;
@@ -947,10 +1211,11 @@ async function renderPlaza() {
     else if (act.id === 'leadership-v1') done = ldCompleted;
     const actCount = countMap[act.id] || 0;
     const colorClass = act.color === 'green' ? '' : act.color;
+    const actIcon = ACT_ICONS[act.id] || '';
     return `
       <div class="activity-card" onclick="goToActivity('${act.id}')">
         <div class="activity-card-banner ${act.color}">
-          <div class="activity-card-emoji">${act.emoji}</div>
+          ${actIcon}
           <div class="activity-card-name">${act.name}</div>
           <div class="activity-card-desc">${act.desc}</div>
         </div>
@@ -1037,12 +1302,11 @@ async function renderSimpleCheckin() {
       </button>
     </div>
     <div style="text-align:center;padding:24px 20px 40px;">
-      <div style="font-size:64px;margin-bottom:16px;">${act.emoji}</div>
       <div style="font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
       <div style="font-size:14px;color:var(--text-muted);margin-bottom:32px;">${act.desc}</div>
       ${done
-        ? `<div style="font-size:48px;margin-bottom:12px;">✅</div>
-           <div style="font-size:16px;font-weight:600;color:var(--green);">今天打卡完成！</div>
+        ? `<svg style="width:40px;height:40px;margin:0 auto 12px;display:block;" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+           <div style="font-size:16px;font-weight:600;color:var(--green);">今天打卡完成</div>
            <button onclick="switchPage('records')" style="display:block;width:100%;margin-top:16px;background:none;border:1.5px solid var(--green);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;">查看累積紀錄 →</button>
            <button class="btn-secondary" style="margin-top:10px;" onclick="simpleUncheck()">取消打卡</button>`
         : `<button class="btn-complete" onclick="simpleCheck()">✓ 今日打卡</button>`}
@@ -1076,20 +1340,19 @@ function renderMindfulness() {
     container.innerHTML = `
       ${renderDateNav()}
       <div class="complete-card green">
-        <div class="complete-card-emoji">🎉</div>
-        <div class="complete-card-title">${isToday(today)?'今日':'當日'}正念完成！</div>
+        <svg class="complete-card-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+        <div class="complete-card-title">${isToday(today)?'今日':'當日'}正念完成</div>
         <div class="complete-card-count" id="today-count-text">計算同行人數中⋯</div>
       </div>
-      ${gratNote ? `<div class="card"><div class="card-title">🙏 今日感恩</div><div style="font-size:14px;line-height:1.6;">${gratNote}</div></div>` : ''}
+      ${gratNote ? `<div class="card"><div class="card-title">今日感恩</div><div style="font-size:14px;line-height:1.7;">${gratNote}</div></div>` : ''}
       ${shownItems.length > 0 ? `
       <div class="card">
         <div class="card-title">今天的觀察</div>
         ${shownItems.map(item=>`
           <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-            <span style="font-size:18px;flex-shrink:0">${item.emoji}</span>
             <div>
               <div style="font-size:14px;font-weight:500;">${item.label}${mfChecked[item.id]?' ✓':''}</div>
-              ${mfNotes[item.id]?`<div style="font-size:13px;color:var(--text-muted);margin-top:3px;">${mfNotes[item.id]}</div>`:''}
+              ${mfNotes[item.id]?`<div style="font-size:13px;color:var(--text-muted);margin-top:3px;line-height:1.6;">${mfNotes[item.id]}</div>`:''}
             </div>
           </div>`).join('')}
       </div>` : ''}
@@ -1103,7 +1366,7 @@ function renderMindfulness() {
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header green">
-      <div class="practice-header-emoji">🌿</div>
+      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       <div class="practice-header-name">每日正念觀察</div>
       <div class="practice-header-day">${formatDate(today)} · 任意觀察，可打勾，也可以記下來</div>
     </div>
@@ -1146,7 +1409,7 @@ function renderGratitudeBlock() {
   return `
     <div class="gratitude-block">
       <div class="gratitude-header" id="gratitude-header">
-        <div class="gratitude-emoji">🙏</div>
+        <svg class="gratitude-emoji" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" style="width:20px;height:20px;flex-shrink:0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
         <div style="flex:1"><div style="font-size:15px;font-weight:500;">每日感恩</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div></div>
         <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1163,7 +1426,7 @@ function renderMindfulnessItems(group) {
       return `
         <div class="gratitude-block">
           <div class="gratitude-header" id="item-header-${item.id}">
-            <div class="gratitude-emoji">${item.emoji}</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" style="width:20px;height:20px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
             <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
             <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;" id="expand-arrow-${item.id}"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1178,7 +1441,7 @@ function renderMindfulnessItems(group) {
       <div class="practice-item">
         <div class="practice-item-header" id="item-header-${item.id}">
           <div class="practice-checkbox ${checked?'checked':''}" id="checkbox-${item.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-          <div class="practice-item-text"><div class="practice-item-label">${item.emoji} ${item.label}</div><div class="practice-item-hint">${item.hint}</div></div>
+          <div class="practice-item-text"><div class="practice-item-label">${item.label}</div><div class="practice-item-hint">${item.hint}</div></div>
           <button class="practice-expand-btn" id="expand-btn-${item.id}">點擊記錄<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg></button>
         </div>
         <div class="practice-note-area" id="note-area-${item.id}">
@@ -1249,8 +1512,8 @@ function renderLeadership() {
     container.innerHTML = `
       ${renderDateNav()}
       <div class="complete-card blue">
-        <div class="complete-card-emoji">🎯</div>
-        <div class="complete-card-title">${isToday(today)?'今日':'當日'}領導力覆盤完成！</div>
+        <svg class="complete-card-icon" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+        <div class="complete-card-title">${isToday(today)?'今日':'當日'}領導力覆盤完成</div>
         <div class="complete-card-count" id="ld-count-text">計算同行人數中⋯</div>
       </div>
       ${item ? `
@@ -1258,8 +1521,8 @@ function renderLeadership() {
         <div class="competency-num">#${item.id}</div>
         <div class="competency-title">${item.zh}</div>
         <div class="competency-en">${item.en}</div>
-        ${ldGood?`<div style="margin-bottom:10px;"><div style="font-size:13px;font-weight:600;color:#2d7a5a;margin-bottom:4px;">👍 做得好的</div><div style="font-size:14px;line-height:1.6;">${ldGood}</div></div>`:''}
-        ${ldBad?`<div><div style="font-size:13px;font-weight:600;color:#c9843a;margin-bottom:4px;">👎 做不好的</div><div style="font-size:14px;line-height:1.6;">${ldBad}</div></div>`:''}
+        ${ldGood?`<div style="margin-bottom:10px;"><div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;">做得好的</div><div style="font-size:14px;line-height:1.7;">${ldGood}</div></div>`:''}
+        ${ldBad?`<div><div style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:4px;">做不好的</div><div style="font-size:14px;line-height:1.7;">${ldBad}</div></div>`:''}
       </div>` : ''}
       <button class="btn-outline-blue" id="btn-copy-ld" onclick="copyLeadershipRecord()">複製今日覆盤</button>
       <button class="btn-secondary" onclick="ldStartEditing()">編輯覆盤紀錄</button>`;
@@ -1286,21 +1549,21 @@ function renderLeadership() {
       <div class="layer l1"><div class="layer-label">技術層 · 自己做到</div><div class="layer-text">${selItem.l1}</div></div>
       <div class="layer l2"><div class="layer-label">影響層 · 引發他人</div><div class="layer-text">${selItem.l2}</div></div>
       <div class="layer l3"><div class="layer-label">存在層 · 活出來</div><div class="layer-text">${selItem.l3}</div></div>
-      <div class="practice-box-leadership"><div class="practice-box-label">📍 今日操練</div><div class="practice-box-text">${selItem.p}</div></div>
+      <div class="practice-box-leadership"><div class="practice-box-label">今日操練</div><div class="practice-box-text">${selItem.p}</div></div>
       <div class="review-fields">
-        <div class="review-field"><label>👍 做得好的</label><textarea id="ld-good" placeholder="今天在這個能力上，做得好的是⋯"></textarea></div>
-        <div class="review-field"><label>👎 做不好的</label><textarea id="ld-bad" placeholder="今天在這個能力上，做不好的是⋯"></textarea></div>
+        <div class="review-field"><label>做得好的</label><textarea id="ld-good" placeholder="今天在這個能力上，做得好的是⋯"></textarea></div>
+        <div class="review-field"><label>做不好的</label><textarea id="ld-bad" placeholder="今天在這個能力上，做不好的是⋯"></textarea></div>
       </div>
     </div>` : `<div class="empty-state" style="padding:20px 0;">選一個今天想操練的能力</div>`;
 
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header blue">
-      <div class="practice-header-emoji">🧭</div>
+      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
       <div class="practice-header-name">每日領導力操練</div>
       <div class="practice-header-day">${formatDate(today)} · 選一個能力，做今日覆盤</div>
     </div>
-    <button style="display:block;margin:0 auto 16px;background:var(--blue);color:white;border:none;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;" onclick="ldPickRandom()">🎲 隨機抽一個</button>
+    <button style="display:block;margin:0 auto 16px;background:var(--blue);color:white;border:none;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;" onclick="ldPickRandom()">隨機抽一個</button>
     ${gridHtml}
     ${detailHtml}
     <button class="btn-complete blue" id="btn-complete-ld" onclick="completeLeadership()" ${!ldSelectedId?'disabled':''}>
@@ -1395,14 +1658,14 @@ function renderEnergyToday() {
   // 今日 log 列表（倒序）
   const sortedLogs = [...enLogs].sort((a,b)=>b.hour*60+b.minute - (a.hour*60+a.minute));
   const logRows = sortedLogs.length === 0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄，記下當下這一刻吧 ⚡</div>'
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄，記下當下這一刻吧</div>'
     : sortedLogs.map(l => `
         <div class="energy-log-row" onclick="enEditLog('${l.id}')">
           <div class="energy-log-time">${formatHM(l.hour, l.minute)}</div>
           <div class="energy-log-event">${l.event || '—'}</div>
           <div class="energy-log-scores">
-            ${l.inScore  ? `<span class="energy-log-score in">↓${l.inScore}</span>`  : ''}
-            ${l.outScore ? `<span class="energy-log-score out">↑${l.outScore}</span>` : ''}
+            ${l.inScore  ? `<span class="energy-log-score in">+${l.inScore}</span>`  : ''}
+            ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
           </div>
           <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="14" height="14" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </div>`).join('');
@@ -1410,7 +1673,7 @@ function renderEnergyToday() {
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header orange">
-      <div class="practice-header-emoji">⚡</div>
+      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
       <div class="practice-header-name">當下能量紀錄</div>
       <div class="practice-header-day">${formatDate(today)} · 記下這個時刻的能量流動</div>
     </div>
@@ -1429,14 +1692,14 @@ function renderEnergyToday() {
       <input class="energy-event-input" id="en-event" type="text" placeholder="在做什麼？（可空白）" value="${displayEvent}" oninput="enCurrentEvent=this.value" maxlength="40">
       <div class="energy-sliders">
         <div class="energy-slider-group in">
-          <label>🔋 輸入能量</label>
+          <label>輸入能量（+）</label>
           <div class="energy-slider-wrap">
             <input type="range" id="en-in" min="0" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
             <div class="energy-score-badge in" id="en-in-badge">${displayIn}</div>
           </div>
         </div>
         <div class="energy-slider-group out">
-          <label>🪫 輸出能量</label>
+          <label>輸出能量（-）</label>
           <div class="energy-slider-wrap">
             <input type="range" id="en-out" min="0" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
             <div class="energy-score-badge out" id="en-out-badge">${displayOut}</div>
@@ -1447,7 +1710,7 @@ function renderEnergyToday() {
 
     <div style="display:flex;gap:8px;margin-bottom:16px;">
       <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLogFromPicker()">
-        ${isEditing ? '儲存修改' : '記錄當下 ⚡'}
+        ${isEditing ? '儲存修改' : '記錄當下'}
       </button>
       ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
     </div>
@@ -1524,7 +1787,7 @@ window.enSaveLog = async function(hour, minute) {
     await saveEnergyLogs(today);
     enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
     renderEnergyToday(); renderPlaza();
-  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下 ⚡';} }
+  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下';} }
 };
 
 // ─── 能量紀錄 — 我的小窩頁 ──────────────
@@ -1569,14 +1832,14 @@ async function renderEnergyRecords() {
   // 今日明細
   const todayLogs = (dataByDay[today]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
   const todayDetailRows = todayLogs.length===0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄 ⚡</div>'
+    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄</div>'
     : todayLogs.map(l=>`
         <div class="energy-log-row">
           <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
           <div class="energy-log-event">${l.event||'—'}</div>
           <div class="energy-log-scores">
-            ${l.inScore  ? `<span class="energy-log-score in">↓${l.inScore}</span>` : ''}
-            ${l.outScore ? `<span class="energy-log-score out">↑${l.outScore}</span>` : ''}
+            ${l.inScore  ? `<span class="energy-log-score in">+${l.inScore}</span>` : ''}
+            ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
           </div>
         </div>`).join('');
 
@@ -1600,7 +1863,7 @@ async function renderEnergyRecords() {
 
   container.innerHTML = `
     <div class="records-activity-header">
-      <div class="records-activity-emoji">⚡</div>
+      <svg style="width:18px;height:18px;stroke:var(--orange);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
       <div class="records-activity-name">當下能量紀錄</div>
       <div style="margin-left:auto;">
         <button onclick="goToActivity('energy-v1')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
@@ -1616,8 +1879,8 @@ async function renderEnergyRecords() {
     ` : `
       <div class="card" style="padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
-          <span style="color:#2d7a5a;">🔋 輸入</span>
-          <span style="color:#c9843a;">🪫 輸出</span>
+          <span style="color:var(--green);">輸入</span>
+          <span style="color:var(--orange);">輸出</span>
           <span style="color:var(--text-muted);margin-left:auto;">淨值</span>
         </div>
         ${chartRows}
@@ -1683,8 +1946,7 @@ async function renderRecords() {
 
     if (activeSections.length === 0) {
       container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
-        <div style="font-size:40px;margin-bottom:16px;">🌱</div>
-        <div style="font-size:15px;font-weight:600;margin-bottom:8px;">你的小窩還空著</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--text);">你的小窩還空著</div>
         <div style="font-size:13px;">去廣場完成第一次練習，就會出現在這裡</div>
       </div>`;
       return;
@@ -1712,7 +1974,7 @@ function renderActivityRecordsSection(act, records, prefix) {
   }
 
   const recordsHtml = records.length===0
-    ? '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">完成第一次後會出現在這裡 🌱</div>'
+    ? '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">完成第一次後會出現在這裡</div>'
     : records.slice(0,20).map(r => {
         if (act.id==='mindfulness-v1') {
           const grat=r.notes?.['gratitude'];
@@ -1729,10 +1991,17 @@ function renderActivityRecordsSection(act, records, prefix) {
         }
       }).join('');
 
+  const REC_ICONS = {
+    'mindfulness-v1': `<svg style="width:18px;height:18px;stroke:var(--green);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+    'leadership-v1':  `<svg style="width:18px;height:18px;stroke:var(--blue);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>`,
+    'sunshine-v1':    `<svg style="width:18px;height:18px;stroke:var(--orange);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`,
+    'barefoot-v1':    `<svg style="width:18px;height:18px;stroke:var(--green);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 3c0 2-2 4-2 7s2 5 2 8M12 2c0 2-1 5-1 8s1 5 1 8M16 4c0 2 1 4 1 7s-1 5-1 7"/></svg>`,
+    'water-v1':       `<svg style="width:18px;height:18px;stroke:var(--blue);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2C6 9 4 13 4 16a8 8 0 0016 0c0-3-2-7-8-14z"/></svg>`,
+  };
   return `
     <div class="records-activity-section">
       <div class="records-activity-header">
-        <div class="records-activity-emoji">${act.emoji}</div>
+        ${REC_ICONS[act.id] || ''}
         <div class="records-activity-name">${act.name}</div>
         <div style="margin-left:auto;font-size:13px;color:var(--text-muted);">累積 ${records.length} 天</div>
       </div>
@@ -1780,7 +2049,7 @@ async function renderTogether() {
       </div>
       <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:10px;">今日完成名單</div>
       <div class="together-list">
-        ${unique.length===0?'<div class="empty-state">今天還沒有人完成練習<br>成為第一個吧 🌱</div>':unique.slice(0,20).map(p=>`
+        ${unique.length===0?'<div class="empty-state">今天還沒有人完成練習<br>成為第一個吧</div>':unique.slice(0,20).map(p=>`
           <div class="together-item">
             <div class="together-item-avatar">${p.photoURL?`<img src="${p.photoURL}" alt="${p.name}" onerror="this.style.display='none'">`:getInitials(p.name)}</div>
             <div style="font-size:14px;font-weight:500;">${p.name||'練習者'}</div>
@@ -1828,11 +2097,11 @@ window.renderProfile = function(editing=false) {
           <div style="display:flex;align-items:center;gap:16px;">
             <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--green-light);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
               <img id="edit-avatar-img" src="${customPhotoURL || currentUser?.photoURL || ''}" style="width:100%;height:100%;object-fit:cover;${customPhotoURL||currentUser?.photoURL?'':'display:none'}" onerror="this.style.display='none'">
-              <span id="edit-avatar-fallback" style="font-size:24px;color:var(--green);${customPhotoURL||currentUser?.photoURL?'display:none':''}">👤</span>
+              <span id="edit-avatar-fallback" style="font-size:18px;font-weight:700;color:var(--green);${customPhotoURL||currentUser?.photoURL?'display:none':''}">${getInitials(dispName)}</span>
             </div>
             <div style="flex:1;">
               <label id="upload-avatar-btn" style="display:inline-block;padding:9px 16px;background:var(--green-light);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--green);">
-                📷 選擇圖片
+                選擇圖片
                 <input id="edit-photo-file" type="file" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
               </label>
               <div id="upload-avatar-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;">建議正方形，檔案小於 2MB</div>
