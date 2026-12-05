@@ -103,6 +103,7 @@ body {
 .page.active { display:block; }
 /* 桌面置中容器 */
 .page-inner { max-width:720px; margin:0 auto; }
+.desktop-nav { display:none; }
 @media (min-width:768px) {
   .topbar { padding:14px 40px 12px; }
   .page { padding:32px 40px; }
@@ -2011,7 +2012,7 @@ async function renderRecords() {
       query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','mindfulness-v1'), where('completed','==',true), orderBy('date','desc')),
       query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','leadership-v1'),  where('completed','==',true), orderBy('date','desc')),
       query(collection(db,'checkins'), where('uid','==',uid), where('completed','==',true), orderBy('date','desc')), // 舊版
-      ...simpleIds.map(id => query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id), where('completed','==',true), orderBy('date','desc'))),
+      ...simpleIds.map(id => query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id), where('completed','==',true))),
     ];
     const snaps = await Promise.all(queries.map(q => getDocs(q).catch(()=>null)));
 
@@ -2021,7 +2022,11 @@ async function renderRecords() {
       mfRecords.sort((a,b)=>b.date.localeCompare(a.date));
     }
     const ldRecords = snaps[1] ? snaps[1].docs.map(d=>d.data()) : [];
-    const simpleRecords = simpleIds.map((id,i) => snaps[3+i] ? snaps[3+i].docs.map(d=>d.data()) : []);
+    const simpleRecords = simpleIds.map((id,i) => {
+      const recs = snaps[3+i] ? snaps[3+i].docs.map(d=>d.data()) : [];
+      recs.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      return recs;
+    });
 
     // 能量天數
     const today = getTodayKey(); const days30=[];
