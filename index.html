@@ -14,21 +14,21 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
-  /* oklch 色彩系統：感知均勻，溫暖人文調 */
-  --green:        oklch(52% 0.13 158);
-  --green-light:  oklch(96% 0.025 158);
-  --green-mid:    oklch(65% 0.11 158);
-  --blue:         oklch(50% 0.11 248);
-  --blue-light:   oklch(96% 0.022 248);
-  --blue-mid:     oklch(63% 0.09 248);
-  --orange:       oklch(60% 0.13 54);
-  --orange-light: oklch(96% 0.03 54);
-  --orange-mid:   oklch(72% 0.11 54);
-  --text:         oklch(24% 0.01 60);
-  --text-muted:   oklch(60% 0.015 60);
-  --border:       oklch(90% 0.008 60);
-  --bg:           oklch(97% 0.008 70);
-  --white:        oklch(99.5% 0.003 70);
+  /* oklch 色彩系統：海岸沙丘，低彩度自然調 */
+  --green:        oklch(48% 0.055 158);
+  --green-light:  oklch(95% 0.015 158);
+  --green-mid:    oklch(60% 0.048 158);
+  --blue:         oklch(48% 0.045 230);
+  --blue-light:   oklch(95% 0.013 230);
+  --blue-mid:     oklch(60% 0.04 230);
+  --orange:       oklch(56% 0.055 54);
+  --orange-light: oklch(95% 0.018 60);
+  --orange-mid:   oklch(66% 0.048 54);
+  --text:         oklch(28% 0.018 60);
+  --text-muted:   oklch(58% 0.015 60);
+  --border:       oklch(89% 0.01 70);
+  --bg:           oklch(96.5% 0.01 70);
+  --white:        oklch(99% 0.006 70);
   --radius: 12px;
   --shadow: 0 1px 3px oklch(0% 0 0 / 6%), 0 1px 8px oklch(0% 0 0 / 4%);
   --shadow-hover: 0 3px 12px oklch(0% 0 0 / 10%), 0 1px 4px oklch(0% 0 0 / 6%);
@@ -166,38 +166,52 @@ body {
 .activity-card {
   background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
   margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; cursor:pointer;
-  transition:var(--transition);
+  transition:var(--transition); display:flex;
 }
 .activity-card:hover { box-shadow:var(--shadow-hover); transform: translateY(-1px); }
-.activity-card-banner { padding:22px 20px; color:var(--white); }
-.activity-card-banner.green  { background:var(--green); }
-.activity-card-banner.blue   { background:var(--blue); }
-.activity-card-banner.orange { background:var(--orange); }
-.activity-card-icon { width:24px; height:24px; margin-bottom:10px; opacity:.9; }
+/* A方案：左色條 */
+.activity-card-stripe {
+  width:4px; flex-shrink:0; border-radius:var(--radius) 0 0 var(--radius);
+}
+.activity-card-stripe.green  { background:var(--green); }
+.activity-card-stripe.blue   { background:var(--blue); }
+.activity-card-stripe.orange { background:var(--orange); }
+/* 移除原有 banner（SVG icon 連同移除） */
+.activity-card-banner { display:none; }
+.activity-card-icon { display:none; }
 .activity-card-name {
   font-family: "Noto Serif TC", serif;
-  font-size:18px; font-weight:700; letter-spacing:0.02em;
+  font-size:15px; font-weight:600; letter-spacing:0.02em; color:var(--text);
 }
-.activity-card-desc { font-size:13px; opacity:.85; margin-top:5px; line-height:1.6; }
-.activity-card-body { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; }
-.activity-card-count { font-size:13px; color:var(--text-muted); }
+.activity-card-desc { font-size:13px; color:var(--text-muted); margin-top:4px; line-height:1.6; }
+.activity-card-body { padding:16px 18px; display:flex; align-items:center; justify-content:space-between; flex:1; }
+.activity-card-info { flex:1; }
+.activity-card-count { font-size:12px; color:var(--text-muted); margin-top:6px; }
 .activity-card-btn {
   background:var(--green); color:var(--white); border:none; border-radius:8px;
-  padding:8px 16px; font-size:14px; font-weight:600; cursor:pointer;
-  transition:var(--transition);
+  padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer;
+  transition:var(--transition); flex-shrink:0; margin-left:12px;
 }
 .activity-card-btn:hover { opacity:0.88; }
 .activity-card-btn.blue   { background:var(--blue); }
 .activity-card-btn.orange { background:var(--orange); }
 .activity-card-done-badge {
   background:var(--green-light); color:var(--green); border-radius:8px;
-  padding:6px 14px; font-size:13px; font-weight:600;
+  padding:6px 12px; font-size:12px; font-weight:600; flex-shrink:0; margin-left:12px;
 }
 .activity-card-done-badge.blue   { background:var(--blue-light);   color:var(--blue); }
 .activity-card-done-badge.orange { background:var(--orange-light); color:var(--orange); }
 
 /* 今日練習 - 正念 */
-.practice-header { border-radius:var(--radius); padding:22px 20px; margin-bottom:16px; color:var(--white); }
+.practice-header {
+  border-radius:var(--radius); padding:20px 20px 18px; margin-bottom:16px;
+  background:var(--white); border:1px solid var(--border);
+  display:flex; align-items:flex-start; gap:14px;
+  border-left-width:4px;
+}
+.practice-header.green  { border-left-color:var(--green); }
+.practice-header.blue   { border-left-color:var(--blue); }
+.practice-header.orange { border-left-color:var(--orange); }
 .date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .date-nav-btn {
   background:none; border:none; cursor:pointer; color:var(--text-muted);
@@ -208,15 +222,12 @@ body {
 .date-nav-btn:disabled { opacity:.25; cursor:default; }
 .date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 .date-nav-today { font-size:11px; color:var(--green); font-weight:500; margin-left:6px; }
-.practice-header.green  { background:var(--green); }
-.practice-header.blue   { background:var(--blue); }
-.practice-header.orange { background:var(--orange); }
-.practice-header-icon { width:22px; height:22px; margin-bottom:10px; opacity:.85; }
+.practice-header-icon { display:none; }
 .practice-header-name {
   font-family: "Noto Serif TC", serif;
-  font-size:20px; font-weight:700; letter-spacing:0.02em;
+  font-size:18px; font-weight:700; letter-spacing:0.02em; color:var(--text);
 }
-.practice-header-day { font-size:13px; opacity:.85; margin-top:5px; line-height:1.5; }
+.practice-header-day { font-size:12px; color:var(--text-muted); margin-top:4px; line-height:1.5; }
 .practice-section {
   font-size:11px; font-weight:700; color:var(--green);
   letter-spacing:.08em; margin:20px 0 10px; text-transform:uppercase;
@@ -549,18 +560,9 @@ body {
   <!-- 桌面側欄（手機隱藏） -->
   <nav class="desktop-nav" id="desktop-nav">
     <div class="desktop-nav-logo">航向你的 IKIGAI</div>
-    <button class="desktop-nav-item active" id="dnav-plaza" onclick="switchPage('plaza')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      廣場
-    </button>
-    <button class="desktop-nav-item" id="dnav-records" onclick="switchPage('records')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-      我的小窩
-    </button>
-    <button class="desktop-nav-item" id="dnav-profile" onclick="switchPage('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      我的
-    </button>
+    <button class="desktop-nav-item active" id="dnav-plaza" onclick="switchPage('plaza')">廣場</button>
+    <button class="desktop-nav-item" id="dnav-records" onclick="switchPage('records')">我的小窩</button>
+    <button class="desktop-nav-item" id="dnav-profile" onclick="switchPage('profile')">我的</button>
   </nav>
 
   <div class="app-body">
@@ -580,18 +582,9 @@ body {
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">我的</div><div id="profile-content"></div></div></div>
 
     <nav class="bottomnav">
-      <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        廣場
-      </button>
-      <button class="nav-item" id="nav-records" onclick="switchPage('records')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-        我的小窩
-      </button>
-      <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        我的
-      </button>
+      <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">廣場</button>
+      <button class="nav-item" id="nav-records" onclick="switchPage('records')">我的小窩</button>
+      <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">我的</button>
     </nav>
   </div>
 </div>
@@ -1211,18 +1204,17 @@ async function renderPlaza() {
     else if (act.id === 'leadership-v1') done = ldCompleted;
     const actCount = countMap[act.id] || 0;
     const colorClass = act.color === 'green' ? '' : act.color;
-    const actIcon = ACT_ICONS[act.id] || '';
     return `
       <div class="activity-card" onclick="goToActivity('${act.id}')">
-        <div class="activity-card-banner ${act.color}">
-          ${actIcon}
-          <div class="activity-card-name">${act.name}</div>
-          <div class="activity-card-desc">${act.desc}</div>
-        </div>
+        <div class="activity-card-stripe ${act.color}"></div>
         <div class="activity-card-body">
-          ${actCount > 0 ? `<div class="activity-card-count">今天 ${actCount} 人在練</div>` : '<div class="activity-card-count" style="visibility:hidden;">佔位</div>'}
+          <div class="activity-card-info">
+            <div class="activity-card-name">${act.name}</div>
+            <div class="activity-card-desc">${act.desc}</div>
+            ${actCount > 0 ? `<div class="activity-card-count">今天 ${actCount} 人在練</div>` : ''}
+          </div>
           ${done
-            ? `<div class="activity-card-done-badge ${colorClass}">✓ 今日已完成</div>`
+            ? `<div class="activity-card-done-badge ${colorClass}">✓ 完成</div>`
             : `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`}
         </div>
       </div>`;
@@ -1305,7 +1297,7 @@ async function renderSimpleCheckin() {
       <div style="font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
       <div style="font-size:14px;color:var(--text-muted);margin-bottom:32px;">${act.desc}</div>
       ${done
-        ? `<svg style="width:40px;height:40px;margin:0 auto 12px;display:block;" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+        ? `<div style="font-size:28px;margin-bottom:12px;">✓</div>
            <div style="font-size:16px;font-weight:600;color:var(--green);">今天打卡完成</div>
            <button onclick="switchPage('records')" style="display:block;width:100%;margin-top:16px;background:none;border:1.5px solid var(--green);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;">查看累積紀錄 →</button>
            <button class="btn-secondary" style="margin-top:10px;" onclick="simpleUncheck()">取消打卡</button>`
@@ -1340,7 +1332,6 @@ function renderMindfulness() {
     container.innerHTML = `
       ${renderDateNav()}
       <div class="complete-card green">
-        <svg class="complete-card-icon" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
         <div class="complete-card-title">${isToday(today)?'今日':'當日'}正念完成</div>
         <div class="complete-card-count" id="today-count-text">計算同行人數中⋯</div>
       </div>
@@ -1366,9 +1357,10 @@ function renderMindfulness() {
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header green">
-      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-      <div class="practice-header-name">每日正念觀察</div>
-      <div class="practice-header-day">${formatDate(today)} · 任意觀察，可打勾，也可以記下來</div>
+      <div>
+        <div class="practice-header-name">每日正念觀察</div>
+        <div class="practice-header-day">${formatDate(today)} · 任意觀察，可打勾，也可以記下來</div>
+      </div>
     </div>
     ${renderGratitudeBlock()}
     <div class="practice-section">感官輸入</div>
@@ -1409,10 +1401,8 @@ function renderGratitudeBlock() {
   return `
     <div class="gratitude-block">
       <div class="gratitude-header" id="gratitude-header">
-        <svg class="gratitude-emoji" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" style="width:20px;height:20px;flex-shrink:0"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
         <div style="flex:1"><div style="font-size:15px;font-weight:500;">每日感恩</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div></div>
         <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="gratitude-note-area ${mfGratitudeOpen?'open':''}" id="gratitude-note-area">
         <textarea id="gratitude-textarea" placeholder="寫下今天感謝的人事物⋯"></textarea>
@@ -1426,10 +1416,8 @@ function renderMindfulnessItems(group) {
       return `
         <div class="gratitude-block">
           <div class="gratitude-header" id="item-header-${item.id}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5" style="width:20px;height:20px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
             <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
             <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="16" height="16" stroke-width="2" style="margin-left:4px;" id="expand-arrow-${item.id}"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="gratitude-note-area" id="note-area-${item.id}">
             <textarea id="note-${item.id}" placeholder="寫下今天觀察到的⋯"></textarea>
@@ -1512,7 +1500,6 @@ function renderLeadership() {
     container.innerHTML = `
       ${renderDateNav()}
       <div class="complete-card blue">
-        <svg class="complete-card-icon" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
         <div class="complete-card-title">${isToday(today)?'今日':'當日'}領導力覆盤完成</div>
         <div class="complete-card-count" id="ld-count-text">計算同行人數中⋯</div>
       </div>
@@ -1559,9 +1546,10 @@ function renderLeadership() {
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header blue">
-      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
-      <div class="practice-header-name">每日領導力操練</div>
-      <div class="practice-header-day">${formatDate(today)} · 選一個能力，做今日覆盤</div>
+      <div>
+        <div class="practice-header-name">每日領導力操練</div>
+        <div class="practice-header-day">${formatDate(today)} · 選一個能力，做今日覆盤</div>
+      </div>
     </div>
     <button style="display:block;margin:0 auto 16px;background:var(--blue);color:white;border:none;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;" onclick="ldPickRandom()">隨機抽一個</button>
     ${gridHtml}
@@ -1673,9 +1661,11 @@ function renderEnergyToday() {
   container.innerHTML = `
     ${renderDateNav()}
     <div class="practice-header orange">
-      <svg class="practice-header-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-      <div class="practice-header-name">當下能量紀錄</div>
-      <div class="practice-header-day">${formatDate(today)} · 記下這個時刻的能量流動</div>
+      <div style="flex:1;">
+        <div class="practice-header-name">當下能量紀錄</div>
+        <div class="practice-header-day">${formatDate(today)} · 記下這個時刻的能量流動</div>
+      </div>
+      <button onclick="navigateTo('records')" style="background:var(--orange-light);border:1px solid var(--orange);color:var(--orange);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;">查看紀錄</button>
     </div>
 
     <div class="energy-entry-form">
@@ -1734,6 +1724,9 @@ window.enApplyTime = function(val) {
   const [h, m] = val.split(':').map(Number);
   const display = document.getElementById('en-time-display');
   if (display) display.textContent = formatHM(h, m);
+  // 確保 input value 也同步（enSaveLogFromPicker 讀這個）
+  const input = document.getElementById('en-time-input');
+  if (input) input.value = val;
 };
 window.enSaveLogFromPicker = function() {
   // 讀 time picker 的值（有補登記就用那個，否則用現在）
@@ -1775,9 +1768,9 @@ window.enSaveLog = async function(hour, minute) {
 
   const today = getPracticeDate();
   if (enEditingLogId) {
-    // 更新既有
+    // 更新既有（含時間）
     enLogs = enLogs.map(l => l.id===enEditingLogId
-      ? { ...l, event:eventVal, inScore:inVal, outScore:outVal } : l);
+      ? { ...l, hour, minute, event:eventVal, inScore:inVal, outScore:outVal } : l);
   } else {
     // 新增
     const newLog = { id: `${Date.now()}`, hour, minute, event:eventVal, inScore:inVal, outScore:outVal };
@@ -1863,7 +1856,6 @@ async function renderEnergyRecords() {
 
   container.innerHTML = `
     <div class="records-activity-header">
-      <svg style="width:18px;height:18px;stroke:var(--orange);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
       <div class="records-activity-name">當下能量紀錄</div>
       <div style="margin-left:auto;">
         <button onclick="goToActivity('energy-v1')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
@@ -1991,17 +1983,9 @@ function renderActivityRecordsSection(act, records, prefix) {
         }
       }).join('');
 
-  const REC_ICONS = {
-    'mindfulness-v1': `<svg style="width:18px;height:18px;stroke:var(--green);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
-    'leadership-v1':  `<svg style="width:18px;height:18px;stroke:var(--blue);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>`,
-    'sunshine-v1':    `<svg style="width:18px;height:18px;stroke:var(--orange);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`,
-    'barefoot-v1':    `<svg style="width:18px;height:18px;stroke:var(--green);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 3c0 2-2 4-2 7s2 5 2 8M12 2c0 2-1 5-1 8s1 5 1 8M16 4c0 2 1 4 1 7s-1 5-1 7"/></svg>`,
-    'water-v1':       `<svg style="width:18px;height:18px;stroke:var(--blue);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2C6 9 4 13 4 16a8 8 0 0016 0c0-3-2-7-8-14z"/></svg>`,
-  };
   return `
     <div class="records-activity-section">
       <div class="records-activity-header">
-        ${REC_ICONS[act.id] || ''}
         <div class="records-activity-name">${act.name}</div>
         <div style="margin-left:auto;font-size:13px;color:var(--text-muted);">累積 ${records.length} 天</div>
       </div>
