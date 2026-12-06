@@ -735,21 +735,14 @@ let currentActivityId = 'mindfulness-v1';
 // 工具
 // ════════════════════════════════════════
 function getTodayKey() {
-  // 用使用者選擇的時區取得當地時間
+  // 用使用者選擇的時區取得當地日期（00:00 切換，顯示當下日期）
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: userTimezone,
-    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', hour12:false
+    year:'numeric', month:'2-digit', day:'2-digit'
   }).formatToParts(now);
   const get = type => parts.find(p=>p.type===type)?.value||'';
-  const hour = parseInt(get('hour'));
-  let year = parseInt(get('year')), month = parseInt(get('month')), day = parseInt(get('day'));
-  // 一天的邊界是中午 12:00 — 12:00 前算前一天的紀錄
-  if (hour < 12) {
-    const d = new Date(`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T12:00:00`);
-    d.setDate(d.getDate() - 1);
-    year = d.getFullYear(); month = d.getMonth()+1; day = d.getDate();
-  }
+  const year = parseInt(get('year')), month = parseInt(get('month')), day = parseInt(get('day'));
   return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 }
 function getNowLocalHour() {
@@ -809,12 +802,10 @@ window.switchPage = function(page) {
 // ════════════════════════════════════════
 // 登入 / Auth
 // ════════════════════════════════════════
-// Safari（含 iOS、桌面 Safari）一律用 redirect；Chrome 用 popup
+// 只有 PWA（加到主畫面的 standalone 模式）才用 redirect，因為 PWA 無法開 popup
+// 一般瀏覽器（含 iOS Safari）統一用 popup，避免 Safari ITP 造成 redirect 卡住
 function usesRedirect() {
-  const ua = navigator.userAgent;
-  const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS/.test(ua);
-  const isPWA    = window.navigator.standalone === true;
-  return isSafari || isPWA;
+  return window.navigator.standalone === true;
 }
 
 document.getElementById('btn-google-login').onclick = async () => {
@@ -823,12 +814,18 @@ document.getElementById('btn-google-login').onclick = async () => {
   try {
     if (usesRedirect()) {
       await signInWithRedirect(auth, provider);
-      // 頁面跳走，回來後 getRedirectResult 接住
     } else {
       await signInWithPopup(auth, provider);
     }
   } catch(e) {
-    if (btn) { btn.disabled = false; btn.textContent = '使用 Google 帳號登入'; }
+    // popup 被擋時自動 fallback 到 redirect
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
+      try {
+        await signInWithRedirect(auth, provider);
+        return;
+      } catch(e2) {}
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '用 Google 帳號登入'; }
     alert('登入失敗：' + e.message);
   }
 };
