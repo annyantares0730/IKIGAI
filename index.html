@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
-  /* oklch 色彩系統：海岸沙丘，低彩度自然調 */
   --green:        oklch(48% 0.055 158);
   --green-light:  oklch(95% 0.015 158);
   --green-mid:    oklch(60% 0.048 158);
@@ -49,7 +49,6 @@ body {
   align-items:center; justify-content:center; padding:2rem; gap:2rem;
   background: var(--bg);
 }
-.login-logo { font-size:48px; }
 .login-title {
   font-family: "Noto Serif TC", serif;
   font-size:30px; font-weight:700; color:var(--green); text-align:center;
@@ -82,8 +81,7 @@ body {
 }
 .topbar-avatar {
   width:32px; height:32px; border-radius:50%; overflow:hidden;
-  background:var(--green-light); cursor:pointer;
-  transition: var(--transition);
+  background:var(--green-light); cursor:pointer; transition: var(--transition);
 }
 .topbar-avatar:hover { opacity: 0.8; }
 .topbar-avatar img { width:100%; height:100%; object-fit:cover; }
@@ -101,14 +99,12 @@ body {
 .nav-item svg { width:22px; height:22px; stroke-width:1.8; }
 .page { display:none; padding:24px 20px; }
 .page.active { display:block; }
-/* 桌面置中容器 */
 .page-inner { max-width:720px; margin:0 auto; }
 .desktop-nav { display:none; }
 @media (min-width:768px) {
   .topbar { padding:14px 40px 12px; }
   .page { padding:32px 40px; }
   .bottomnav { display:none; }
-  /* 桌面側欄導航 */
   #app { display:flex; flex-direction:column; min-height:100vh; }
   .desktop-nav {
     position:fixed; left:0; top:0; bottom:0; width:200px;
@@ -136,7 +132,6 @@ body {
   .desktop-nav-item svg { width:18px; height:18px; stroke-width:1.8; flex-shrink:0; }
   .app-body { margin-left:200px; flex:1; }
   .topbar { padding:14px 40px 12px; margin-left:200px; }
-  /* 廣場三欄 grid */
   .plaza-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
   .plaza-grid .activity-card { margin-bottom:0; }
 }
@@ -156,28 +151,19 @@ body {
   letter-spacing:0.02em;
 }
 
-/* 廣場 */
-.plaza-header { padding:4px 0 20px; }
-.plaza-greeting {
-  font-family: "Noto Serif TC", serif;
-  font-size:22px; font-weight:700; margin-bottom:4px;
-  letter-spacing:0.02em;
-}
-.plaza-sub { font-size:14px; color:var(--text-muted); line-height:1.6; }
+/* Activity cards */
 .activity-card {
   background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
   margin-bottom:14px; box-shadow:var(--shadow); overflow:hidden; cursor:pointer;
   transition:var(--transition); display:flex;
 }
 .activity-card:hover { box-shadow:var(--shadow-hover); transform: translateY(-1px); }
-/* A方案：左色條 */
 .activity-card-stripe {
   width:4px; flex-shrink:0; border-radius:var(--radius) 0 0 var(--radius);
 }
 .activity-card-stripe.green  { background:var(--green); }
 .activity-card-stripe.blue   { background:var(--blue); }
 .activity-card-stripe.orange { background:var(--orange); }
-/* 移除原有 banner（SVG icon 連同移除） */
 .activity-card-banner { display:none; }
 .activity-card-icon { display:none; }
 .activity-card-name {
@@ -196,6 +182,10 @@ body {
 .activity-card-btn:hover { opacity:0.88; }
 .activity-card-btn.blue   { background:var(--blue); }
 .activity-card-btn.orange { background:var(--orange); }
+.activity-card-btn.outline {
+  background:none; border:1.5px solid var(--border); color:var(--text-muted);
+}
+.activity-card-btn.outline:hover { border-color: oklch(80% 0.01 60); color:var(--text); }
 .activity-card-done-badge {
   background:var(--green-light); color:var(--green); border-radius:8px;
   padding:6px 12px; font-size:12px; font-weight:600; flex-shrink:0; margin-left:12px;
@@ -203,58 +193,34 @@ body {
 .activity-card-done-badge.blue   { background:var(--blue-light);   color:var(--blue); }
 .activity-card-done-badge.orange { background:var(--orange-light); color:var(--orange); }
 
-/* 今日練習 - 正念 */
-.practice-header {
-  border-radius:var(--radius); padding:20px 20px 18px; margin-bottom:16px;
-  background:var(--white); border:1px solid var(--border);
-  display:flex; align-items:flex-start; gap:14px;
-  border-left-width:4px;
-}
-.practice-header.green  { border-left-color:var(--green); }
-.practice-header.blue   { border-left-color:var(--blue); }
-.practice-header.orange { border-left-color:var(--orange); }
-.date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-.date-nav-btn {
-  background:none; border:none; cursor:pointer; color:var(--text-muted);
-  padding:6px 10px; font-size:18px; border-radius:8px;
-  transition:var(--transition); line-height:1;
-}
-.date-nav-btn:hover:not(:disabled) { background:var(--border); color:var(--text); }
-.date-nav-btn:disabled { opacity:.25; cursor:default; }
-.date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
-.date-nav-today { font-size:11px; color:var(--green); font-weight:500; margin-left:6px; }
-.practice-header-icon { display:none; }
-.practice-header-name {
-  font-family: "Noto Serif TC", serif;
-  font-size:18px; font-weight:700; letter-spacing:0.02em; color:var(--text);
-}
-.practice-header-day { font-size:12px; color:var(--text-muted); margin-top:4px; line-height:1.5; }
-.practice-section {
+/* Practice unified page */
+.practice-section-label {
   font-size:11px; font-weight:700; color:var(--green);
   letter-spacing:.08em; margin:20px 0 10px; text-transform:uppercase;
 }
-.practice-section.blue { color:var(--blue); }
+.practice-section-label.blue { color:var(--blue); }
+.practice-section-label.orange { color:var(--orange); }
 
-/* 感恩 & 內在輸出區塊 */
-.gratitude-block {
+/* Toggle block (for gratitude, inner output, leadership) */
+.toggle-block {
   background:var(--white); border:1px solid var(--border);
   border-radius:10px; margin-bottom:10px; box-shadow:var(--shadow);
   overflow:hidden; transition:var(--transition);
 }
-.gratitude-block:hover { box-shadow:var(--shadow-hover); }
-.gratitude-header { padding:14px 16px; display:flex; align-items:center; gap:10px; cursor:pointer; }
-.gratitude-emoji { font-size:20px; }
-.gratitude-note-area { display:none; padding:0 16px 14px; border-top:1px solid var(--border); }
-.gratitude-note-area.open { display:block; }
-.gratitude-note-area textarea {
+.toggle-block:hover { box-shadow:var(--shadow-hover); }
+.toggle-header { padding:14px 16px; display:flex; align-items:center; gap:10px; cursor:pointer; }
+.toggle-body { display:none; padding:0 16px 14px; border-top:1px solid var(--border); }
+.toggle-body.open { display:block; }
+.toggle-body textarea {
   width:100%; border:1px solid var(--border); border-radius:8px;
   padding:10px 12px; font-size:14px; font-family:inherit; resize:none;
   min-height:80px; color:var(--text); background:var(--bg);
   margin-top:10px; outline:none; line-height:1.7; transition:var(--transition);
 }
-.gratitude-note-area textarea:focus { border-color:var(--green); }
+.toggle-body textarea:focus { border-color:var(--green); }
+.toggle-body textarea::placeholder { color:var(--text-muted); }
 
-/* 感官輸入 checkbox 項目 */
+/* Checkbox items (sensory input) */
 .practice-item {
   background:var(--white); border:1px solid var(--border);
   border-radius:10px; margin-bottom:10px; overflow:hidden;
@@ -288,24 +254,41 @@ body {
   margin-top:10px; outline:none; line-height:1.7; transition:var(--transition);
 }
 .practice-note-area textarea:focus { border-color:var(--green); }
-.practice-note-area textarea::placeholder { color:var(--text-muted); }
 
-/* 領導力操練 */
-.leadership-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:16px; }
-.leadership-chip {
-  display:flex; align-items:center; justify-content:center;
-  padding:8px 4px; background:var(--bg); border:1.5px solid var(--border);
-  border-radius:10px; font-size:11px; font-weight:500; cursor:pointer;
-  text-align:center; line-height:1.3; transition:var(--transition);
+/* Simple checkin row */
+.simple-checkin-row {
+  display:flex; align-items:center; gap:12px; padding:14px 16px;
+  background:var(--white); border:1px solid var(--border); border-radius:10px;
+  margin-bottom:10px; cursor:pointer; transition:var(--transition);
 }
-.leadership-chip:hover { border-color:var(--blue-mid); background:var(--blue-light); }
-.leadership-chip.selected { border-color:var(--blue); background:var(--blue-light); font-weight:700; color:var(--blue); }
-.leadership-cat-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.06em; margin:14px 0 6px; }
-.competency-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:16px; box-shadow:var(--shadow); }
+.simple-checkin-row:hover { box-shadow:var(--shadow-hover); }
+.simple-checkin-row.done { background:var(--green-light); border-color:var(--green); }
+
+/* Leadership in unified page */
+.ld-select {
+  width:100%; border:1.5px solid var(--border); border-radius:8px;
+  padding:10px 12px; font-size:14px; background:var(--bg); color:var(--text);
+  outline:none; font-family:inherit; transition:var(--transition);
+}
+.ld-select:focus { border-color:var(--blue); }
+.ld-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 12px; background:var(--blue-light); border:1px solid var(--blue);
+  border-radius:8px; font-size:13px; font-weight:500; color:var(--blue);
+  margin:4px 4px 4px 0;
+}
+.ld-chip button {
+  background:none; border:none; color:var(--blue); cursor:pointer;
+  font-size:16px; line-height:1; padding:0;
+}
+.competency-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
+  padding:18px; margin-bottom:10px; box-shadow:var(--shadow);
+}
 .competency-num { font-size:12px; font-weight:700; color:var(--blue); letter-spacing:.05em; }
 .competency-title {
   font-family: "Noto Serif TC", serif;
-  font-size:20px; font-weight:700; margin:5px 0 2px; letter-spacing:0.02em;
+  font-size:18px; font-weight:700; margin:5px 0 2px; letter-spacing:0.02em;
 }
 .competency-en { font-size:13px; color:var(--text-muted); margin-bottom:14px; }
 .layer { margin-bottom:12px; padding-left:12px; border-left:3px solid; }
@@ -330,7 +313,7 @@ body {
 }
 .review-field textarea:focus { border-color:var(--blue); }
 
-/* 能量紀錄 */
+/* Energy */
 .energy-entry-form {
   background:var(--white); border:1px solid var(--border);
   border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:var(--shadow);
@@ -365,7 +348,6 @@ body {
 .energy-log-score { font-size:12px; font-weight:700; padding:3px 7px; border-radius:12px; }
 .energy-log-score.in  { background:var(--green-light); color:var(--green); }
 .energy-log-score.out { background:var(--orange-light); color:var(--orange); }
-/* 能量週/月檢視 */
 .energy-view-tabs {
   display:flex; gap:0; margin-bottom:16px;
   border:1px solid var(--border); border-radius:10px; overflow:hidden;
@@ -382,74 +364,24 @@ body {
 .energy-bar-in  { background:var(--green-mid); border-radius:4px 0 0 4px; min-width:2px; }
 .energy-bar-out { background:var(--orange-mid); border-radius:0 4px 4px 0; min-width:2px; }
 .energy-chart-avg { font-size:11px; color:var(--text-muted); width:36px; flex-shrink:0; text-align:right; }
-.energy-day-pill {
-  display:inline-flex; align-items:center; justify-content:center;
-  border-radius:8px; padding:8px 10px; cursor:pointer;
-  border:1.5px solid var(--border); background:var(--white);
-  font-size:12px; gap:4px; transition:var(--transition);
-}
-.energy-day-pill.has-data { border-color:var(--orange); }
-.energy-day-pill.selected { background:var(--orange); color:var(--white); border-color:var(--orange); }
-.energy-days-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:14px; }
 
-/* 完成畫面 */
-.complete-card { border-radius:var(--radius); padding:24px 20px; text-align:center; margin-bottom:16px; }
-.complete-card.green  { background:var(--green-light);  border:1.5px solid var(--green); }
-.complete-card.blue   { background:var(--blue-light);   border:1.5px solid var(--blue); }
-.complete-card.orange { background:var(--orange-light); border:1.5px solid var(--orange); }
-.complete-card-icon { width:28px; height:28px; margin:0 auto 10px; display:block; }
-.complete-card-title { font-size:20px; font-weight:700; }
-.complete-card.green  .complete-card-title { color:var(--green); }
-.complete-card.blue   .complete-card-title { color:var(--blue); }
-.complete-card.orange .complete-card-title { color:var(--orange); }
-.complete-card-count { font-size:15px; margin-top:6px; opacity:.8; }
-.complete-card.green  .complete-card-count { color:var(--green); }
-.complete-card.blue   .complete-card-count { color:var(--blue); }
-.complete-card.orange .complete-card-count { color:var(--orange); }
+/* Date navigation */
+.date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.date-nav-btn {
+  background:none; border:none; cursor:pointer; color:var(--text-muted);
+  padding:6px 10px; font-size:18px; border-radius:8px;
+  transition:var(--transition); line-height:1;
+}
+.date-nav-btn:hover:not(:disabled) { background:var(--border); color:var(--text); }
+.date-nav-btn:disabled { opacity:.25; cursor:default; }
+.date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 
-/* Buttons */
-.btn-complete {
-  width:100%; background:var(--green); color:var(--white); border:none;
-  border-radius:10px; padding:16px; font-size:16px; font-weight:600;
-  cursor:pointer; margin-top:8px; transition:var(--transition);
-  letter-spacing:0.02em;
-}
-.btn-complete:hover:not(:disabled) { opacity:0.88; transform:translateY(-1px); box-shadow:var(--shadow-hover); }
-.btn-complete.blue { background:var(--blue); }
-.btn-complete:disabled { opacity:.4; cursor:default; transform:none; }
-.btn-secondary {
-  width:100%; background:none; border:1.5px solid var(--border);
-  color:var(--text-muted); border-radius:10px; padding:12px;
-  font-size:15px; font-weight:600; cursor:pointer; margin-top:8px;
-  transition:var(--transition);
-}
-.btn-secondary:hover { border-color: oklch(80% 0.01 60); color:var(--text); }
-.btn-outline-green  {
-  width:100%; background:none; color:var(--green); border:1.5px solid var(--green);
-  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
-  cursor:pointer; margin-top:8px; transition:var(--transition);
-}
-.btn-outline-green:hover  { background:var(--green-light); }
-.btn-outline-blue   {
-  width:100%; background:none; color:var(--blue); border:1.5px solid var(--blue);
-  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
-  cursor:pointer; margin-top:8px; transition:var(--transition);
-}
-.btn-outline-blue:hover   { background:var(--blue-light); }
-.btn-outline-orange {
-  width:100%; background:none; color:var(--orange); border:1.5px solid var(--orange);
-  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
-  cursor:pointer; margin-top:8px; transition:var(--transition);
-}
-.btn-outline-orange:hover { background:var(--orange-light); }
-
-/* 我的小窩 */
+/* Records */
 .records-activity-section { margin-bottom:28px; }
 .records-activity-header {
   display:flex; align-items:center; gap:10px; margin-bottom:14px;
   padding-bottom:10px; border-bottom:1.5px solid var(--border);
 }
-.records-activity-emoji { font-size:22px; }
 .records-activity-name {
   font-family: "Noto Serif TC", serif;
   font-size:17px; font-weight:700; letter-spacing:0.02em;
@@ -463,24 +395,18 @@ body {
 .record-day-date { font-size:12px; color:var(--text-muted); font-weight:500; margin-bottom:6px; letter-spacing:0.02em; }
 .record-day-preview { font-size:14px; color:var(--text); line-height:1.6; }
 .record-day-preview-muted { font-size:13px; color:var(--text-muted); }
-
-/* 今日同行 */
-.together-list { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
-.together-item {
-  display:flex; align-items:center; gap:10px; background:var(--white);
-  border:1px solid var(--border); border-radius:10px; padding:12px 14px;
+.streak-bar { display:flex; gap:6px; margin-bottom:14px; }
+.streak-dot {
+  width:32px; height:32px; border-radius:50%; background:var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:var(--text-muted); font-weight:500;
   transition:var(--transition);
 }
-.together-item:hover { box-shadow:var(--shadow-hover); }
-.together-item-avatar {
-  width:36px; height:36px; border-radius:50%; overflow:hidden;
-  background:var(--green-light); display:flex; align-items:center;
-  justify-content:center; font-size:15px; font-weight:600;
-  color:var(--green); flex-shrink:0;
-}
-.together-item-avatar img { width:100%; height:100%; object-fit:cover; }
+.streak-dot.done.green  { background:var(--green);  color:var(--white); }
+.streak-dot.done.blue   { background:var(--blue);   color:var(--white); }
+.streak-dot.done.orange { background:var(--orange); color:var(--white); }
 
-/* 個人 */
+/* Profile */
 .profile-header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
 .profile-avatar {
   width:60px; height:60px; border-radius:50%; overflow:hidden;
@@ -496,7 +422,6 @@ body {
 .settings-row {
   display:flex; justify-content:space-between; align-items:center;
   padding:14px 0; border-bottom:1px solid var(--border); font-size:15px;
-  transition:var(--transition);
 }
 .settings-row:last-child { border-bottom:none; }
 .settings-row-value { color:var(--text-muted); font-size:14px; }
@@ -508,27 +433,54 @@ body {
 }
 .btn-logout:hover { background: oklch(97% 0.02 25); }
 
+/* Buttons */
+.btn-complete {
+  width:100%; background:var(--green); color:var(--white); border:none;
+  border-radius:10px; padding:16px; font-size:16px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+  letter-spacing:0.02em;
+}
+.btn-complete:hover:not(:disabled) { opacity:0.88; transform:translateY(-1px); box-shadow:var(--shadow-hover); }
+.btn-complete.blue { background:var(--blue); }
+.btn-complete.orange { background:var(--orange); }
+.btn-complete:disabled { opacity:.4; cursor:default; transform:none; }
+.btn-secondary {
+  width:100%; background:none; border:1.5px solid var(--border);
+  color:var(--text-muted); border-radius:10px; padding:12px;
+  font-size:15px; font-weight:600; cursor:pointer; margin-top:8px;
+  transition:var(--transition);
+}
+.btn-secondary:hover { border-color: oklch(80% 0.01 60); color:var(--text); }
+.btn-outline-green {
+  width:100%; background:none; color:var(--green); border:1.5px solid var(--green);
+  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+}
+.btn-outline-green:hover { background:var(--green-light); }
+.btn-outline-blue {
+  width:100%; background:none; color:var(--blue); border:1.5px solid var(--blue);
+  border-radius:10px; padding:12px; font-size:15px; font-weight:600;
+  cursor:pointer; margin-top:8px; transition:var(--transition);
+}
+.btn-outline-blue:hover { background:var(--blue-light); }
+
 /* Utility */
 .loading-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
 .spinner { width:32px; height:32px; border:2.5px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:15px; line-height:1.6; }
-.streak-bar { display:flex; gap:6px; margin-bottom:14px; }
-.streak-dot {
-  width:32px; height:32px; border-radius:50%; background:var(--border);
-  display:flex; align-items:center; justify-content:center;
-  font-size:11px; color:var(--text-muted); font-weight:500;
-  transition:var(--transition);
-}
-.streak-dot.done.green  { background:var(--green);  color:var(--white); }
-.streak-dot.done.blue   { background:var(--blue);   color:var(--white); }
-.streak-dot.done.orange { background:var(--orange); color:var(--white); }
 
-/* 完成畫面卡片標題使用 serif */
-.complete-card-title {
-  font-family: "Noto Serif TC", serif;
-  font-size:19px; font-weight:700; letter-spacing:0.02em;
+/* Auto-save indicator */
+.save-indicator {
+  position:fixed; top:60px; right:20px; z-index:200;
+  font-size:12px; color:var(--green); background:var(--green-light);
+  border:1px solid var(--green); border-radius:8px; padding:4px 10px;
+  opacity:0; transition:opacity .3s;
 }
+.save-indicator.show { opacity:1; }
+
+/* Export area */
+#export-area { position:absolute; left:-9999px; top:0; }
 </style>
 </head>
 <body>
@@ -558,12 +510,15 @@ body {
 </div>
 
 <div id="app">
-  <!-- 桌面側欄（手機隱藏） -->
   <nav class="desktop-nav" id="desktop-nav">
     <div class="desktop-nav-logo">航向你的 IKIGAI</div>
     <button class="desktop-nav-item active" id="dnav-plaza" onclick="switchPage('plaza')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       廣場
+    </button>
+    <button class="desktop-nav-item" id="dnav-practice" onclick="switchPage('practice')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      今日練習
     </button>
     <button class="desktop-nav-item" id="dnav-records" onclick="switchPage('records')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -586,15 +541,20 @@ body {
     </div>
 
     <div class="page active" id="page-plaza"><div class="page-inner"><div id="plaza-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
-    <div class="page" id="page-today"><div class="page-inner"><div id="today-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-practice"><div class="page-inner"><div id="practice-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-detail"><div class="page-inner"><div id="detail-content"></div></div></div>
+    <div class="page" id="page-energy"><div class="page-inner"><div id="energy-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
-    <div class="page" id="page-together"><div class="page-inner"><div class="page-title">今日同行</div><div id="together-content"></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
 
     <nav class="bottomnav">
       <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         廣場
+      </button>
+      <button class="nav-item" id="nav-practice" onclick="switchPage('practice')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        今日練習
       </button>
       <button class="nav-item" id="nav-records" onclick="switchPage('records')">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -608,11 +568,14 @@ body {
   </div>
 </div>
 
+<div class="save-indicator" id="save-indicator">✓ 已儲存</div>
+<div id="export-area"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, where,
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where,
   orderBy, getDocs, serverTimestamp, increment }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -631,28 +594,32 @@ const db   = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
 // ════════════════════════════════════════
-// 資料定義
+// 活動定義（拆分後）
 // ════════════════════════════════════════
 
 const ACTIVITIES = [
-  { id: "mindfulness-v1", emoji: "🌿", name: "每日正念觀察",   desc: "從感官出發，觀察今天的內在輸入與輸出",         color: "green"  },
-  { id: "leadership-v1",  emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue"   },
-  { id: "energy-v1",      emoji: "⚡", name: "當下能量紀錄",   desc: "記下這個時刻，感受能量的流動",                 color: "orange" },
-  { id: "sunshine-v1",    emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green"  },
-  { id: "barefoot-v1",    emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green"  },
-  { id: "water-v1",       emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue"   },
+  { id: "gratitude-v1",    emoji: "🙏", name: "每日感恩",     desc: "寫下今天值得感謝的人事物",                     color: "green",  type: "text" },
+  { id: "sensory-v1",      emoji: "🌿", name: "感官觀察",     desc: "從五感出發，觀察今天的感受",                   color: "green",  type: "checklist" },
+  { id: "inner-v1",        emoji: "💭", name: "內在輸出",     desc: "語言、行為、念頭——今天的內在輸出",             color: "green",  type: "text" },
+  { id: "leadership-v1",   emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue",   type: "leadership" },
+  { id: "energy-v1",       emoji: "⚡", name: "當下能量紀錄",   desc: "隨時記下這一刻的能量流動",                     color: "orange", type: "energy" },
+  { id: "sunshine-v1",     emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green",  type: "simple" },
+  { id: "barefoot-v1",     emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green",  type: "simple" },
+  { id: "water-v1",        emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue",   type: "simple" },
 ];
 
-const GRATITUDE_ITEM = { id: "gratitude", emoji: "🙏", label: "每日感恩", hint: "今天有什麼值得感謝的？" };
-const MINDFULNESS_ITEMS = [
-  { id: "touch",   group: "input",  emoji: "🤲", label: "觸覺",      hint: "今天皮膚有哪些感受？" },
-  { id: "sound",   group: "input",  emoji: "👂", label: "聽覺",      hint: "今天聽到了哪些聲音？" },
-  { id: "sight",   group: "input",  emoji: "👁",  label: "視覺",      hint: "今天看見哪些東西？" },
-  { id: "taste",   group: "input",  emoji: "👅", label: "味覺",      hint: "今天感受到哪些味道？" },
-  { id: "body",    group: "input",  emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
-  { id: "speech",  group: "output", emoji: "💬", label: "語言",      hint: "說了什麼話？" },
-  { id: "action",  group: "output", emoji: "🙌", label: "行為",      hint: "做了什麼事？" },
-  { id: "thought", group: "output", emoji: "🧠", label: "念頭",      hint: "腦中的想法是什麼？" },
+const SENSORY_ITEMS = [
+  { id: "touch", emoji: "🤲", label: "觸覺",      hint: "今天皮膚有哪些感受？" },
+  { id: "sound", emoji: "👂", label: "聽覺",      hint: "今天聽到了哪些聲音？" },
+  { id: "sight", emoji: "👁",  label: "視覺",      hint: "今天看見哪些東西？" },
+  { id: "taste", emoji: "👅", label: "味覺",      hint: "今天感受到哪些味道？" },
+  { id: "body",  emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
+];
+
+const INNER_ITEMS = [
+  { id: "speech",  emoji: "💬", label: "語言", hint: "說了什麼話？" },
+  { id: "action",  emoji: "🙌", label: "行為", hint: "做了什麼事？" },
+  { id: "thought", emoji: "🧠", label: "念頭", hint: "腦中的想法是什麼？" },
 ];
 
 const LEADERSHIP_DATA = [
@@ -706,36 +673,90 @@ function findLeadershipItem(id) {
   return null;
 }
 
+const QUOTES = [
+  "很多時候我們不是缺乏答案，是缺乏誠實。",
+  "想想你希望自己的訃聞怎麼寫，然後活出那樣的人生。",
+  "真實的自我不是被「找到」，而是在一連串的人生選擇中，被選出來的。",
+  "美好不在遙遠的假日裡，而在你願意慢下腳步看一眼的此刻。",
+  "我沒有特殊的天賦，我只是充滿熱情的好奇。",
+  "成就感不是來自被稱讚，而是來自自己知道已經更好。",
+  "支持別人最好的方式，就是允許他們做自己。",
+  "恐懼的邊界就是你成長的邊界。",
+  "成熟不是看你經歷了多少事，而是看你如何回應。",
+  "先問對的問題，往往比急著找答案更重要。",
+  "風景會變，但願意欣賞風景的心境，是你可以隨身攜帶的寶藏。",
+  "你的時間有限，所以不要為別人而活。",
+  "要先有邊界，才能定義你的自由。",
+  "陽光穿過樹葉的斑駁、一杯熱茶的溫度，都是生活給你的溫柔提示。",
+  "當你開始鋪陳要講什麼時，全世界都知道你在鋪陳。",
+  "小事做得好，大事才會開始找上你。",
+  "保持飢餓，保持愚蠢。",
+  "當你鬆弛的時候，你才會善待旁邊的人，同時也才能善待自己。",
+  "與其去做出正確的決定，不如把決定做正確。",
+  "累的不是做事情，是在許多事情之間折返跑。",
+  "當你的行動與價值觀一致時，連平凡的星期一都會多一分底氣。",
+  "接納自己的不完美，才能騰出雙手去握住真正屬於你的優勢。",
+  "唯有為他人而活的生命，才算值得。",
+  "你不需要樣樣精通，把擅長的事做到深刻，就已經很有力量。",
+  "別問世界需要什麼；問問是什麼讓你覺得自己真正活過來，然後去做那件事。",
+  "在錯誤的道路上，奔跑也沒有用。",
+  "當你停止假裝成為別人，你的天賦才有機會自然舒展。",
+  "今天有人能坐在樹蔭下，是因為很久以前有人種下了一棵樹。",
+  "熱情不是燃燒殆盡的爆裂，而是像炭火一樣細水長流的溫暖。",
+  "真正的使命，是讓你在付出之後感到充實，而不是被掏空。",
+  "你存在的本身就有價值，而 Ikigai 是你把這份價值送出去的方式。",
+  "只有退潮時，你才會知道誰一直在裸泳。",
+  "重大機會並不常出現，當黃金雨落下時，要拿水桶去接。",
+  "天賦是起點，持續投入與深耕才是讓它發光的關鍵。",
+  "允許自己在不同人生階段重新校準 Ikigai，成長本來就是一場動態對齊。",
+  "你的優勢不一定是最張揚的才華，有時是細膩的傾聽或穩定的陪伴。",
+  "當你不再只為自己而活，生命的格局會悄悄打開。",
+  "天賦往往是你覺得「這很簡單啊，大家不都會嗎？」的那件事。",
+  "使命不是外求的任務，而是內在價值觀自然流露的結果。",
+  "你的每一個善舉，都在讓這個世界變得更好一點。",
+];
+
+function getDailyQuote(dateKey) {
+  const nums = dateKey.replace(/-/g,'');
+  let hash = 0;
+  for (let i = 0; i < nums.length; i++) hash = (hash * 31 + parseInt(nums[i])) % QUOTES.length;
+  return QUOTES[hash];
+}
+
+function getGreetingByHour() {
+  const h = getNowLocalHour();
+  if (h >= 5  && h < 12) return '早安啊';
+  if (h >= 12 && h < 17) return '午安啊';
+  if (h >= 17 && h < 22) return '晚安啊';
+  return '該睡了喔';
+}
+
 // ════════════════════════════════════════
 // 狀態
 // ════════════════════════════════════════
 let currentUser = null;
-let customName = ''; // 使用者自定義名稱
-let customPhotoURL = ''; // 使用者自定義頭像 URL
-let userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // 預設裝置時區
-// 正念狀態
-let currentPracticeDate = null; // 練習頁目前查看的日期，null = 今天
-let mfChecked = {}, mfNotes = {}, mfCompleted = false, mfEditing = false;
-let mfExpandedItem = null, mfGratitudeOpen = false;
-// 領導力狀態
-let ldSelectedId = null, ldGood = '', ldBad = '', ldCompleted = false, ldEditing = false;
+let customName = '';
+let customPhotoURL = '';
+let userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+let joinedIds = []; // 已參加的活動 id 列表
+
+// 統一練習頁狀態
+let practiceDate = null; // null = 今天
+let practiceData = {};   // { [activityId]: { ...data } } 當天所有活動的資料
+let autoSaveTimer = null;
+
 // 能量紀錄狀態
-let enLogs = [];          // [{id, hour, minute, event, inScore, outScore, ts}]
-let enEditingLogId = null; // 正在編輯的 log id（null=新增）
+let enLogs = [];
+let enEditingLogId = null;
 let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
-// 能量檢視狀態
-let enViewMode = 'today';   // 'today' | 'week' | 'month'
-let enSelectedDate = null;  // null=今天
-let enRecordDate = null;    // 我的小窩每日明細查看的日期，null=今天
-let enCalendarOpen = false; // 月曆是否打開
-// 當前活動
-let currentActivityId = 'mindfulness-v1';
+let enViewMode = 'today';
+let enRecordDate = null;
+let enCalendarOpen = false;
 
 // ════════════════════════════════════════
-// 工具
+// 工具函式
 // ════════════════════════════════════════
 function getTodayKey() {
-  // 用使用者選擇的時區取得當地日期（00:00 切換，顯示當下日期）
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: userTimezone,
@@ -746,7 +767,6 @@ function getTodayKey() {
   return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 }
 function getNowLocalHour() {
-  // 取得使用者時區的當前小時
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: userTimezone, hour:'2-digit', hour12:false
   }).formatToParts(new Date());
@@ -757,28 +777,31 @@ function formatDate(dateStr) {
   return `${parseInt(y)} 年 ${parseInt(m)} 月 ${parseInt(d)} 日`;
 }
 function getInitials(name) { return name ? name.charAt(0).toUpperCase() : '?'; }
+function offsetDate(dateKey, days) {
+  const d = new Date(dateKey + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getPracticeDate() { return practiceDate || getTodayKey(); }
+function isToday(dateKey) { return dateKey === getTodayKey(); }
+function formatHM(hour, minute) {
+  return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+}
+function getNowHourMinute() {
+  const now = new Date();
+  return { hour: now.getHours(), minute: now.getMinutes() };
+}
+function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || '練習者'; }
+function getDisplayPhoto() { return customPhotoURL || currentUser?.photoURL || ''; }
+function getDefaultLeadershipId(dateKey) {
+  const day = parseInt(dateKey.split('-')[2]);
+  return Math.min(day, 31);
+}
 
-function renderDateNav() {
-  const cur = getPracticeDate();
-  const todayKey = getTodayKey();
-  const isT = isToday(cur);
-  const canBack = canGoBack(cur);
-  const canFwd  = canGoForward(cur);
-  // 顯示：今天 / 昨天 / MM/DD
-  let label;
-  if (isT) label = `今天 · ${formatDate(cur)}`;
-  else if (cur === offsetDate(todayKey, -1)) label = `昨天 · ${formatDate(cur)}`;
-  else label = formatDate(cur);
-  return `
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-    <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;display:flex;align-items:center;gap:4px;">← 廣場</button>
-    <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">紀錄 →</button>
-  </div>
-  <div class="date-nav">
-    <button class="date-nav-btn" onclick="changePracticeDate(-1)" ${canBack?'':'disabled'}>‹</button>
-    <span class="date-nav-label">${label}</span>
-    <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'}>›</button>
-  </div>`;
+// Auto-save indicator
+function showSaved() {
+  const el = document.getElementById('save-indicator');
+  if (el) { el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), 1500); }
 }
 
 // ════════════════════════════════════════
@@ -788,22 +811,19 @@ window.switchPage = function(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.desktop-nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById(`page-${page}`).classList.add('active');
+  document.getElementById(`page-${page}`)?.classList.add('active');
   document.getElementById(`nav-${page}`)?.classList.add('active');
   document.getElementById(`dnav-${page}`)?.classList.add('active');
-  if (page === 'plaza')   renderPlaza();
-  if (page === 'today')   renderToday();
-  if (page === 'records') renderRecords();
-  if (page === 'together') renderTogether();
-  if (page === 'profile') renderProfile();
-  if (page === 'energy')  renderEnergyRecords();
+  if (page === 'plaza')    renderPlaza();
+  if (page === 'practice') renderPractice();
+  if (page === 'records')  renderRecords();
+  if (page === 'energy')   renderEnergyPage();
+  if (page === 'profile')  renderProfile();
 };
 
 // ════════════════════════════════════════
 // 登入 / Auth
 // ════════════════════════════════════════
-// 只有 PWA（加到主畫面的 standalone 模式）才用 redirect，因為 PWA 無法開 popup
-// 一般瀏覽器（含 iOS Safari）統一用 popup，避免 Safari ITP 造成 redirect 卡住
 function usesRedirect() {
   return window.navigator.standalone === true;
 }
@@ -818,32 +838,19 @@ document.getElementById('btn-google-login').onclick = async () => {
       await signInWithPopup(auth, provider);
     }
   } catch(e) {
-    // popup 被擋時自動 fallback 到 redirect
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
-      try {
-        await signInWithRedirect(auth, provider);
-        return;
-      } catch(e2) {}
+      try { await signInWithRedirect(auth, provider); return; } catch(e2) {}
     }
     if (btn) { btn.disabled = false; btn.textContent = '用 Google 帳號登入'; }
     alert('登入失敗：' + e.message);
   }
 };
 
-// 頁面載入時主動接收 redirect 回來的登入結果
-getRedirectResult(auth).then(result => {
-  // result?.user 有值時 onAuthStateChanged 會自動觸發，不需再處理
-}).catch(e => {
-  // 忽略「沒有 pending redirect」的正常狀態
+getRedirectResult(auth).then(result => {}).catch(e => {
   if (e.code !== 'auth/no-current-user' && e.code !== 'auth/null-user') {
     console.warn('redirect result error:', e.code);
   }
 });
-
-// 取得實際顯示的名稱（自定義 > Google）
-function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || '練習者'; }
-// 取得實際顯示的頭像（自定義 > Google）
-function getDisplayPhoto() { return customPhotoURL || currentUser?.photoURL || ''; }
 
 function updateTopbarAvatar() {
   const img = document.getElementById('topbar-avatar-img');
@@ -859,18 +866,23 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
-    // 讀取 Firestore 裡的自定義資料
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
       if (snap.exists()) {
         customName = snap.data().customName||'';
         customPhotoURL = snap.data().customPhotoURL||'';
         if (snap.data().timezone) userTimezone = snap.data().timezone;
+        joinedIds = snap.data().joinedActivities || [];
       }
     } catch(e){}
+    // 如果沒有加入任何活動，預設加入全部（向下相容）
+    if (joinedIds.length === 0) {
+      joinedIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
+      // 也加入舊版 mindfulness 的相容 id
+    }
     updateTopbarAvatar();
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
-    await loadTodayStates();
+    await loadPracticeData(getTodayKey());
     await loadEnergyLogs(getTodayKey());
     renderPlaza();
   } else {
@@ -881,305 +893,149 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 // ════════════════════════════════════════
-// 載入今日狀態（兩個活動）
+// 參加 / 取消活動
 // ════════════════════════════════════════
-async function loadTodayStates() {
-  currentPracticeDate = null; // 重置回今天
-  await loadStateForDate(getTodayKey());
-}
+window.joinActivity = async function(actId) {
+  if (!joinedIds.includes(actId)) {
+    joinedIds.push(actId);
+    try {
+      await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
+    } catch(e) { alert('儲存失敗：'+e.message); return; }
+  }
+  switchPage('plaza');
+};
 
-async function loadStateForDate(dateKey) {
+window.leaveActivity = async function(actId) {
+  if (!confirm('取消參加後，練習頁不會顯示此活動，但歷史紀錄保留。確定？')) return;
+  joinedIds = joinedIds.filter(id => id !== actId);
+  try {
+    await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
+  } catch(e) { alert('儲存失敗：'+e.message); return; }
+  switchPage('plaza');
+};
+
+// ════════════════════════════════════════
+// 載入練習資料（統一頁面用）
+// ════════════════════════════════════════
+async function loadPracticeData(dateKey) {
   if (!currentUser) return;
-  // 正念
-  const mfSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_mindfulness-v1_${dateKey}`)).catch(()=>null)
-                 || (dateKey === getTodayKey()
-                     ? await getDoc(doc(db,'checkins',`${currentUser.uid}_${dateKey}`)).catch(()=>null)
-                     : null);
-  if (mfSnap && mfSnap.exists()) {
-    const d = mfSnap.data();
-    mfChecked = d.checked || {}; mfNotes = d.notes || {}; mfCompleted = d.completed || false;
-  } else { mfChecked = {}; mfNotes = {}; mfCompleted = false; }
-  mfEditing = false;
+  practiceData = {};
+  const uid = currentUser.uid;
 
-  // 領導力
-  const ldSnap = await getDoc(doc(db,'checkins',`${currentUser.uid}_leadership-v1_${dateKey}`)).catch(()=>null);
-  if (ldSnap && ldSnap.exists()) {
-    const d = ldSnap.data();
-    ldSelectedId = d.selectedId || null; ldGood = d.good || ''; ldBad = d.bad || ''; ldCompleted = d.completed || false;
-  } else { ldSelectedId = null; ldGood = ''; ldBad = ''; ldCompleted = false; }
-  ldEditing = false;
+  // 載入各活動的 checkin
+  const loadPromises = joinedIds.filter(id => id !== 'energy-v1').map(async (actId) => {
+    const docId = `${uid}_${actId}_${dateKey}`;
+    try {
+      const snap = await getDoc(doc(db,'checkins',docId));
+      if (snap.exists()) {
+        practiceData[actId] = snap.data();
+      } else {
+        practiceData[actId] = {};
+      }
+    } catch(e) {
+      practiceData[actId] = {};
+    }
+  });
+
+  // 向下相容：讀舊版正念資料
+  try {
+    const oldSnap = await getDoc(doc(db,'checkins',`${uid}_mindfulness-v1_${dateKey}`));
+    if (oldSnap && oldSnap.exists()) {
+      const old = oldSnap.data();
+      // 如果新格式還沒有資料，從舊格式遷移
+      if (!practiceData['gratitude-v1']?.notes && old.notes?.['gratitude']) {
+        practiceData['gratitude-v1'] = { ...(practiceData['gratitude-v1']||{}), notes: old.notes['gratitude'] };
+      }
+      if (!practiceData['sensory-v1']?.checked) {
+        const checked = {}; const notes = {};
+        SENSORY_ITEMS.forEach(item => {
+          if (old.checked?.[item.id]) checked[item.id] = true;
+          if (old.notes?.[item.id]) notes[item.id] = old.notes[item.id];
+        });
+        if (Object.keys(checked).length || Object.keys(notes).length) {
+          practiceData['sensory-v1'] = { ...(practiceData['sensory-v1']||{}), checked, notes };
+        }
+      }
+      if (!practiceData['inner-v1']?.notes) {
+        const notes = {};
+        INNER_ITEMS.forEach(item => {
+          if (old.notes?.[item.id]) notes[item.id] = old.notes[item.id];
+        });
+        if (Object.keys(notes).length) {
+          practiceData['inner-v1'] = { ...(practiceData['inner-v1']||{}), notes };
+        }
+      }
+    }
+  } catch(e){}
+
+  // 領導力向下相容
+  try {
+    const ldSnap = await getDoc(doc(db,'checkins',`${uid}_leadership-v1_${dateKey}`));
+    if (ldSnap && ldSnap.exists() && !practiceData['leadership-v1']?.selectedIds) {
+      const old = ldSnap.data();
+      if (old.selectedId) {
+        practiceData['leadership-v1'] = {
+          ...(practiceData['leadership-v1']||{}),
+          selectedIds: [old.selectedId],
+          reviews: { [old.selectedId]: { good: old.good||'', bad: old.bad||'' } }
+        };
+      }
+    }
+  } catch(e){}
+
+  await Promise.all(loadPromises);
 }
-
-function getPracticeDate() { return currentPracticeDate || getTodayKey(); }
-function mfDocId(dateKey) { return `${currentUser.uid}_mindfulness-v1_${dateKey||getPracticeDate()}`; }
-function ldDocId(dateKey) { return `${currentUser.uid}_leadership-v1_${dateKey||getPracticeDate()}`; }
-
-// 日期偏移工具：dateKey ± days
-function offsetDate(dateKey, days) {
-  const d = new Date(dateKey + 'T12:00:00');
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-// 是否為「今天」（依 noon 邊界）
-function isToday(dateKey) { return dateKey === getTodayKey(); }
-// 往前無限制
-function canGoBack(dateKey) { return true; }
-// 是否可以再往後
-function canGoForward(dateKey) { return dateKey < getTodayKey(); }
-function enColId(dateKey) { return `energyLogs_${currentUser.uid}_${dateKey}`; }
 
 // ════════════════════════════════════════
-// 廣場
+// 自動儲存
 // ════════════════════════════════════════
-const QUOTES = [
-  "很多時候我們不是缺乏答案，是缺乏誠實。",
-  "想想你希望自己的訃聞怎麼寫，然後活出那樣的人生。",
-  "策略的本質，在於選擇「不做什么」，而不只是選擇「做什么」。",
-  "真實的自我不是被「找到」，而是在一連串的人生選擇中，被選出來的。",
-  "美好不在遙遠的假日裡，而在你願意慢下腳步看一眼的此刻。",
-  "決策的本質不是決定什麼，而是放棄什麼。",
-  "我沒有特殊的天賦，我只是充滿熱情的好奇。",
-  "成就感不是來自被稱讚，而是來自自己知道已經更好。",
-  "人生最稀缺的三件事：錢、時間、注意力。",
-  "智慧=知識+經驗，AI 取代的是知識，無法取代經驗。",
-  "支持別人最好的方式，就是允許他們做自己。",
-  "生命是一場大膽的冒險，要麼什麼都不是。",
-  "恐懼的邊界就是你成長的邊界。",
-  "偉大並非來自累積巨額財富、名聲或政治權力，而是取決於你能為他人帶來什麼樣的幫助。",
-  "成熟不是看你經歷了多少事，而是看你如何回應。",
-  "幸福不是已建立的東西，而是來自你自己的行動。",
-  "很多時候，我們並不需要更多答案，而是需要更多耐心。",
-  "先問對的問題，往往比急著找答案更重要。",
-  "選擇本身是中性的，是我們對選擇的反應給予了其意義。",
-  "風景會變，但願意欣賞風景的心境，是你可以隨身攜帶的寶藏。",
-  "當保守一個秘密比傳播一個秘密更有意義時，你就成熟了。",
-  "你的時間有限，所以不要為別人而活。",
-  "要先有邊界，才能定義你的自由。",
-  "信任=給一個人+一件事+一段時間+得到一個結果",
-  "陽光穿過樹葉的斑駁、一杯熱茶的溫度，都是生活給你的溫柔提示。",
-  "一個人只要有活下去的理由，幾乎什麼樣的處境都能承受。",
-  "當你開始鋪陳要講什麼時，全世界都知道你在鋪陳。",
-  "真正的影響力，來自把你的核心優勢放在能產生最大槓桿的地方。",
-  "先學會問對問題，答案就會自己浮現。",
-  "小事做得好，大事才會開始找上你。",
-  "多數人輸在猶豫，不是無能。",
-  "保持飢餓，保持愚蠢。",
-  "當你鬆弛的時候，你才會善待旁邊的人，同時也才能善待自己。",
-  "目標從來不是不好，目標是一個動力，但是追求目標忘了珍惜現在就有點可惜。",
-  "與其去做出正確的決定，不如把決定做正確。",
-  "幸福的人對當下足夠滿足，不會整天糾結於未來。",
-  "人通常都是贏才有距離，你只要願意輸，都沒有距離。",
-  "累的不是做事情，是在許多事情之間折返跑。",
-  "上課可以給你帶來安全感，但是不能透過上課隱藏人生本來該面對的事情。",
-  "如果你想成為稀缺的人，就去解決稀缺問題。",
-  "當你的行動與價值觀一致時，連平凡的星期一都會多一分底氣。",
-  "世界上最棒的事，不在於我們站在哪裡，而在於我們往哪個方向移動。",
-  "接納自己的不完美，才能騰出雙手去握住真正屬於你的優勢。",
-  "與其盲目追逐熱門賽道，不如找到你能持續累積複利的能力。",
-  "生活中的小確幸不是廉價的安慰，而是幫我們續航的能量站。",
-  "唯有為他人而活的生命，才算值得。",
-  "試著對生活多問一句「為什麼」與「如果呢」，靈感往往就在轉角。",
-  "你不需要樣樣精通，把擅長的事做到深刻，就已經很有力量。",
-  "隨著時間過去，我們並沒有變得更聰明，只是稍微變得更有智慧。",
-  "善待自己，也是在這個世界上創造美好的一種方式。",
-  "生命的軸心不在外界的掌聲裡，而在你安靜獨處時的篤定感裡。",
-  "別問世界需要什麼；問問是什麼讓你覺得自己真正活過來，然後去做那件事。",
-  "記錄下每一次做得順手的時刻，你會看見自己的能力輪廓。",
-  "在錯誤的道路上，奔跑也沒有用。",
-  "抬頭看看天空，你會發現很多煩惱在廣闊面前都顯得輕了許多。",
-  "當你停止假裝成為別人，你的天賦才有機會自然舒展。",
-  "可持續的價值，永遠建立在為他人創造真實改善之上，而不是短期的喧嘩。",
-  "在平凡的崗位上守住良善與專業，本身就是一種了不起的使命。",
-  "願意相信善意、願意欣賞他人，本身就是一種美好的能力。",
-  "找回生活重心最好的方式，是先停止與自己內心拔河。",
-  "有些熱情藏在童年最單純的快樂裡，別把長大當成遺忘的藉口。",
-  "你的獨特不是缺陷，而是這個世界無法複製的風景。",
-  "今天有人能坐在樹蔭下，是因為很久以前有人種下了一棵樹。",
-  "把美好的片刻記下來，未來某天翻開時，它會再次溫暖你。",
-  "熱情不是燃燒殆盡的爆裂，而是像炭火一樣細水長流的溫暖。",
-  "別用「沒用」來扼殺一份單純的喜歡，無用之用有時最滋養人心。",
-  "把複雜的日子拆解成可行動的小步驟，焦慮就會變成可控的推進。",
-  "真正的使命，是讓你在付出之後感到充實，而不是被掏空。",
-  "美好不需要昂貴的代價，往往只需要一顆願意專注與感恩的心。",
-  "你存在的本身就有價值，而 Ikigai 是你把這份價值送出去的方式。",
-  "熱情需要空間呼吸，給自己留白，靈感才有機會落下來。",
-  "天賦需要被看見，也需要被放進真實的行動裡才能發光。",
-  "只有退潮時，你才會知道誰一直在裸泳。",
-  "只要你願意看見，生命處處都是值得停留與微笑的理由。",
-  "別害怕暫時找不到方向，迷路有時正是重新認識地形的開始。",
-  "走進不同的圈子、讀不同的書，你會發現自己還有好多面向沒被喚醒。",
-  "不要低估你天生敏銳的感受力，它能幫你讀懂許多未被說出口的事。",
-  "今天的微光，是明天回頭看時最溫柔的印記。",
-  "當你開始活出自己的樣子，世界也會用更溫柔的方式回應你。",
-  "喜歡一件事不需要理由，願意為它堅持下去，就是最好的理由。",
-  "天賦是起點，持續投入與深耕才是讓它發光的關鍵。",
-  "重大機會並不常出現，當黃金雨落下時，要拿水桶去接。",
-  "放慢呼吸，感受此刻的安靜，也是一種美好的禮物。",
-  "使命會在行動中越來越清晰，坐在原地想破頭很難想出答案。",
-  "把「我想試試看」說出口，往往比「我應該怎麼做」更靠近自由。",
-  "善用你的強項去解決真實問題，價值就會在過程中被創造出來。",
-  "每一天都是新的空白頁，哪怕昨天不盡如人意，今天依然可以重新開始。",
-  "允許自己在不同人生階段重新校準 Ikigai，成長本來就是一場動態對齊。",
-  "熱情不是找到一個終點，而是享受在路上不斷發現的過程。",
-  "你的優勢不一定是最張揚的才華，有時是細膩的傾聽或穩定的陪伴。",
-  "留一點好奇給日常的小事，平凡也能開出花來。",
-  "當你不再只為自己而活，生命的格局會悄悄打開。",
-  "當你開始為自己喜歡的事付出一點心力，生活就不再只是應付。",
-  "在挫折與磨練中依然能站起來的韌性，也是一種珍貴的天賦。",
-  "感謝今天遇見的每一個微笑與善意，它們讓世界更靠近我們。",
-  "生命的意義不一定藏在宏大的志向裡，有時就在你專注做好一件小事的當下。",
-  "熱情就像種子，給它一點陽光與耐心，總有一天會長出屬於它的風景。",
-  "每個人都有一套獨特的內在工具箱，重點是學會挑對工具做事。",
-  "願意停下來看看身邊的人，往往能發現被忽略的溫暖。",
-  "別只問「這能賺多少錢」，也問問自己「這件事是否讓我的靈魂發亮」。",
-  "相信你的直覺，那些讓你心動的小念頭，值得被認真對待。",
-  "真正的天賦，是在反覆練習後依然能帶給你成就感與能量。",
-  "即使在忙碌的行程中，也能為自己留下一口氣的喘息與美好。",
-  "有些路看似繞遠路，其實是在幫你拼湊出最完整的生命拼圖。",
-  "熱情不是別人眼中的高大上，而是你願意為它花時間打磨的執著。",
-  "放下與他人的盲目比較，你的花期與別人的本來就不在同一季。",
-  "學會與自己的情緒和平共處，也是一種安穩的美好。",
-  "你不需要成為全世界最厲害的人，你只需要成為最適合走這段路的人。",
-  "別讓別人的冷言冷語，澆熄你剛冒出頭的一點火花。",
-  "真正的順流，是你的能力剛好能接住別人的需要，而你也剛好樂在其中。",
-  "把焦點放在已經擁有的事物上，幸福感會悄悄放大。",
-  "Ikigai 的起點往往不是完美藍圖，而是一個你願意持續好奇的起點。",
-  "當你談起某件事時語氣變快、眼神發光，那就是熱情的訊號。",
-  "走過風雨後的晴朗，總是特別讓人懂得珍惜。",
-  "當你不再盲目追逐別人的標準，屬於你的生命節奏就會慢慢浮現。",
-  "好奇心是熱情的敲門磚，不用急著給它貼標籤，先去靠近它。",
-  "一句真心的感謝，往往能點亮兩顆心。",
-  "使命不一定是一句驚天動地的口號，而是你願意為他人多走一步的心意。",
-  "你不需要先「準備好」才去喜歡一件事，喜歡本身就會推著你學習。",
-  "那些別人總來向你請教的事，很可能就是你的天賦所在。",
-  "生活的溫度，藏在那些不經意的關懷與細節裡。",
-  "當你的存在能讓某個人的處境好一點點，使命就在發生了。",
-  "留意那些讓你忘記看時間的時刻，那裡通常藏著熱情的線索。",
-  "有些天賦需要時間熟成，別因為還沒開花就否定種子的力量。",
-  "享受當下的寧靜，就是給自己最好的禮物。",
-  "使命感不是沉重的枷鎖，而是讓你即使遇到風雨也知道往哪裡走。",
-  "你不需要拯救全世界，只要照顧好你能力範圍內的那一小片土壤。",
-  "觀察自己在什麼情境下最有掌控感，那裡藏著你的能力地圖。",
-  "保持一顆柔軟的心，就能在日常裡遇見很多溫柔。",
-  "別只盯著自己的短板猛敲，把長處擦亮，往往能走得更遠。",
-  "每一個值得微笑的瞬間，都值得被好好收藏。",
-  "留意這個世界讓你感到心疼或想改變的地方，那裡常有使命的呼喚。",
-  "允許自己三分鐘熱度去探索，每一次試探都在幫你排除不適合的選項。",
-  "問問自己：「如果沒有報酬，我依然願意為誰做這件事？」",
-  "把個人的傷痛轉化為理解他人的溫柔，是一種深沉的使命。",
-  "感謝身邊的每一個支持與陪伴。",
-  "使命不在遠方，就在你願意伸出援手的此刻。",
-  "天賦往往是你覺得「這很簡單啊，大家不都會嗎？」的那件事。",
-  "每一個真誠的分享、每一次耐心的引導，都在悄悄改變某個人的軌跡。",
-  "把快樂分享出去，美好會加倍回到身邊。",
-  "當你願意為他人多走一步，世界也會變得更溫暖。",
-  "使命不是外求的任務，而是內在價值觀自然流露的結果。",
-  "把注意力放在美好的人事物上，心境會變得輕盈許多。",
-  "你的使命，就藏在你願意反覆付出卻不覺得委屈的地方。",
-  "每一份真誠的付出，都是對世界溫柔的回應。",
-  "生活中的美好，總在等著願意停下腳步的人。",
-  "你的經驗與故事，對某些正在迷茫的人來說，可能是及時雨。",
-  "那些別人總來向你請教的事，很可能就是你的天賦所在。",
-  "學會為自己的小進步鼓掌，也是美好的練習。",
-  "使命是找到屬於你的位置，並在那裡發光。",
-  "你的光，能照亮別人的路，也能溫暖自己的心。",
-  "願意傾聽別人的故事，也是一種溫柔的使命。",
-  "帶著感恩的心去服務他人，生命會更加充實。",
-  "你的存在，讓這個世界多了一份獨特的色彩。",
-  "用溫柔與耐心對待世界，世界也會溫柔以待。",
-  "使命不是沉重的負擔，而是內心的呼喚。",
-  "帶著善意與熱忱走入人群，世界會更美好。",
-  "你的每一個善舉，都在讓這個世界變得更好一點。",
-  "用你的能力去成就他人，生命會更有分量。",
-  "使命感讓人即使在低谷，也能看見前方的燈火。",
-  "當你對齊了使命，困難不再是絆腳石，而是必須跨過的關卡。",
-  "把自己的故事與經驗分享出去，或許能幫助到某個人。",
-  "使命是當你看見需要，並且願意站出來。",
-  "每一次的付出，都在為未來播下美好的種子。",
-  "讓自己的光，成為別人的希望。",
-  "使命在於活出真實的自己，並影響他人。",
-  "你的每一個善念，都在創造更好的世界。",
-  "把愛與關懷化為行動，是最踏實的使命。",
-  "每一份真誠的關懷，都是對生命最好的禮讚。",
-  "願意成為他人生命中的貴人，是一種美好的使命。",
-  "你的善意，會以意想不到的方式回到你身邊。",
-  "願意陪伴他人走過低潮，是一種深厚的使命。",
-  "帶著溫暖的心，走過每一個春夏秋冬。",
-  "用你的溫度，去融化身邊的冷漠。",
-  "別小看微小的善意，漣漪擴散出去的距離往往超乎想像。",
-  "願意成為橋樑、成為燈火、成為陪伴，都是使命的模樣。",
-  "你的存在，本身就是一種獨特的貢獻。",
-  "讓心靜下來，聽聽微風與生活的故事。",
-  "每天睡前微笑一下，感謝今天的自己。",
-  "每一天都是新的禮物，用心去珍惜。",
-  "學會珍惜身邊的每一個人與每一件事。",
-  "讓快樂成為一種習慣，生活會更明亮。",
-  "在忙碌中不忘微笑，是一種美好的力量。",
-  "享受生活中的每一份平靜與喜悅。",
-  "在寧靜中感受生命的呼吸與美好。",
-  "讓心靈放假，享受片刻的悠閒與美好。",
-  "感謝今天遇見的每一道陽光與微風。",
-  "在日常的小事裡，藏著大大的幸福。",
-  "把煩惱放下，擁抱今天的陽光。",
-  "每天都有值得感恩的小事，用心去感受。",
-  "讓陽光灑進心裡，每一天都可以很溫暖。",
-  "在平凡的日子裡找到樂趣，是一種溫柔的本事。",
-  "生活中的美好，需要一顆願意細細品味的心。",
-  "把美好的片刻記下來，未來某天翻開時，它會再次溫暖你。",
-  "感謝每一次相遇與陪伴，讓生命更加完整。",
-  "每一天都有值得期待的小事，讓生活更有盼頭。",
-  "每天都能找到一件開心的事，就是豐盛的一天。",
-  "享受當下的每一刻，就是最棒的生活。",
-  "感謝生命中的每一個經歷，它們成就了現在的你。",
-  "學會放下執念，心就會變得自由而美好。",
-  "享受與自己獨處的時光，也是一種美好。",
-  "在平凡的日子裡，依然能看見閃閃發光的瞬間。",
-  "願你每天都能在生活裡，遇見屬於自己的美好與微光。",
-];
-
-function getDailyQuote(dateKey) {
-  // 用日期字串的數字 hash 決定當天金句，全年固定
-  const nums = dateKey.replace(/-/g,'');
-  let hash = 0;
-  for (let i = 0; i < nums.length; i++) hash = (hash * 31 + parseInt(nums[i])) % QUOTES.length;
-  return QUOTES[hash];
+function scheduleAutoSave() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(doAutoSave, 1500);
 }
 
-function getGreetingByHour() {
-  const h = getNowLocalHour();
-  if (h >= 5  && h < 12) return '早安啊';
-  if (h >= 12 && h < 17) return '午安啊';
-  if (h >= 17 && h < 22) return '晚安啊';
-  return '該睡了喔';
+async function doAutoSave() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  const dateKey = getPracticeDate();
+
+  const savePromises = [];
+
+  for (const actId of joinedIds) {
+    if (actId === 'energy-v1') continue;
+    const data = practiceData[actId];
+    if (!data || Object.keys(data).length === 0) continue;
+
+    const docId = `${uid}_${actId}_${dateKey}`;
+    const saveData = {
+      uid, practiceId: actId, date: dateKey,
+      name: getDisplayName(), photoURL: getDisplayPhoto(),
+      ...data,
+      updatedAt: serverTimestamp()
+    };
+    savePromises.push(setDoc(doc(db,'checkins',docId), saveData, { merge: true }));
+  }
+
+  try {
+    await Promise.all(savePromises);
+    showSaved();
+  } catch(e) {
+    console.warn('auto-save failed:', e);
+  }
 }
 
+// ════════════════════════════════════════
+// 廣場（分兩區）
+// ════════════════════════════════════════
 async function renderPlaza() {
   const container = document.getElementById('plaza-content');
   const name = getDisplayName();
   const today = getTodayKey();
-
-  // 各活動各自查今日完成人數
-  const activityIds = ACTIVITIES.filter(a => a.id !== 'energy-v1').map(a => a.id);
-  const countMap = {};
-  try {
-    const snaps = await Promise.all(
-      activityIds.map(id =>
-        getDocs(query(collection(db,'checkins'), where('date','==',today), where('practiceId','==',id), where('completed','==',true)))
-      )
-    );
-    activityIds.forEach((id, i) => { countMap[id] = snaps[i].size; });
-  } catch(e) {}
-  // 能量紀錄人數：查今天有 energyLogs 的 uid 數
-  let enCount = 0;
-  try {
-    const enSnap = await getDocs(query(collection(db,'energyLogs'), where('date','==',today)));
-    enCount = enSnap.size;
-  } catch(e) {}
-
-  // 日曆框
   const greeting = getGreetingByHour();
   const [yr, mo, dy] = today.split('-').map(Number);
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
+
+  // 日曆卡（種草版）
   const calCard = `
     <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;">
       <div style="display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text-muted);border-radius:8px;padding:8px 12px;min-width:50px;text-align:center;font-size:11px;">
@@ -1194,447 +1050,482 @@ async function renderPlaza() {
       <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,oklch(85% 0.04 158),oklch(75% 0.05 158),oklch(85% 0.04 158));opacity:.45;"></div>
     </div>`;
 
-  // 能量紀錄卡（脈搏圓點 + 大按鈕）
-  const enDone = enLogs.length > 0;
+  // 能量紀錄卡（脈搏大按鈕，始終置頂）
   const maxPulse = 10;
   const pulseDots = Array.from({length: maxPulse}, (_, i) =>
     `<div style="width:8px;height:8px;border-radius:50%;background:${i < enLogs.length ? 'var(--orange)' : 'oklch(88% 0.02 60)'};"></div>`
   ).join('');
-  const energyBar = `
-    <div style="background:var(--orange-light);border-radius:14px;border:1.5px solid oklch(78% 0.04 54);padding:18px 20px;margin-bottom:20px;cursor:pointer;" onclick="goToActivity('energy-v1')">
+  const energyCard = `
+    <div style="background:var(--orange-light);border-radius:14px;border:1.5px solid oklch(78% 0.04 54);padding:18px 20px;margin-bottom:20px;cursor:pointer;" onclick="switchPage('energy')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div>
           <div style="font-size:16px;font-weight:700;color:var(--text);">當下能量紀錄</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">隨時記下這一刻的感受${enCount > 0 ? ` · 今天 ${enCount} 人在練` : ''}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">隨時記下這一刻的感受</div>
         </div>
-        ${enDone ? `<div style="font-size:12px;font-weight:600;color:var(--orange);">已記 ${enLogs.length} 筆</div>` : ''}
+        ${enLogs.length > 0 ? `<div style="font-size:12px;font-weight:600;color:var(--orange);">已記 ${enLogs.length} 筆</div>` : ''}
       </div>
       <div style="display:flex;gap:4px;margin-bottom:12px;">${pulseDots}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">今天的能量脈搏</div>
-      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();goToActivity('energy-v1')">⚡ 記錄當下</button>
+      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();switchPage('energy')">⚡ 記錄當下</button>
     </div>`;
 
-  // 活動卡片 SVG icon map
-  const ACT_ICONS = {
-    'mindfulness-v1':  `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
-    'leadership-v1':   `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>`,
-    'sunshine-v1':     `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`,
-    'barefoot-v1':     `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M8 3c0 2-2 4-2 7s2 5 2 8M12 2c0 2-1 5-1 8s1 5 1 8M16 4c0 2 1 4 1 7s-1 5-1 7"/></svg>`,
-    'water-v1':        `<svg class="activity-card-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 2C6 9 4 13 4 16a8 8 0 0016 0c0-3-2-7-8-14z"/></svg>`,
-  };
+  // 分「我的練習」和「探索更多」
+  const joined = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
+  const notJoined = ACTIVITIES.filter(a => a.type !== 'energy' && !joinedIds.includes(a.id));
 
-  // 活動卡片（排除能量，各自用自己的 count）
-  const actCards = ACTIVITIES.filter(a => a.id !== 'energy-v1').map(act => {
-    let done = false;
-    if (act.id === 'mindfulness-v1') done = mfCompleted;
-    else if (act.id === 'leadership-v1') done = ldCompleted;
-    const actCount = countMap[act.id] || 0;
+  function renderActivityCard(act, isJoined) {
     const colorClass = act.color === 'green' ? '' : act.color;
     return `
-      <div class="activity-card" onclick="goToActivity('${act.id}')">
+      <div class="activity-card" onclick="${isJoined ? `switchPage('practice')` : `showDetail('${act.id}')`}">
         <div class="activity-card-stripe ${act.color}"></div>
         <div class="activity-card-body">
           <div class="activity-card-info">
             <div class="activity-card-name">${act.name}</div>
             <div class="activity-card-desc">${act.desc}</div>
-            ${actCount > 0 ? `<div class="activity-card-count">今天 ${actCount} 人在練</div>` : ''}
           </div>
-          ${done
-            ? `<div class="activity-card-done-badge ${colorClass}">✓ 完成</div>`
-            : `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();goToActivity('${act.id}')">開始練習</button>`}
+          ${isJoined
+            ? `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();switchPage('practice')">開始練習</button>`
+            : `<button class="activity-card-btn outline" onclick="event.stopPropagation();showDetail('${act.id}')">查看</button>`}
         </div>
       </div>`;
-  }).join('');
+  }
+
+  const joinedHtml = joined.length > 0
+    ? `<div style="font-size:13px;font-weight:600;color:var(--green);letter-spacing:.5px;margin-bottom:10px;">我的練習</div>
+       <div class="plaza-grid">${joined.map(a => renderActivityCard(a, true)).join('')}</div>`
+    : `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;margin-bottom:16px;">還沒有參加任何練習，去下方探索吧</div>`;
+
+  const notJoinedHtml = notJoined.length > 0
+    ? `<div style="font-size:13px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;margin:20px 0 10px;">探索更多</div>
+       <div class="plaza-grid">${notJoined.map(a => renderActivityCard(a, false)).join('')}</div>`
+    : '';
 
   container.innerHTML = `
-    <div class="plaza-header" style="padding-bottom:4px;">
-      <div class="plaza-sub">${formatDate(today)}</div>
+    <div style="padding:4px 0 4px;">
+      <div style="font-size:13px;color:var(--text-muted);">${formatDate(today)}</div>
     </div>
     ${calCard}
-    ${energyBar}
-    <div class="plaza-grid">${actCards}</div>`;
+    ${energyCard}
+    ${joinedHtml}
+    ${notJoinedHtml}`;
 }
 
-const SIMPLE_CHECKIN_IDS = ['sunshine-v1','barefoot-v1','water-v1'];
-
-window.goToActivity = async function(actId) {
-  currentActivityId = actId;
-  currentPracticeDate = null;
-  mfEditing = false; ldEditing = false;
-  if (actId === 'energy-v1') {
-    await loadEnergyLogs(getTodayKey());
-    enEditingLogId = null;
-    enCurrentEvent = '';
-    enCurrentInput = 5; enCurrentOutput = 5;
-  } else if (SIMPLE_CHECKIN_IDS.includes(actId)) {
-    // 簡易打卡：直接渲染
-  } else {
-    await loadStateForDate(getTodayKey());
-  }
-  switchPage('today');
-};
-
-// 切換練習日期（左右箭頭）
-window.changePracticeDate = async function(direction) {
-  const cur = getPracticeDate();
-  const next = offsetDate(cur, direction);
-  if (direction < 0 && !canGoBack(cur)) return;
-  if (direction > 0 && !canGoForward(cur)) return;
-  currentPracticeDate = next;
-  mfEditing = false; ldEditing = false;
-  if (currentActivityId === 'energy-v1') {
-    await loadEnergyLogs(next);
-    enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
-  } else {
-    await loadStateForDate(next);
-  }
-  renderToday();
-};
-
 // ════════════════════════════════════════
-// 今日練習（路由）
+// 活動詳情頁（查看 → 參加）
 // ════════════════════════════════════════
-function renderToday() {
-  if (currentActivityId === 'mindfulness-v1') renderMindfulness();
-  else if (currentActivityId === 'leadership-v1') renderLeadership();
-  else if (currentActivityId === 'energy-v1') renderEnergyToday();
-  else if (SIMPLE_CHECKIN_IDS.includes(currentActivityId)) renderSimpleCheckin();
-}
-
-async function renderSimpleCheckin() {
-  const container = document.getElementById('today-content');
-  const act = ACTIVITIES.find(a => a.id === currentActivityId);
+window.showDetail = function(actId) {
+  const act = ACTIVITIES.find(a => a.id === actId);
   if (!act) return;
-  const today = getTodayKey();
-  const docId = `${currentUser.uid}_${act.id}_${today}`;
-  let done = false;
-  try {
-    const snap = await getDoc(doc(db,'checkins',docId));
-    done = snap.exists() && snap.data().completed;
-  } catch(e){}
+  const container = document.getElementById('detail-content');
+  const isJoined = joinedIds.includes(actId);
+
+  let detailBody = '';
+  if (act.type === 'leadership') {
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">每天對應一個領導力能力（日期 = 編號），包含三個層次的解說和今日操練建議。你也可以自己選擇想練的能力。</div>`;
+  } else if (act.type === 'checklist') {
+    const items = SENSORY_ITEMS.map(i => `${i.emoji} ${i.label}`).join('、');
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">觀察五種感官：${items}。可以打勾、也可以寫下今天觀察到的。</div>`;
+  } else if (act.type === 'text') {
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}</div>`;
+  } else if (act.type === 'simple') {
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}。每天打勾一次。</div>`;
+  }
 
   container.innerHTML = `
-    <div style="padding:4px 0 12px;">
-      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;display:flex;align-items:center;gap:4px;padding:4px 0;">
-        ← 返回廣場
-      </button>
+    <div style="margin-bottom:4px;">
+      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回廣場</button>
     </div>
-    <div style="text-align:center;padding:24px 20px 40px;">
-      <div style="font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
-      <div style="font-size:14px;color:var(--text-muted);margin-bottom:32px;">${act.desc}</div>
-      ${done
-        ? `<div style="font-size:28px;margin-bottom:12px;">✓</div>
-           <div style="font-size:16px;font-weight:600;color:var(--green);">今天打卡完成</div>
-           <button onclick="switchPage('records')" style="display:block;width:100%;margin-top:16px;background:none;border:1.5px solid var(--green);border-radius:10px;padding:12px;font-size:14px;font-weight:600;color:var(--green);cursor:pointer;">查看累積紀錄 →</button>
-           <button class="btn-secondary" style="margin-top:10px;" onclick="simpleUncheck()">取消打卡</button>`
-        : `<button class="btn-complete" onclick="simpleCheck()">✓ 今日打卡</button>`}
-    </div>`;
+    <div style="text-align:center;padding:24px 20px;">
+      <div style="font-size:36px;margin-bottom:12px;">${act.emoji}</div>
+      <div style="font-family:'Noto Serif TC',serif;font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
+      <div style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">${act.desc}</div>
+    </div>
+    ${detailBody}
+    ${isJoined
+      ? `<div style="text-align:center;color:var(--green);font-weight:600;margin-bottom:12px;">✓ 已參加</div>
+         <button class="btn-secondary" onclick="leaveActivity('${actId}')">取消參加</button>`
+      : `<button class="btn-complete" onclick="joinActivity('${actId}')">參加這個練習</button>`}`;
 
-  window.simpleCheck = async function() {
-    try {
-      await setDoc(doc(db,'checkins',docId), {
-        uid: currentUser.uid, practiceId: act.id, date: today,
-        completed: true, completedAt: serverTimestamp()
-      });
-      renderSimpleCheckin(); renderPlaza();
-    } catch(e) { alert('儲存失敗：'+e.message); }
-  };
-  window.simpleUncheck = async function() {
-    try {
-      await setDoc(doc(db,'checkins',docId), { uid: currentUser.uid, practiceId: act.id, date: today, completed: false }, { merge: true });
-      renderSimpleCheckin(); renderPlaza();
-    } catch(e) { alert('儲存失敗：'+e.message); }
-  };
-}
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+};
 
-// ─── 正念觀察 ───────────────────────────
-function renderMindfulness() {
-  const container = document.getElementById('today-content');
-  const today = getPracticeDate();
+// ════════════════════════════════════════
+// 統一練習頁
+// ════════════════════════════════════════
+async function renderPractice() {
+  const container = document.getElementById('practice-content');
+  const dateKey = getPracticeDate();
+  const todayKey = getTodayKey();
+  const isT = dateKey === todayKey;
+  const isYesterday = dateKey === offsetDate(todayKey, -1);
+  const canFwd = dateKey < todayKey;
 
-  if (mfCompleted && !mfEditing) {
-    const gratNote = mfNotes['gratitude'];
-    const shownItems = MINDFULNESS_ITEMS.filter(i => mfChecked[i.id] || mfNotes[i.id]);
+  let label;
+  if (isT) label = `今天 · ${formatDate(dateKey)}`;
+  else if (isYesterday) label = `昨天 · ${formatDate(dateKey)}`;
+  else label = formatDate(dateKey);
+
+  const myActivities = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
+
+  if (myActivities.length === 0) {
     container.innerHTML = `
-      ${renderDateNav()}
-      <div class="complete-card green">
-        <div class="complete-card-title">${isToday(today)?'今日':'當日'}正念完成</div>
-        <div class="complete-card-count" id="today-count-text">計算同行人數中⋯</div>
-      </div>
-      ${gratNote ? `<div class="card"><div class="card-title">今日感恩</div><div style="font-size:14px;line-height:1.7;">${gratNote}</div></div>` : ''}
-      ${shownItems.length > 0 ? `
-      <div class="card">
-        <div class="card-title">今天的觀察</div>
-        ${shownItems.map(item=>`
-          <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
-            <div>
-              <div style="font-size:14px;font-weight:500;">${item.label}${mfChecked[item.id]?' ✓':''}</div>
-              ${mfNotes[item.id]?`<div style="font-size:13px;color:var(--text-muted);margin-top:3px;line-height:1.6;">${mfNotes[item.id]}</div>`:''}
-            </div>
-          </div>`).join('')}
-      </div>` : ''}
-      <button class="btn-outline-green" id="btn-copy-mf" onclick="copyMindfulnessRecord()">複製今日紀錄</button>
-      <button class="btn-secondary" onclick="mfStartEditing()">編輯今日紀錄</button>`;
-    getTodayCount().then(c => { const el = document.getElementById('today-count-text'); if(el) el.textContent=`今天有 ${c} 人和你一起完成了練習`; });
+      <div class="empty-state">
+        <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px;">還沒有參加任何練習</div>
+        <div style="font-size:13px;">去廣場探索，選擇你想參加的活動</div>
+        <button class="btn-outline-green" style="max-width:200px;margin:16px auto 0;" onclick="switchPage('plaza')">前往廣場</button>
+      </div>`;
     return;
   }
 
-  const checkedCount = Object.values(mfChecked).filter(Boolean).length;
-  container.innerHTML = `
-    ${renderDateNav()}
-    <div class="practice-header green">
-      <div>
-        <div class="practice-header-name">每日正念觀察</div>
-        <div class="practice-header-day">${formatDate(today)} · 任意觀察，可打勾，也可以記下來</div>
-      </div>
+  // 日期導航
+  const dateNavHtml = `
+    <div class="date-nav">
+      <button class="date-nav-btn" onclick="changePracticeDate(-1)">‹</button>
+      <span class="date-nav-label">${label}</span>
+      <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'}>›</button>
     </div>
-    ${renderGratitudeBlock()}
-    <div class="practice-section">感官輸入</div>
-    ${renderMindfulnessItems('input')}
-    <div class="practice-section">內在輸出</div>
-    ${renderMindfulnessItems('output')}
-    <button class="btn-complete" id="btn-complete-mf" onclick="completeMindfulness()">${mfEditing?'儲存修改':'完成今日練習'}</button>
-    <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;" id="checked-hint">已觀察 ${checkedCount} 個面向</div>
-    ${mfEditing?`<button class="btn-secondary" onclick="mfCancelEditing()">取消</button>`:''}`;
-
-  // 感恩事件
-  document.getElementById('gratitude-header')?.addEventListener('click', () => {
-    mfGratitudeOpen = !mfGratitudeOpen;
-    document.getElementById('gratitude-note-area')?.classList.toggle('open', mfGratitudeOpen);
-  });
-  const gratTA = document.getElementById('gratitude-textarea');
-  if (gratTA) { gratTA.value = mfNotes['gratitude']||''; gratTA.oninput = ()=>{ mfNotes['gratitude']=gratTA.value; }; if(mfGratitudeOpen) document.getElementById('gratitude-note-area')?.classList.add('open'); }
-
-  // 感官輸入 / 內在輸出事件
-  MINDFULNESS_ITEMS.forEach(item => {
-    const ta = document.getElementById(`note-${item.id}`);
-    if (ta) { ta.value = mfNotes[item.id]||''; ta.oninput=()=>{ mfNotes[item.id]=ta.value; }; }
-    if (item.group === 'output') {
-      const hdr = document.getElementById(`item-header-${item.id}`);
-      if (hdr) hdr.onclick = () => mfToggleExpand(item.id);
-      if (mfExpandedItem===item.id) document.getElementById(`note-area-${item.id}`)?.classList.add('open');
-    } else {
-      const hdr = document.getElementById(`item-header-${item.id}`);
-      if (hdr) hdr.onclick = () => mfToggleCheck(item.id);
-      const expBtn = document.getElementById(`expand-btn-${item.id}`);
-      if (expBtn) expBtn.onclick = e => { e.stopPropagation(); mfToggleExpand(item.id); };
-      if (mfExpandedItem===item.id) { document.getElementById(`note-area-${item.id}`)?.classList.add('open'); document.getElementById(`expand-btn-${item.id}`)?.classList.add('open'); }
-    }
-  });
-}
-
-function renderGratitudeBlock() {
-  return `
-    <div class="gratitude-block">
-      <div class="gratitude-header" id="gratitude-header">
-        <div style="flex:1"><div style="font-size:15px;font-weight:500;">每日感恩</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div></div>
-        <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
-      </div>
-      <div class="gratitude-note-area ${mfGratitudeOpen?'open':''}" id="gratitude-note-area">
-        <textarea id="gratitude-textarea" placeholder="寫下今天感謝的人事物⋯"></textarea>
-      </div>
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">
+      <button onclick="jumpToToday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${isT?'var(--green)':'var(--border)'};background:${isT?'var(--green-light)':'var(--white)'};color:${isT?'var(--green)':'var(--text-muted)'};">今天</button>
+      <button onclick="jumpToYesterday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${isYesterday?'var(--green)':'var(--border)'};background:${isYesterday?'var(--green-light)':'var(--white)'};color:${isYesterday?'var(--green)':'var(--text-muted)'};">補昨天</button>
     </div>`;
+
+  // 渲染各活動區塊
+  let sectionsHtml = '';
+  for (const act of myActivities) {
+    sectionsHtml += renderActivitySection(act, dateKey);
+  }
+
+  container.innerHTML = `
+    ${dateNavHtml}
+    <div id="practice-export-area">
+      ${sectionsHtml}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button class="btn-outline-green" style="flex:1;" onclick="copyPracticeText()">複製文字</button>
+      <button class="btn-outline-green" style="flex:1;" onclick="exportPracticeImage()">匯出圖片</button>
+    </div>`;
+
+  // 綁定事件
+  bindPracticeEvents();
 }
 
-function renderMindfulnessItems(group) {
-  return MINDFULNESS_ITEMS.filter(i=>i.group===group).map(item => {
-    if (group==='output') {
-      return `
-        <div class="gratitude-block">
-          <div class="gratitude-header" id="item-header-${item.id}">
-            <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
-            <span style="font-size:12px;color:var(--green);font-weight:500;white-space:nowrap;">點擊記錄</span>
-          </div>
-          <div class="gratitude-note-area" id="note-area-${item.id}">
-            <textarea id="note-${item.id}" placeholder="寫下今天觀察到的⋯"></textarea>
-          </div>
-        </div>`;
-    }
-    const checked = mfChecked[item.id];
+function renderActivitySection(act, dateKey) {
+  const data = practiceData[act.id] || {};
+
+  if (act.id === 'gratitude-v1') {
+    const note = data.notes || '';
     return `
-      <div class="practice-item">
-        <div class="practice-item-header" id="item-header-${item.id}">
-          <div class="practice-checkbox ${checked?'checked':''}" id="checkbox-${item.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-          <div class="practice-item-text"><div class="practice-item-label">${item.label}</div><div class="practice-item-hint">${item.hint}</div></div>
-          <button class="practice-expand-btn" id="expand-btn-${item.id}">點擊記錄<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="toggle-block" style="margin-bottom:14px;">
+        <div class="toggle-header" onclick="toggleSection('gratitude-v1')">
+          <div style="flex:1"><div style="font-size:15px;font-weight:600;">🙏 每日感恩</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div></div>
+          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
         </div>
-        <div class="practice-note-area" id="note-area-${item.id}">
-          <textarea id="note-${item.id}" placeholder="寫下今天觀察到的⋯"></textarea>
+        <div class="toggle-body" id="section-gratitude-v1">
+          <textarea id="input-gratitude" placeholder="寫下今天感謝的人事物⋯" oninput="onPracticeInput('gratitude-v1','notes',this.value)">${note}</textarea>
         </div>
       </div>`;
-  }).join('');
-}
-
-window.mfToggleCheck = function(id) {
-  mfChecked[id] = !mfChecked[id];
-  const cb = document.getElementById(`checkbox-${id}`);
-  if (cb) { if(mfChecked[id]) cb.classList.add('checked'); else cb.classList.remove('checked'); }
-  const c = Object.values(mfChecked).filter(Boolean).length;
-  const h = document.getElementById('checked-hint'); if(h) h.textContent=`已觀察 ${c} 個面向`;
-};
-window.mfToggleExpand = function(id) {
-  const area = document.getElementById(`note-area-${id}`);
-  const btn  = document.getElementById(`expand-btn-${id}`);
-  if (!area) return;
-  const isOpen = area.classList.contains('open');
-  area.classList.toggle('open'); btn?.classList.toggle('open');
-  mfExpandedItem = isOpen ? null : id;
-};
-window.mfStartEditing   = () => { mfEditing=true; renderMindfulness(); };
-window.mfCancelEditing  = () => { mfEditing=false; loadStateForDate(getPracticeDate()).then(renderMindfulness); };
-
-window.completeMindfulness = async function() {
-  const btn = document.getElementById('btn-complete-mf');
-  if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  const today = getPracticeDate();
-  const hasCheck = Object.values(mfChecked).some(Boolean);
-  const hasNote  = Object.values(mfNotes).some(v=>v&&v.trim());
-  const wasCompleted = mfCompleted;
-  if (!hasCheck && !hasNote) {
-    if (!confirm('還沒有任何觀察，確定要完成嗎？')) { if(btn){btn.disabled=false;btn.textContent=mfEditing?'儲存修改':'完成今日練習';} return; }
-  }
-  try {
-    await setDoc(doc(db,'checkins',mfDocId()), { uid:currentUser.uid, name:getDisplayName(), photoURL:getDisplayPhoto(), practiceId:'mindfulness-v1', date:today, checked:mfChecked, notes:mfNotes, completed:true, completedAt:serverTimestamp() });
-    if (!wasCompleted) await setDoc(doc(db,'dailyCounts',today),{count:increment(1),date:today},{merge:true});
-    mfCompleted=true; mfEditing=false; renderMindfulness();
-  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent=mfEditing?'儲存修改':'完成今日練習';} }
-};
-
-window.copyMindfulnessRecord = function() {
-  const today = getTodayKey();
-  let lines=[`📅 ${formatDate(today)} 正念練習紀錄\n`];
-  const grat = mfNotes['gratitude'];
-  if (grat&&grat.trim()) lines.push(`🙏 每日感恩\n${grat.trim()}\n`);
-  const inputs=MINDFULNESS_ITEMS.filter(i=>i.group==='input'&&(mfChecked[i.id]||mfNotes[i.id]));
-  if (inputs.length>0){lines.push('【感官輸入】');inputs.forEach(i=>{const n=mfNotes[i.id];lines.push(`${i.emoji} ${i.label}${mfChecked[i.id]?' ✓':''}${n?'\n'+n.trim():''}`);}); lines.push('');}
-  const outputs=MINDFULNESS_ITEMS.filter(i=>i.group==='output'&&mfNotes[i.id]);
-  if (outputs.length>0){lines.push('【內在輸出】');outputs.forEach(i=>{lines.push(`${i.emoji} ${i.label}\n${mfNotes[i.id].trim()}`);}); lines.push('');}
-  lines.push('——\n航向你的 IKIGAI');
-  const text=lines.join('\n');
-  navigator.clipboard.writeText(text).then(()=>{
-    const btn=document.getElementById('btn-copy-mf'); if(btn){btn.textContent='✓ 已複製';setTimeout(()=>{btn.textContent='複製今日紀錄';},2000);}
-  }).catch(()=>alert(text));
-};
-
-// ─── 領導力操練 ──────────────────────────
-function renderLeadership() {
-  const container = document.getElementById('today-content');
-  const today = getPracticeDate();
-
-  if (ldCompleted && !ldEditing) {
-    const item = findLeadershipItem(ldSelectedId);
-    container.innerHTML = `
-      ${renderDateNav()}
-      <div class="complete-card blue">
-        <div class="complete-card-title">${isToday(today)?'今日':'當日'}領導力覆盤完成</div>
-        <div class="complete-card-count" id="ld-count-text">計算同行人數中⋯</div>
-      </div>
-      ${item ? `
-      <div class="competency-card">
-        <div class="competency-num">#${item.id}</div>
-        <div class="competency-title">${item.zh}</div>
-        <div class="competency-en">${item.en}</div>
-        ${ldGood?`<div style="margin-bottom:10px;"><div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;">做得好的</div><div style="font-size:14px;line-height:1.7;">${ldGood}</div></div>`:''}
-        ${ldBad?`<div><div style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:4px;">做不好的</div><div style="font-size:14px;line-height:1.7;">${ldBad}</div></div>`:''}
-      </div>` : ''}
-      <button class="btn-outline-blue" id="btn-copy-ld" onclick="copyLeadershipRecord()">複製今日覆盤</button>
-      <button class="btn-secondary" onclick="ldStartEditing()">編輯覆盤紀錄</button>`;
-    getTodayCount().then(c=>{ const el=document.getElementById('ld-count-text'); if(el) el.textContent=`今天有 ${c} 人和你一起完成了練習`; });
-    return;
   }
 
-  // 填寫畫面
-  let gridHtml = '';
-  LEADERSHIP_DATA.forEach(cat => {
-    gridHtml += `<div class="leadership-cat-label">${cat.cat}</div><div class="leadership-grid">`;
-    cat.items.forEach(item => {
-      gridHtml += `<div class="leadership-chip ${ldSelectedId===item.id?'selected':''}" onclick="ldSelectItem(${item.id})">${item.id}. ${item.zh}</div>`;
+  if (act.id === 'sensory-v1') {
+    const checked = data.checked || {};
+    const notes = data.notes || {};
+    const items = SENSORY_ITEMS.map(item => {
+      const isChecked = checked[item.id];
+      return `
+        <div class="practice-item">
+          <div class="practice-item-header" onclick="toggleSensoryCheck('${item.id}')">
+            <div class="practice-checkbox ${isChecked?'checked':''}" id="cb-${item.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="practice-item-text"><div class="practice-item-label">${item.emoji} ${item.label}</div><div class="practice-item-hint">${item.hint}</div></div>
+            <button class="practice-expand-btn" id="exp-${item.id}" onclick="event.stopPropagation();toggleSensoryExpand('${item.id}')">記錄<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg></button>
+          </div>
+          <div class="practice-note-area" id="note-area-${item.id}">
+            <textarea id="note-${item.id}" placeholder="寫下觀察⋯" oninput="onSensoryNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="practice-section-label">感官觀察</div>
+      ${items}`;
+  }
+
+  if (act.id === 'inner-v1') {
+    const notes = data.notes || {};
+    const items = INNER_ITEMS.map(item => `
+      <div class="toggle-block" style="margin-bottom:10px;">
+        <div class="toggle-header" onclick="toggleSection('inner-${item.id}')">
+          <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
+          <span style="font-size:12px;color:var(--green);font-weight:500;">記錄</span>
+        </div>
+        <div class="toggle-body" id="section-inner-${item.id}">
+          <textarea id="note-inner-${item.id}" placeholder="寫下觀察⋯" oninput="onInnerNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
+        </div>
+      </div>`).join('');
+    return `
+      <div class="practice-section-label">內在輸出</div>
+      ${items}`;
+  }
+
+  if (act.id === 'leadership-v1') {
+    const selectedIds = data.selectedIds || [getDefaultLeadershipId(dateKey)];
+    const reviews = data.reviews || {};
+    // 下拉選單
+    const options = [];
+    LEADERSHIP_DATA.forEach(cat => {
+      cat.items.forEach(item => {
+        options.push(`<option value="${item.id}" ${selectedIds.includes(item.id)?'selected':''}>#${item.id} ${item.zh}</option>`);
+      });
     });
-    gridHtml += '</div>';
-  });
 
-  const selItem = ldSelectedId ? findLeadershipItem(ldSelectedId) : null;
-  const detailHtml = selItem ? `
-    <div class="competency-card">
-      <div class="competency-num">#${selItem.id}</div>
-      <div class="competency-title">${selItem.zh}</div>
-      <div class="competency-en">${selItem.en}</div>
-      <div class="layer l1"><div class="layer-label">技術層 · 自己做到</div><div class="layer-text">${selItem.l1}</div></div>
-      <div class="layer l2"><div class="layer-label">影響層 · 引發他人</div><div class="layer-text">${selItem.l2}</div></div>
-      <div class="layer l3"><div class="layer-label">存在層 · 活出來</div><div class="layer-text">${selItem.l3}</div></div>
-      <div class="practice-box-leadership"><div class="practice-box-label">今日操練</div><div class="practice-box-text">${selItem.p}</div></div>
-      <div class="review-fields">
-        <div class="review-field"><label>做得好的</label><textarea id="ld-good" placeholder="今天在這個能力上，做得好的是⋯"></textarea></div>
-        <div class="review-field"><label>做不好的</label><textarea id="ld-bad" placeholder="今天在這個能力上，做不好的是⋯"></textarea></div>
+    // 已選的能力卡片
+    const cardsHtml = selectedIds.map(id => {
+      const item = findLeadershipItem(id);
+      if (!item) return '';
+      const review = reviews[id] || { good: '', bad: '' };
+      return `
+        <div class="competency-card" id="ld-card-${id}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <div class="competency-num">#${item.id}</div>
+              <div class="competency-title">${item.zh}</div>
+              <div class="competency-en">${item.en}</div>
+            </div>
+            <button onclick="toggleLdDetail(${id})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text-muted);cursor:pointer;">展開三層</button>
+          </div>
+          <div id="ld-detail-${id}" style="display:none;">
+            <div class="layer l1"><div class="layer-label">技術層 · 自己做到</div><div class="layer-text">${item.l1}</div></div>
+            <div class="layer l2"><div class="layer-label">影響層 · 引發他人</div><div class="layer-text">${item.l2}</div></div>
+            <div class="layer l3"><div class="layer-label">存在層 · 活出來</div><div class="layer-text">${item.l3}</div></div>
+            <div class="practice-box-leadership"><div class="practice-box-label">今日操練</div><div class="practice-box-text">${item.p}</div></div>
+          </div>
+          <div class="review-fields">
+            <div class="review-field"><label>做得好的</label><textarea id="ld-good-${id}" placeholder="今天在這個能力上做得好的⋯" oninput="onLdReview(${id},'good',this.value)">${review.good}</textarea></div>
+            <div class="review-field"><label>做不好的</label><textarea id="ld-bad-${id}" placeholder="做不好的⋯" oninput="onLdReview(${id},'bad',this.value)">${review.bad}</textarea></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // 已選 chips
+    const chipsHtml = selectedIds.map(id => {
+      const item = findLeadershipItem(id);
+      return item ? `<span class="ld-chip">#${id} ${item.zh}<button onclick="removeLdItem(${id})">×</button></span>` : '';
+    }).join('');
+
+    return `
+      <div class="practice-section-label blue">領導力操練</div>
+      <div style="margin-bottom:10px;">
+        <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';">
+          <option value="">+ 新增一個能力⋯</option>
+          ${options}
+        </select>
       </div>
-    </div>` : `<div class="empty-state" style="padding:20px 0;">選一個今天想操練的能力</div>`;
-
-  container.innerHTML = `
-    ${renderDateNav()}
-    <div class="practice-header blue">
-      <div>
-        <div class="practice-header-name">每日領導力操練</div>
-        <div class="practice-header-day">${formatDate(today)} · 選一個能力，做今日覆盤</div>
-      </div>
-    </div>
-    <button style="display:block;margin:0 auto 16px;background:var(--blue);color:white;border:none;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;" onclick="ldPickRandom()">隨機抽一個</button>
-    ${gridHtml}
-    ${detailHtml}
-    <button class="btn-complete blue" id="btn-complete-ld" onclick="completeLeadership()" ${!ldSelectedId?'disabled':''}>
-      ${ldEditing?'儲存修改':'完成今日覆盤'}
-    </button>
-    ${ldEditing?`<button class="btn-secondary" onclick="ldCancelEditing()">取消</button>`:''}`;
-
-  if (selItem) {
-    const goodTA = document.getElementById('ld-good');
-    const badTA  = document.getElementById('ld-bad');
-    if (goodTA) { goodTA.value=ldGood; goodTA.oninput=()=>{ ldGood=goodTA.value; }; }
-    if (badTA)  { badTA.value=ldBad;   badTA.oninput=()=>{ ldBad=badTA.value;   }; }
+      <div style="margin-bottom:10px;">${chipsHtml}</div>
+      ${cardsHtml}`;
   }
+
+  // 簡易打卡
+  if (act.type === 'simple') {
+    const done = data.completed || false;
+    return `
+      <div class="simple-checkin-row ${done?'done':''}" onclick="toggleSimpleCheckin('${act.id}')">
+        <div class="practice-checkbox ${done?'checked':''}" id="simple-cb-${act.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="flex:1;font-size:15px;font-weight:500;">${act.emoji} ${act.name}</div>
+        ${done ? '<div style="font-size:12px;color:var(--green);font-weight:600;">✓</div>' : ''}
+      </div>`;
+  }
+
+  return '';
 }
 
-window.ldSelectItem = function(id) {
-  ldSelectedId = id; renderLeadership();
-  setTimeout(()=>{ document.querySelector('.competency-card')?.scrollIntoView({behavior:'smooth',block:'nearest'}); },50);
-};
-window.ldPickRandom = function() { ldSelectItem(Math.floor(Math.random()*31)+1); };
-window.ldStartEditing   = () => { ldEditing=true; renderLeadership(); };
-window.ldCancelEditing  = () => { ldEditing=false; loadStateForDate(getPracticeDate()).then(renderLeadership); };
+// ════════════════════════════════════════
+// 練習頁互動
+// ════════════════════════════════════════
+function bindPracticeEvents() {
+  // 事件都通過 onclick/oninput 綁定在 HTML 裡，不需額外綁定
+}
 
-window.completeLeadership = async function() {
-  if (!ldSelectedId) return;
-  const btn = document.getElementById('btn-complete-ld');
-  if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  const today = getPracticeDate();
-  const wasCompleted = ldCompleted;
-  // sync textarea values
-  const goodTA=document.getElementById('ld-good'); if(goodTA) ldGood=goodTA.value;
-  const badTA=document.getElementById('ld-bad');   if(badTA)  ldBad=badTA.value;
+window.toggleSection = function(id) {
+  const el = document.getElementById(`section-${id}`);
+  if (el) el.classList.toggle('open');
+};
+
+window.toggleSensoryCheck = function(itemId) {
+  if (!practiceData['sensory-v1']) practiceData['sensory-v1'] = {};
+  if (!practiceData['sensory-v1'].checked) practiceData['sensory-v1'].checked = {};
+  practiceData['sensory-v1'].checked[itemId] = !practiceData['sensory-v1'].checked[itemId];
+  const cb = document.getElementById(`cb-${itemId}`);
+  if (cb) cb.classList.toggle('checked');
+  scheduleAutoSave();
+};
+
+window.toggleSensoryExpand = function(itemId) {
+  const area = document.getElementById(`note-area-${itemId}`);
+  const btn = document.getElementById(`exp-${itemId}`);
+  if (area) area.classList.toggle('open');
+  if (btn) btn.classList.toggle('open');
+};
+
+window.onPracticeInput = function(actId, field, value) {
+  if (!practiceData[actId]) practiceData[actId] = {};
+  practiceData[actId][field] = value;
+  scheduleAutoSave();
+};
+
+window.onSensoryNote = function(itemId, value) {
+  if (!practiceData['sensory-v1']) practiceData['sensory-v1'] = {};
+  if (!practiceData['sensory-v1'].notes) practiceData['sensory-v1'].notes = {};
+  practiceData['sensory-v1'].notes[itemId] = value;
+  scheduleAutoSave();
+};
+
+window.onInnerNote = function(itemId, value) {
+  if (!practiceData['inner-v1']) practiceData['inner-v1'] = {};
+  if (!practiceData['inner-v1'].notes) practiceData['inner-v1'].notes = {};
+  practiceData['inner-v1'].notes[itemId] = value;
+  scheduleAutoSave();
+};
+
+window.onLdReview = function(id, field, value) {
+  if (!practiceData['leadership-v1']) practiceData['leadership-v1'] = {};
+  if (!practiceData['leadership-v1'].reviews) practiceData['leadership-v1'].reviews = {};
+  if (!practiceData['leadership-v1'].reviews[id]) practiceData['leadership-v1'].reviews[id] = {};
+  practiceData['leadership-v1'].reviews[id][field] = value;
+  scheduleAutoSave();
+};
+
+window.addLdItem = function(id) {
+  if (!id) return;
+  if (!practiceData['leadership-v1']) practiceData['leadership-v1'] = {};
+  if (!practiceData['leadership-v1'].selectedIds) practiceData['leadership-v1'].selectedIds = [];
+  if (!practiceData['leadership-v1'].selectedIds.includes(id)) {
+    practiceData['leadership-v1'].selectedIds.push(id);
+    scheduleAutoSave();
+    renderPractice();
+  }
+};
+
+window.removeLdItem = function(id) {
+  if (!practiceData['leadership-v1']?.selectedIds) return;
+  practiceData['leadership-v1'].selectedIds = practiceData['leadership-v1'].selectedIds.filter(i => i !== id);
+  if (practiceData['leadership-v1'].reviews) delete practiceData['leadership-v1'].reviews[id];
+  scheduleAutoSave();
+  renderPractice();
+};
+
+window.toggleLdDetail = function(id) {
+  const el = document.getElementById(`ld-detail-${id}`);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+};
+
+window.toggleSimpleCheckin = function(actId) {
+  if (!practiceData[actId]) practiceData[actId] = {};
+  practiceData[actId].completed = !practiceData[actId].completed;
+  scheduleAutoSave();
+  renderPractice();
+};
+
+// 日期切換
+window.changePracticeDate = async function(dir) {
+  const cur = getPracticeDate();
+  const next = offsetDate(cur, dir);
+  if (dir > 0 && next > getTodayKey()) return;
+  practiceDate = next === getTodayKey() ? null : next;
+  await loadPracticeData(getPracticeDate());
+  renderPractice();
+};
+window.jumpToToday = async function() {
+  if (isToday(getPracticeDate())) return;
+  practiceDate = null;
+  await loadPracticeData(getTodayKey());
+  renderPractice();
+};
+window.jumpToYesterday = async function() {
+  const yesterday = offsetDate(getTodayKey(), -1);
+  if (getPracticeDate() === yesterday) return;
+  practiceDate = yesterday;
+  await loadPracticeData(yesterday);
+  renderPractice();
+};
+
+// 複製文字
+window.copyPracticeText = function() {
+  const dateKey = getPracticeDate();
+  let lines = [`📅 ${formatDate(dateKey)} 練習紀錄\n`];
+
+  const grat = practiceData['gratitude-v1']?.notes;
+  if (grat && grat.trim()) lines.push(`🙏 每日感恩\n${grat.trim()}\n`);
+
+  const sensory = practiceData['sensory-v1'];
+  if (sensory) {
+    const items = SENSORY_ITEMS.filter(i => sensory.checked?.[i.id] || sensory.notes?.[i.id]);
+    if (items.length) {
+      lines.push('【感官觀察】');
+      items.forEach(i => {
+        lines.push(`${i.emoji} ${i.label}${sensory.checked?.[i.id]?' ✓':''}${sensory.notes?.[i.id]?'\n'+sensory.notes[i.id].trim():''}`);
+      });
+      lines.push('');
+    }
+  }
+
+  const inner = practiceData['inner-v1'];
+  if (inner?.notes) {
+    const items = INNER_ITEMS.filter(i => inner.notes[i.id]);
+    if (items.length) {
+      lines.push('【內在輸出】');
+      items.forEach(i => lines.push(`${i.emoji} ${i.label}\n${inner.notes[i.id].trim()}`));
+      lines.push('');
+    }
+  }
+
+  const ld = practiceData['leadership-v1'];
+  if (ld?.selectedIds?.length) {
+    lines.push('【領導力操練】');
+    ld.selectedIds.forEach(id => {
+      const item = findLeadershipItem(id);
+      if (!item) return;
+      const review = ld.reviews?.[id] || {};
+      lines.push(`#${item.id} ${item.zh}（${item.en}）`);
+      if (review.good) lines.push(`👍 ${review.good.trim()}`);
+      if (review.bad) lines.push(`👎 ${review.bad.trim()}`);
+    });
+    lines.push('');
+  }
+
+  // 簡易打卡
+  const simples = ACTIVITIES.filter(a => a.type === 'simple' && joinedIds.includes(a.id) && practiceData[a.id]?.completed);
+  if (simples.length) {
+    lines.push('【打卡】');
+    simples.forEach(a => lines.push(`${a.emoji} ${a.name} ✓`));
+    lines.push('');
+  }
+
+  lines.push('——\n航向你的 IKIGAI');
+  const text = lines.join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('✓ 已複製到剪貼簿');
+  }).catch(() => alert(text));
+};
+
+// 匯出圖片
+window.exportPracticeImage = async function() {
+  const area = document.getElementById('practice-export-area');
+  if (!area || typeof html2canvas === 'undefined') { alert('匯出功能載入中，請稍後再試'); return; }
   try {
-    await setDoc(doc(db,'checkins',ldDocId()), { uid:currentUser.uid, name:getDisplayName(), photoURL:getDisplayPhoto(), practiceId:'leadership-v1', date:today, selectedId:ldSelectedId, good:ldGood, bad:ldBad, completed:true, completedAt:serverTimestamp() });
-    if (!wasCompleted) await setDoc(doc(db,'dailyCounts',today),{count:increment(1),date:today},{merge:true});
-    ldCompleted=true; ldEditing=false; renderLeadership();
-  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent=ldEditing?'儲存修改':'完成今日覆盤';} }
-};
-
-window.copyLeadershipRecord = function() {
-  const item = findLeadershipItem(ldSelectedId);
-  if (!item) return;
-  const today = getTodayKey();
-  const text = `📅 ${formatDate(today)} 領導力覆盤\n\n#${item.id} ${item.zh}（${item.en}）\n\n👍 做得好的：\n${ldGood||'（未填寫）'}\n\n👎 做不好的：\n${ldBad||'（未填寫）'}\n\n🌟 今日操練\n${item.p}\n\n——\n航向你的 IKIGAI`;
-  navigator.clipboard.writeText(text).then(()=>{
-    const btn=document.getElementById('btn-copy-ld'); if(btn){btn.textContent='✓ 已複製';setTimeout(()=>{btn.textContent='複製今日覆盤';},2000);}
-  }).catch(()=>alert(text));
+    const canvas = await html2canvas(area, { backgroundColor: '#f5f3ee', scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    link.download = `practice-${getPracticeDate()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) { alert('匯出失敗：' + e.message); }
 };
 
 // ════════════════════════════════════════
-// 能量紀錄
+// 能量紀錄（獨立頁面）
 // ════════════════════════════════════════
-
 async function loadEnergyLogs(dateKey) {
   if (!currentUser) return;
   try {
-    const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`)).catch(()=>null);
+    const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`));
     if (snap && snap.exists()) { enLogs = snap.data().logs || []; }
     else { enLogs = []; }
   } catch(e) { enLogs = []; }
@@ -1646,22 +1537,13 @@ async function saveEnergyLogs(dateKey) {
   });
 }
 
-function getNowHourMinute() {
-  const now = new Date();
-  return { hour: now.getHours(), minute: now.getMinutes() };
-}
-function formatHM(hour, minute) {
-  return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
-}
-
-// 能量紀錄 — 今日輸入頁
-function renderEnergyToday() {
-  const container = document.getElementById('today-content');
-  const today = getPracticeDate();
+function renderEnergyPage() {
+  const container = document.getElementById('energy-content');
+  const today = getTodayKey();
   const { hour, minute } = getNowHourMinute();
   const isEditing = enEditingLogId !== null;
   let editLog = null;
-  if (isEditing) { editLog = enLogs.find(l => l.id === enEditingLogId); }
+  if (isEditing) editLog = enLogs.find(l => l.id === enEditingLogId);
 
   const displayHour   = isEditing ? editLog.hour   : hour;
   const displayMinute = isEditing ? editLog.minute  : minute;
@@ -1669,7 +1551,6 @@ function renderEnergyToday() {
   const displayIn     = isEditing ? editLog.inScore  : enCurrentInput;
   const displayOut    = isEditing ? editLog.outScore : enCurrentOutput;
 
-  // 今日 log 列表（倒序）
   const sortedLogs = [...enLogs].sort((a,b)=>b.hour*60+b.minute - (a.hour*60+a.minute));
   const logRows = sortedLogs.length === 0
     ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄，記下當下這一刻吧</div>'
@@ -1685,21 +1566,20 @@ function renderEnergyToday() {
         </div>`).join('');
 
   container.innerHTML = `
-    ${renderDateNav()}
-    <div class="practice-header orange">
-      <div style="flex:1;">
-        <div class="practice-header-name">當下能量紀錄</div>
-        <div class="practice-header-day">${formatDate(today)} · 記下這個時刻的能量流動</div>
-      </div>
-      <button onclick="navigateTo('records')" style="background:var(--orange-light);border:1px solid var(--orange);color:var(--orange);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;">查看紀錄</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 廣場</button>
+      <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">紀錄 →</button>
     </div>
-
+    <div style="border-left:4px solid var(--orange);border-radius:0;padding:4px 0 4px 16px;margin-bottom:16px;">
+      <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;">當下能量紀錄</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${formatDate(today)} · 記下這個時刻的能量流動</div>
+    </div>
     <div class="energy-entry-form">
       <div style="display:flex;align-items:baseline;gap:10px;justify-content:center;">
         <div class="energy-time-label" id="en-time-display">${formatHM(displayHour, displayMinute)}</div>
         <button onclick="enToggleTimePicker()" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;">${isEditing ? '改時間' : '補登記'}</button>
       </div>
-      <div class="energy-time-sub">${isEditing ? '編輯紀錄' : '現在時刻'} · ${formatDate(today)}</div>
+      <div class="energy-time-sub">${isEditing ? '編輯紀錄' : '現在時刻'}</div>
       <div id="en-time-picker" style="display:none;margin:8px 0 4px;text-align:center;">
         <input type="time" id="en-time-input" value="${String(displayHour).padStart(2,'0')}:${String(displayMinute).padStart(2,'0')}"
           style="font-size:18px;border:1.5px solid var(--orange);border-radius:8px;padding:6px 12px;background:var(--orange-light);color:var(--text);outline:none;"
@@ -1723,22 +1603,15 @@ function renderEnergyToday() {
         </div>
       </div>
     </div>
-
     <div style="display:flex;gap:8px;margin-bottom:16px;">
-      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLogFromPicker()">
+      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLog()">
         ${isEditing ? '儲存修改' : '記錄當下'}
       </button>
       ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
     </div>
     ${isEditing ? `<button class="btn-secondary" style="margin-bottom:16px;" onclick="enCancelEdit()">取消</button>` : ''}
-
     <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">今日紀錄（${enLogs.length} 筆）</div>
     <div class="card" style="padding:4px 14px;">${logRows}</div>`;
-
-  // sync state from sliders on re-render
-  document.getElementById('en-in')?.addEventListener('input', e => { enCurrentInput = +e.target.value; });
-  document.getElementById('en-out')?.addEventListener('input', e => { enCurrentOutput = +e.target.value; });
-  document.getElementById('en-event')?.addEventListener('input', e => { enCurrentEvent = e.target.value; });
 }
 
 window.enToggleTimePicker = function() {
@@ -1746,145 +1619,222 @@ window.enToggleTimePicker = function() {
   if (picker) picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
 };
 window.enApplyTime = function(val) {
-  // val = "HH:MM"
   const [h, m] = val.split(':').map(Number);
   const display = document.getElementById('en-time-display');
   if (display) display.textContent = formatHM(h, m);
-  // 確保 input value 也同步（enSaveLogFromPicker 讀這個）
   const input = document.getElementById('en-time-input');
   if (input) input.value = val;
-};
-window.enSaveLogFromPicker = function() {
-  // 讀 time picker 的值（有補登記就用那個，否則用現在）
-  const input = document.getElementById('en-time-input');
-  let h, m;
-  if (input) {
-    [h, m] = input.value.split(':').map(Number);
-  } else {
-    const now = new Date();
-    h = now.getHours(); m = now.getMinutes();
-  }
-  enSaveLog(h, m);
 };
 window.enEditLog = function(id) {
   enEditingLogId = id;
   const log = enLogs.find(l=>l.id===id);
   if (log) { enCurrentEvent=log.event||''; enCurrentInput=log.inScore||5; enCurrentOutput=log.outScore||5; }
-  renderEnergyToday();
+  renderEnergyPage();
 };
 window.enCancelEdit = function() {
   enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-  renderEnergyToday();
+  renderEnergyPage();
 };
 window.enDeleteLog = async function(id) {
   if (!confirm('刪除這筆紀錄？')) return;
   enLogs = enLogs.filter(l=>l.id!==id);
   await saveEnergyLogs(getTodayKey());
   enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-  renderEnergyToday(); renderPlaza();
+  renderEnergyPage();
 };
-
-window.enSaveLog = async function(hour, minute) {
+window.enSaveLog = async function() {
   const btn = document.getElementById('btn-en-save');
   if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  // 讀取 textarea / slider 當下值
+  const input = document.getElementById('en-time-input');
+  let h, m;
+  if (input) { [h, m] = input.value.split(':').map(Number); }
+  else { const now = new Date(); h = now.getHours(); m = now.getMinutes(); }
+
   const eventVal = document.getElementById('en-event')?.value?.trim() || enCurrentEvent;
   const inVal    = +(document.getElementById('en-in')?.value  || enCurrentInput);
   const outVal   = +(document.getElementById('en-out')?.value || enCurrentOutput);
+  const today = getTodayKey();
 
-  const today = getPracticeDate();
   if (enEditingLogId) {
-    // 更新既有（含時間）
     enLogs = enLogs.map(l => l.id===enEditingLogId
-      ? { ...l, hour, minute, event:eventVal, inScore:inVal, outScore:outVal } : l);
+      ? { ...l, hour:h, minute:m, event:eventVal, inScore:inVal, outScore:outVal } : l);
   } else {
-    // 新增
-    const newLog = { id: `${Date.now()}`, hour, minute, event:eventVal, inScore:inVal, outScore:outVal };
-    enLogs.push(newLog);
+    enLogs.push({ id: `${Date.now()}`, hour:h, minute:m, event:eventVal, inScore:inVal, outScore:outVal });
   }
   try {
     await saveEnergyLogs(today);
     enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-    renderEnergyToday(); renderPlaza();
+    renderEnergyPage();
   } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下';} }
 };
 
-// ─── 能量紀錄 — 我的小窩頁 ──────────────
+// ════════════════════════════════════════
+// 我的小窩
+// ════════════════════════════════════════
+async function renderRecords() {
+  const container = document.getElementById('records-content');
+  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
+  if (!currentUser) return;
+
+  try {
+    const uid = currentUser.uid;
+    const allActIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
+
+    // 查每個活動的紀錄（不帶 orderBy 避免 index 問題）
+    const snaps = await Promise.all(
+      allActIds.map(id =>
+        getDocs(query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id))).catch(()=>null)
+      )
+    );
+
+    // 也查舊版正念
+    const oldMfSnap = await getDocs(query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','mindfulness-v1'))).catch(()=>null);
+
+    // 能量天數
+    const today = getTodayKey();
+    const days30 = [];
+    for (let i=29;i>=0;i--) {
+      const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate()-i);
+      days30.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+    }
+    const enSnaps = await Promise.all(days30.map(k=>getDoc(doc(db,'energyLogs',`${uid}_${k}`)).catch(()=>null)));
+    const enDayCount = enSnaps.filter(s=>s&&s.exists()&&(s.data().logs||[]).length>0).length;
+
+    // 組合各活動
+    const sections = allActIds.map((id, i) => {
+      let records = snaps[i] ? snaps[i].docs.map(d=>d.data()) : [];
+      records.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      return { act: ACTIVITIES.find(a=>a.id===id), records, dayCount: records.length };
+    });
+
+    // 加入舊版正念（如果新格式沒有的話，合併到感恩/感官/內在）
+    if (oldMfSnap) {
+      const oldRecords = oldMfSnap.docs.map(d=>d.data());
+      // 把舊版 mindfulness 的天數加到感恩（如果感恩沒有那天的紀錄）
+      const gratSection = sections.find(s => s.act.id === 'gratitude-v1');
+      if (gratSection) {
+        oldRecords.forEach(r => {
+          if (!gratSection.records.find(gr => gr.date === r.date) && r.notes?.['gratitude']) {
+            gratSection.records.push({ ...r, practiceId: 'gratitude-v1' });
+            gratSection.dayCount = gratSection.records.length;
+          }
+        });
+        gratSection.records.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      }
+    }
+
+    // 加入能量
+    sections.push({ act: ACTIVITIES.find(a=>a.id==='energy-v1'), records: null, dayCount: enDayCount, isEnergy: true });
+
+    // 只顯示有紀錄的，依天數排序
+    const activeSections = sections.filter(s => s.dayCount > 0);
+    activeSections.sort((a,b) => b.dayCount - a.dayCount);
+
+    if (activeSections.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+        <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--text);">你的小窩還空著</div>
+        <div style="font-size:13px;">去廣場完成第一次練習，就會出現在這裡</div>
+      </div>`;
+      return;
+    }
+
+    const sectionsHtml = activeSections.map(s => {
+      if (s.isEnergy) return `<div class="records-activity-section" id="records-energy-section"></div>`;
+      return renderRecordSection(s.act, s.records);
+    }).join('');
+
+    container.innerHTML = sectionsHtml;
+    if (activeSections.some(s => s.isEnergy)) await renderEnergyRecords();
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
+  }
+}
+
+function renderRecordSection(act, records) {
+  const colorClass = act.color;
+  const last7 = [];
+  for (let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    last7.push({ key, label: ['日','一','二','三','四','五','六'][d.getDay()], done: records.some(r=>r.date===key) });
+  }
+
+  const recordsHtml = records.length === 0
+    ? '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">完成第一次後會出現在這裡</div>'
+    : records.slice(0,20).map(r => {
+        let preview = '完成打卡';
+        if (act.id === 'gratitude-v1' && (r.notes || r.notes?.['gratitude'])) {
+          const note = typeof r.notes === 'string' ? r.notes : r.notes?.['gratitude'] || '';
+          preview = note ? `🙏 ${note.slice(0,30)}${note.length>30?'⋯':''}` : '完成';
+        } else if (act.id === 'leadership-v1') {
+          const ids = r.selectedIds || (r.selectedId ? [r.selectedId] : []);
+          preview = ids.map(id => { const item = findLeadershipItem(id); return item ? `#${id} ${item.zh}` : ''; }).filter(Boolean).join('、') || '覆盤完成';
+        }
+        return `<div class="record-day"><div class="record-day-date">${formatDate(r.date)}</div><div class="record-day-preview">${preview}</div></div>`;
+      }).join('');
+
+  return `
+    <div class="records-activity-section">
+      <div class="records-activity-header">
+        <div class="records-activity-name">${act.name}</div>
+        <div style="margin-left:auto;font-size:13px;color:var(--text-muted);">累積 ${records.length} 天</div>
+      </div>
+      <div class="streak-bar">
+        ${last7.map(d=>`<div class="streak-dot ${d.done?'done '+colorClass:''}">${d.label}</div>`).join('')}
+      </div>
+      ${recordsHtml}
+    </div>`;
+}
+
+// 能量紀錄 records section
 async function renderEnergyRecords() {
-  // 由 renderRecords 呼叫，渲染在 records-energy-section
   const container = document.getElementById('records-energy-section');
   if (!container || !currentUser) return;
-
-  // 取最近 30 天的 key
   const today = getTodayKey();
   const days = [];
   for (let i=29;i>=0;i--) {
-    const d = new Date();
-    if ((new Date()).getHours()<12) d.setDate(d.getDate()-1);
-    d.setDate(d.getDate()-i);
-    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    days.push(key);
+    const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate()-i);
+    days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
   }
-
-  // 批次查詢（最多 30 筆 doc）
   const snaps = await Promise.all(days.map(k => getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)).catch(()=>null)));
   const dataByDay = {};
-  snaps.forEach((s,i) => {
-    if (s && s.exists()) dataByDay[days[i]] = s.data().logs || [];
-  });
+  snaps.forEach((s,i) => { if (s && s.exists()) dataByDay[days[i]] = s.data().logs || []; });
 
-  if (enSelectedDate && !dataByDay[enSelectedDate]) enSelectedDate = null;
-
-  // 計算每日加總淨值（輸入總和 - 輸出總和）
-  function dayNet(key) {
-    const logs = dataByDay[key] || [];
-    if (!logs.length) return null;
-    const inSum  = logs.reduce((a,b)=>a+(b.inScore||0),0);
-    const outSum = logs.reduce((a,b)=>a+(b.outScore||0),0);
-    return { inSum, outSum, net: inSum - outSum, count: logs.length };
-  }
-
-  const last7  = days.slice(-7);
-  const last30 = days;
-  const viewDays = enViewMode==='week' ? last7 : last30;
-
-  // 每日明細 — 用 enRecordDate 決定顯示哪天
   const detailDate = enRecordDate || today;
   const detailLogs = (dataByDay[detailDate]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
-  const todayDetailRows = detailLogs.length===0
+  const detailRows = detailLogs.length===0
     ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">這天沒有紀錄</div>'
     : detailLogs.map(l=>`
-        <div class="energy-log-row">
+        <div class="energy-log-row" style="cursor:default;">
           <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
           <div class="energy-log-event">${l.event||'—'}</div>
           <div class="energy-log-scores">
-            ${l.inScore  ? `<span class="energy-log-score in">+${l.inScore}</span>` : ''}
+            ${l.inScore ? `<span class="energy-log-score in">+${l.inScore}</span>` : ''}
             ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
           </div>
         </div>`).join('');
 
-  // 日期導航（每日明細 tab 內用）
   const detailIsToday = detailDate === today;
   const detailWeekday = ['日','一','二','三','四','五','六'][new Date(`${detailDate}T12:00:00`).getDay()];
   const detailLabel = detailIsToday ? `今天 · ${formatDate(detailDate)}` : `${formatDate(detailDate)} 週${detailWeekday}`;
   const canDetailFwd = detailDate < today;
 
-  // 月曆生成
-  function buildCalendarHtml(centerDate) {
-    const [cy, cm] = centerDate.split('-').map(Number);
+  // Calendar
+  let calendarHtml = '';
+  if (enCalendarOpen) {
+    const [cy, cm] = detailDate.split('-').map(Number);
     const firstDay = new Date(cy, cm-1, 1).getDay();
     const daysInMonth = new Date(cy, cm, 0).getDate();
-    let calHtml = `<div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">`;
-    calHtml += `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">`;
-    calHtml += `<button onclick="enCalMonth(-1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">‹</button>`;
-    calHtml += `<span style="font-size:14px;font-weight:600;">${cy} 年 ${cm} 月</span>`;
-    calHtml += `<button onclick="enCalMonth(1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">›</button>`;
-    calHtml += `</div>`;
-    calHtml += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">`;
+    calendarHtml = `<div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">`;
+    calendarHtml += `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">`;
+    calendarHtml += `<button onclick="enCalMonth(-1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">‹</button>`;
+    calendarHtml += `<span style="font-size:14px;font-weight:600;">${cy} 年 ${cm} 月</span>`;
+    calendarHtml += `<button onclick="enCalMonth(1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">›</button>`;
+    calendarHtml += `</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">`;
     ['日','一','二','三','四','五','六'].forEach(d => {
-      calHtml += `<div style="font-size:11px;color:var(--text-muted);padding:4px 0;">${d}</div>`;
+      calendarHtml += `<div style="font-size:11px;color:var(--text-muted);padding:4px 0;">${d}</div>`;
     });
-    for (let i=0;i<firstDay;i++) calHtml += `<div></div>`;
+    for (let i=0;i<firstDay;i++) calendarHtml += `<div></div>`;
     for (let d=1;d<=daysInMonth;d++) {
       const dk = `${cy}-${String(cm).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const hasData = !!dataByDay[dk];
@@ -1895,23 +1845,21 @@ async function renderEnergyRecords() {
       else if (isFuture) style += 'color:var(--border);cursor:default;';
       else if (hasData) style += 'color:var(--orange);font-weight:600;';
       else style += 'color:var(--text-muted);';
-      calHtml += `<button style="${style}" ${isFuture?'disabled':''}onclick="enPickDate('${dk}')">${d}</button>`;
+      calendarHtml += `<button style="${style}" ${isFuture?'disabled':''}onclick="enPickDate('${dk}')">${d}</button>`;
     }
-    calHtml += `</div></div>`;
-    return calHtml;
+    calendarHtml += `</div></div>`;
   }
-  const calendarHtml = enCalendarOpen ? buildCalendarHtml(detailDate) : '';
 
-  const dateNavHtml = `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${enCalendarOpen?'8':'12'}px;">
-      <button class="date-nav-btn" onclick="enRecordNav(-1)">‹</button>
-      <span class="date-nav-label" style="cursor:pointer;" onclick="enToggleCal()">${detailLabel} ▾</span>
-      <button class="date-nav-btn" onclick="enRecordNav(1)" ${canDetailFwd?'':'disabled'}>›</button>
-    </div>
-    ${calendarHtml}`;
-
-  // bar chart（週/月）
-  const maxBar = 60; // px 最大寬度，對應 10分×6筆
+  // Bar chart for week/month
+  function dayNet(key) {
+    const logs = dataByDay[key] || [];
+    if (!logs.length) return null;
+    const inSum = logs.reduce((a,b)=>a+(b.inScore||0),0);
+    const outSum = logs.reduce((a,b)=>a+(b.outScore||0),0);
+    return { inSum, outSum, net: inSum-outSum, count: logs.length };
+  }
+  const viewDays = enViewMode==='week' ? days.slice(-7) : days;
+  const maxBar = 60;
   const chartRows = viewDays.map(k => {
     const d = dayNet(k);
     const inW  = d ? Math.min(Math.round(d.inSum  / 50 * maxBar), maxBar) : 0;
@@ -1922,7 +1870,7 @@ async function renderEnergyRecords() {
       <div class="energy-chart-row">
         <div class="energy-chart-day">${parseInt(k.split('-')[2])}</div>
         <div class="energy-bar-wrap">
-          ${d ? `<div class="energy-bar-in"  style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
+          ${d ? `<div class="energy-bar-in" style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
         </div>
         <div class="energy-chart-avg" style="color:${netColor};font-weight:600;">${netStr}</div>
       </div>`;
@@ -1932,7 +1880,7 @@ async function renderEnergyRecords() {
     <div class="records-activity-header">
       <div class="records-activity-name">當下能量紀錄</div>
       <div style="margin-left:auto;">
-        <button onclick="goToActivity('energy-v1')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
+        <button onclick="switchPage('energy')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
       </div>
     </div>
     <div class="energy-view-tabs">
@@ -1941,8 +1889,13 @@ async function renderEnergyRecords() {
       <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
     </div>
     ${enViewMode==='today' ? `
-      ${dateNavHtml}
-      <div class="card" style="padding:4px 14px;">${todayDetailRows}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${enCalendarOpen?'8':'12'}px;">
+        <button class="date-nav-btn" onclick="enRecordNav(-1)">‹</button>
+        <span class="date-nav-label" style="cursor:pointer;" onclick="enToggleCal()">${detailLabel} ▾</span>
+        <button class="date-nav-btn" onclick="enRecordNav(1)" ${canDetailFwd?'':'disabled'}>›</button>
+      </div>
+      ${calendarHtml}
+      <div class="card" style="padding:4px 14px;">${detailRows}</div>
     ` : `
       <div class="card" style="padding:14px 16px;margin-bottom:14px;">
         <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
@@ -1955,13 +1908,8 @@ async function renderEnergyRecords() {
     `}`;
 }
 
-window.enSelectDate = function(key) {
-  enSelectedDate = key;
-  renderEnergyRecords();
-};
 window.enSetView = function(mode) {
-  enViewMode = mode; enSelectedDate = null;
-  if (mode === 'today') { enCalendarOpen = false; }
+  enViewMode = mode; enCalendarOpen = false;
   renderEnergyRecords();
 };
 window.enRecordNav = function(dir) {
@@ -1985,176 +1933,12 @@ window.enPickDate = function(dk) {
 window.enCalMonth = function(dir) {
   const cur = enRecordDate || getTodayKey();
   const [y, m] = cur.split('-').map(Number);
-  const newMonth = m + dir;
-  let ny = y, nm = newMonth;
+  let ny = y, nm = m + dir;
   if (nm < 1) { nm = 12; ny--; }
   if (nm > 12) { nm = 1; ny++; }
   enRecordDate = `${ny}-${String(nm).padStart(2,'0')}-01`;
   renderEnergyRecords();
 };
-
-// ════════════════════════════════════════
-// 我的小窩（依紀錄天數排序）
-// ════════════════════════════════════════
-async function renderRecords() {
-  const container = document.getElementById('records-content');
-  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
-  if (!currentUser) return;
-
-  try {
-    const uid = currentUser.uid;
-    // 查所有 checkin 活動紀錄
-    const simpleIds = ['sunshine-v1','barefoot-v1','water-v1'];
-    const queries = [
-      query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','mindfulness-v1'), where('completed','==',true), orderBy('date','desc')),
-      query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','leadership-v1'),  where('completed','==',true), orderBy('date','desc')),
-      query(collection(db,'checkins'), where('uid','==',uid), where('completed','==',true), orderBy('date','desc')), // 舊版
-      ...simpleIds.map(id => query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id), where('completed','==',true))),
-    ];
-    const snaps = await Promise.all(queries.map(q => getDocs(q).catch(()=>null)));
-
-    let mfRecords = snaps[0] ? snaps[0].docs.map(d=>d.data()) : [];
-    if (snaps[2]) {
-      snaps[2].docs.forEach(d=>{ const data=d.data(); if (!data.practiceId||data.practiceId==='mindfulness-v1') { if(!mfRecords.find(r=>r.date===data.date)) mfRecords.push(data); }});
-      mfRecords.sort((a,b)=>b.date.localeCompare(a.date));
-    }
-    const ldRecords = snaps[1] ? snaps[1].docs.map(d=>d.data()) : [];
-    const simpleRecords = simpleIds.map((id,i) => {
-      const recs = snaps[3+i] ? snaps[3+i].docs.map(d=>d.data()) : [];
-      recs.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-      return recs;
-    });
-
-    // 能量天數
-    const today = getTodayKey(); const days30=[];
-    for(let i=29;i>=0;i--){const d=new Date(`${today}T12:00:00`);d.setDate(d.getDate()-i);days30.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);}
-    const enSnaps = await Promise.all(days30.map(k=>getDoc(doc(db,'energyLogs',`${uid}_${k}`)).catch(()=>null)));
-    const enDayCount = enSnaps.filter(s=>s&&s.exists()&&(s.data().logs||[]).length>0).length;
-
-    // 組合各活動 { act, records, dayCount }
-    const sections = [
-      { act: ACTIVITIES[0], records: mfRecords,       dayCount: mfRecords.length },
-      { act: ACTIVITIES[1], records: ldRecords,       dayCount: ldRecords.length },
-      { act: ACTIVITIES[2], records: null,            dayCount: enDayCount, isEnergy: true },
-      { act: ACTIVITIES[3], records: simpleRecords[0],dayCount: simpleRecords[0].length },
-      { act: ACTIVITIES[4], records: simpleRecords[1],dayCount: simpleRecords[1].length },
-      { act: ACTIVITIES[5], records: simpleRecords[2],dayCount: simpleRecords[2].length },
-    ];
-    // 只顯示有紀錄的，依天數多到少排
-    const activeSections = sections.filter(s => s.dayCount > 0);
-    activeSections.sort((a,b) => b.dayCount - a.dayCount);
-
-    if (activeSections.length === 0) {
-      container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
-        <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--text);">你的小窩還空著</div>
-        <div style="font-size:13px;">去廣場完成第一次練習，就會出現在這裡</div>
-      </div>`;
-      return;
-    }
-
-    const sectionsHtml = activeSections.map(s => {
-      if (s.isEnergy) return `<div class="records-activity-section" id="records-energy-section"></div>`;
-      return renderActivityRecordsSection(s.act, s.records);
-    }).join('');
-
-    container.innerHTML = sectionsHtml;
-    if (activeSections.some(s => s.isEnergy)) await renderEnergyRecords();
-  } catch(e) {
-    container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
-  }
-}
-
-function renderActivityRecordsSection(act, records, prefix) {
-  const colorClass = act.color;
-  const last7 = [];
-  for (let i=6;i>=0;i--){
-    const d=new Date(); d.setDate(d.getDate()-i);
-    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    last7.push({key,label:['日','一','二','三','四','五','六'][d.getDay()],done:records.some(r=>r.date===key)});
-  }
-
-  const recordsHtml = records.length===0
-    ? '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">完成第一次後會出現在這裡</div>'
-    : records.slice(0,20).map(r => {
-        if (act.id==='mindfulness-v1') {
-          const grat=r.notes?.['gratitude'];
-          const items=MINDFULNESS_ITEMS.filter(i=>r.checked?.[i.id]||r.notes?.[i.id]);
-          const preview = grat ? `🙏 ${grat.slice(0,30)}${grat.length>30?'⋯':''}` : items.length>0 ? items.map(i=>`${i.emoji}${i.label}${r.checked?.[i.id]?'✓':''}`).slice(0,3).join(' · ') : '完成打卡';
-          return `<div class="record-day" onclick="openMfRecord('${r.date}')"><div class="record-day-date">${formatDate(r.date)}</div><div class="record-day-preview">${preview}</div></div>`;
-        } else if (act.id==='leadership-v1') {
-          const item=findLeadershipItem(r.selectedId);
-          const preview = item ? `#${item.id} ${item.zh}` : '覆盤完成';
-          const sub = r.good ? r.good.slice(0,40)+(r.good.length>40?'⋯':'') : '';
-          return `<div class="record-day" onclick="openLdRecord('${r.date}')"><div class="record-day-date">${formatDate(r.date)}</div><div class="record-day-preview">${preview}</div>${sub?`<div class="record-day-preview-muted">👍 ${sub}</div>`:''}</div>`;
-        } else {
-          return `<div class="record-day"><div class="record-day-date">${formatDate(r.date)}</div><div class="record-day-preview">${act.emoji} 完成打卡</div></div>`;
-        }
-      }).join('');
-
-  return `
-    <div class="records-activity-section">
-      <div class="records-activity-header">
-        <div class="records-activity-name">${act.name}</div>
-        <div style="margin-left:auto;font-size:13px;color:var(--text-muted);">累積 ${records.length} 天</div>
-      </div>
-      <div class="streak-bar">
-        ${last7.map(d=>`<div class="streak-dot ${d.done?'done '+colorClass:''}">${d.label}</div>`).join('')}
-      </div>
-      ${recordsHtml}
-    </div>`;
-}
-
-// 點紀錄→進入對應活動的今日（切換到 today，帶日期）
-window.openMfRecord = function(date) {
-  const today = getTodayKey();
-  if (date !== today) { alert(`只能編輯今日（${formatDate(today)}）的紀錄`); return; }
-  currentActivityId = 'mindfulness-v1';
-  mfEditing = true;
-  switchPage('today');
-};
-window.openLdRecord = function(date) {
-  const today = getTodayKey();
-  if (date !== today) { alert(`只能編輯今日（${formatDate(today)}）的紀錄`); return; }
-  currentActivityId = 'leadership-v1';
-  ldEditing = true;
-  switchPage('today');
-};
-
-// ════════════════════════════════════════
-// 今日同行
-// ════════════════════════════════════════
-async function renderTogether() {
-  const container = document.getElementById('together-content');
-  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
-  try {
-    const today = getTodayKey();
-    const count = await getTodayCount();
-    const q = query(collection(db,'checkins'), where('date','==',today), where('completed','==',true), orderBy('completedAt','desc'));
-    const snap = await getDocs(q);
-    const people = snap.docs.map(d=>d.data());
-    const unique = [...new Map(people.map(p=>[p.uid,p])).values()];
-    container.innerHTML = `
-      <div class="card" style="text-align:center;padding:28px 20px;">
-        <div style="font-size:60px;font-weight:800;color:var(--green);line-height:1;">${count}</div>
-        <div style="font-size:15px;color:var(--text-muted);margin-top:6px;">人今天完成了練習</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${formatDate(today)}</div>
-      </div>
-      <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:10px;">今日完成名單</div>
-      <div class="together-list">
-        ${unique.length===0?'<div class="empty-state">今天還沒有人完成練習<br>成為第一個吧</div>':unique.slice(0,20).map(p=>`
-          <div class="together-item">
-            <div class="together-item-avatar">${p.photoURL?`<img src="${p.photoURL}" alt="${p.name}" onerror="this.style.display='none'">`:getInitials(p.name)}</div>
-            <div style="font-size:14px;font-weight:500;">${p.name||'練習者'}</div>
-          </div>`).join('')}
-      </div>`;
-  } catch(e) { container.innerHTML=`<div class="empty-state">載入失敗：${e.message}</div>`; }
-}
-
-async function getTodayCount() {
-  const today = getTodayKey();
-  try { const s=await getDoc(doc(db,'dailyCounts',today)); if(s.exists()) return s.data().count||1; } catch(e){}
-  return 1;
-}
 
 // ════════════════════════════════════════
 // 個人設定
@@ -2165,9 +1949,6 @@ window.renderProfile = function(editing=false) {
   const dispName  = getDisplayName();
   const dispPhoto = getDisplayPhoto();
   const initial   = getInitials(dispName);
-  const avatarHtml = dispPhoto
-    ? `<img src="${dispPhoto}" alt="${dispName}" onerror="this.style.display='none';this.nextSibling.style.display='flex'">`
-    : '';
 
   if (editing) {
     container.innerHTML = `
@@ -2180,8 +1961,7 @@ window.renderProfile = function(editing=false) {
         <div style="margin-bottom:12px;">
           <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示名稱</label>
           <input id="edit-name" type="text" value="${customName}" placeholder="${currentUser.displayName||'練習者'}"
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg);color:var(--text);outline:none;"
-            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg);color:var(--text);outline:none;">
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">留空則顯示 Google 帳號名稱</div>
         </div>
         <div style="margin-bottom:4px;">
@@ -2189,10 +1969,10 @@ window.renderProfile = function(editing=false) {
           <div style="display:flex;align-items:center;gap:16px;">
             <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--green-light);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
               <img id="edit-avatar-img" src="${customPhotoURL || currentUser?.photoURL || ''}" style="width:100%;height:100%;object-fit:cover;${customPhotoURL||currentUser?.photoURL?'':'display:none'}" onerror="this.style.display='none'">
-              <span id="edit-avatar-fallback" style="font-size:18px;font-weight:700;color:var(--green);${customPhotoURL||currentUser?.photoURL?'display:none':''}">${getInitials(dispName)}</span>
+              <span id="edit-avatar-fallback" style="font-size:18px;font-weight:700;color:var(--green);${customPhotoURL||currentUser?.photoURL?'display:none':''}">${initial}</span>
             </div>
             <div style="flex:1;">
-              <label id="upload-avatar-btn" style="display:inline-block;padding:9px 16px;background:var(--green-light);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--green);">
+              <label style="display:inline-block;padding:9px 16px;background:var(--green-light);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--green);">
                 選擇圖片
                 <input id="edit-photo-file" type="file" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
               </label>
@@ -2202,9 +1982,7 @@ window.renderProfile = function(editing=false) {
         </div>
         <div style="margin-top:16px;">
           <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">時區</label>
-          <select id="edit-timezone"
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg);color:var(--text);outline:none;"
-            onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'">
+          <select id="edit-timezone" style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--bg);color:var(--text);outline:none;">
             ${[
               ['Asia/Taipei','台北（UTC+8）'],['Asia/Tokyo','東京（UTC+9）'],
               ['Asia/Hong_Kong','香港（UTC+8）'],['Asia/Singapore','新加坡（UTC+8）'],
@@ -2224,6 +2002,7 @@ window.renderProfile = function(editing=false) {
     return;
   }
 
+  const joinedNames = joinedIds.map(id => { const a = ACTIVITIES.find(x=>x.id===id); return a ? a.name : ''; }).filter(Boolean).join(' · ') || '尚未參加';
   container.innerHTML = `
     <div class="profile-header">
       <div class="profile-avatar">${dispPhoto?`<img src="${dispPhoto}" alt="${dispName}" onerror="this.style.display='none'">`:initial}</div>
@@ -2234,20 +2013,13 @@ window.renderProfile = function(editing=false) {
       <button onclick="renderProfile(true)" style="font-size:13px;color:var(--green);background:none;border:1.5px solid var(--green);border-radius:8px;padding:6px 14px;cursor:pointer;">編輯</button>
     </div>
     <div class="card">
-      <div class="settings-row"><span>正在練習</span><span class="settings-row-value">正念觀察 · 領導力操練 · 能量紀錄</span></div>
+      <div class="settings-row"><span>正在練習</span><span class="settings-row-value" style="max-width:60%;text-align:right;">${joinedNames}</span></div>
       <div class="settings-row"><span>登入方式</span><span class="settings-row-value">Google</span></div>
     </div>
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
     <button class="btn-logout" onclick="handleLogout()">登出</button>`;
-}
-
-window.previewEditAvatar = function(url) {
-  // 保留函式以防舊連結呼叫，現已改為檔案上傳
-  const img = document.getElementById('edit-avatar-img');
-  if (img && url) { img.src = url; img.style.display = 'block'; }
 };
 
-// 頭像上傳處理（壓縮成 base64 存 Firestore，不需要 Storage）
 window.handleAvatarUpload = async function(input) {
   const file = input.files[0];
   if (!file) return;
@@ -2256,7 +2028,6 @@ window.handleAvatarUpload = async function(input) {
   const fallback = document.getElementById('edit-avatar-fallback');
   if (statusEl) statusEl.textContent = '處理中...';
   try {
-    // 用 canvas 壓縮到最大 200x200
     const dataUrl = await new Promise((resolve, reject) => {
       const img = new Image();
       const url = URL.createObjectURL(file);
@@ -2293,7 +2064,7 @@ window.saveCustomProfile = async function() {
   } catch(e) { alert('儲存失敗：' + e.message); return; }
   updateTopbarAvatar();
   renderProfile(false);
-  renderPlaza(); // 更新廣場問候
+  renderPlaza();
 };
 
 window.handleLogout = async function() {
