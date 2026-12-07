@@ -546,6 +546,7 @@ body {
     <div class="page" id="page-energy"><div class="page-inner"><div id="energy-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
+    <div class="page" id="page-admin"><div class="page-inner"><div class="page-title">會員管理</div><div id="admin-content"></div></div></div>
 
     <nav class="bottomnav">
       <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
@@ -617,10 +618,21 @@ const SENSORY_ITEMS = [
 ];
 
 const INNER_ITEMS = [
-  { id: "speech",  emoji: "💬", label: "語言", hint: "說了什麼話？" },
   { id: "action",  emoji: "🙌", label: "行為", hint: "做了什麼事？" },
+  { id: "speech",  emoji: "💬", label: "語言", hint: "說了什麼話？" },
   { id: "thought", emoji: "🧠", label: "念頭", hint: "腦中的想法是什麼？" },
 ];
+
+const ADMIN_EMAILS = ['annyantares@dcsh.tp.edu.tw'];
+function isAdmin() { return currentUser && ADMIN_EMAILS.includes(currentUser.email); }
+
+const LD_CAT_COLORS = {
+  '理解與探索': '#7a9a6a',
+  '人的視角': '#c9843a',
+  '挑戰與張力': '#8a5a9a',
+  '商業與策略': '#3a6a8a',
+  '行動與承諾': '#c9643a',
+};
 
 const LEADERSHIP_DATA = [
   {cat:"理解與探索",items:[
@@ -752,6 +764,7 @@ let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
 let enViewMode = 'today';
 let enRecordDate = null;
 let enCalendarOpen = false;
+let enPageDate = null; // 能量紀錄頁查看的日期，null=今天
 
 // ════════════════════════════════════════
 // 工具函式
@@ -817,8 +830,9 @@ window.switchPage = function(page) {
   if (page === 'plaza')    renderPlaza();
   if (page === 'practice') renderPractice();
   if (page === 'records')  renderRecords();
-  if (page === 'energy')   renderEnergyPage();
+  if (page === 'energy')   { loadEnergyLogs(getEnPageDate()).then(()=>renderEnergyPage()); }
   if (page === 'profile')  renderProfile();
+  if (page === 'admin')    renderAdminPage();
 };
 
 // ════════════════════════════════════════
@@ -1076,7 +1090,7 @@ async function renderPlaza() {
   function renderActivityCard(act, isJoined) {
     const colorClass = act.color === 'green' ? '' : act.color;
     return `
-      <div class="activity-card" onclick="${isJoined ? `switchPage('practice')` : `showDetail('${act.id}')`}">
+      <div class="activity-card" onclick="showDetail('${act.id}')">
         <div class="activity-card-stripe ${act.color}"></div>
         <div class="activity-card-body">
           <div class="activity-card-info">
@@ -1107,7 +1121,10 @@ async function renderPlaza() {
     ${calCard}
     ${energyCard}
     ${joinedHtml}
-    ${notJoinedHtml}`;
+    ${notJoinedHtml}
+    <div style="margin-top:20px;text-align:center;">
+      <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:var(--green-light);border:1.5px solid var(--green);border-radius:10px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;transition:var(--transition);">加入社群，和更多人一起練</a>
+    </div>`;
 }
 
 // ════════════════════════════════════════
@@ -1142,8 +1159,8 @@ window.showDetail = function(actId) {
     </div>
     ${detailBody}
     ${isJoined
-      ? `<div style="text-align:center;color:var(--green);font-weight:600;margin-bottom:12px;">✓ 已參加</div>
-         <button class="btn-secondary" onclick="leaveActivity('${actId}')">取消參加</button>`
+      ? `<button class="btn-complete" onclick="switchPage('practice')">開始練習</button>
+         <button class="btn-secondary" style="color:oklch(55% 0.19 25);border-color:oklch(55% 0.19 25);" onclick="leaveActivity('${actId}')">取消參加</button>`
       : `<button class="btn-complete" onclick="joinActivity('${actId}')">參加這個練習</button>`}`;
 
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1228,22 +1245,17 @@ function renderActivitySection(act, dateKey) {
   }
 
   if (act.id === 'sensory-v1') {
-    const checked = data.checked || {};
     const notes = data.notes || {};
-    const items = SENSORY_ITEMS.map(item => {
-      const isChecked = checked[item.id];
-      return `
-        <div class="practice-item">
-          <div class="practice-item-header" onclick="toggleSensoryCheck('${item.id}')">
-            <div class="practice-checkbox ${isChecked?'checked':''}" id="cb-${item.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="practice-item-text"><div class="practice-item-label">${item.emoji} ${item.label}</div><div class="practice-item-hint">${item.hint}</div></div>
-            <button class="practice-expand-btn" id="exp-${item.id}" onclick="event.stopPropagation();toggleSensoryExpand('${item.id}')">記錄<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg></button>
-          </div>
-          <div class="practice-note-area" id="note-area-${item.id}">
-            <textarea id="note-${item.id}" placeholder="寫下觀察⋯" oninput="onSensoryNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
-          </div>
-        </div>`;
-    }).join('');
+    const items = SENSORY_ITEMS.map(item => `
+      <div class="toggle-block" style="margin-bottom:10px;">
+        <div class="toggle-header" onclick="toggleSection('sensory-${item.id}')">
+          <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
+          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
+        </div>
+        <div class="toggle-body" id="section-sensory-${item.id}">
+          <textarea id="note-${item.id}" placeholder="寫下觀察⋯" oninput="onSensoryNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
+        </div>
+      </div>`).join('');
     return `
       <div class="practice-section-label">感官觀察</div>
       ${items}`;
@@ -1255,7 +1267,7 @@ function renderActivitySection(act, dateKey) {
       <div class="toggle-block" style="margin-bottom:10px;">
         <div class="toggle-header" onclick="toggleSection('inner-${item.id}')">
           <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
-          <span style="font-size:12px;color:var(--green);font-weight:500;">記錄</span>
+          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
         </div>
         <div class="toggle-body" id="section-inner-${item.id}">
           <textarea id="note-inner-${item.id}" placeholder="寫下觀察⋯" oninput="onInnerNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
@@ -1269,28 +1281,42 @@ function renderActivitySection(act, dateKey) {
   if (act.id === 'leadership-v1') {
     const selectedIds = data.selectedIds || [getDefaultLeadershipId(dateKey)];
     const reviews = data.reviews || {};
-    // 下拉選單
-    const options = [];
+    // 下拉選單（帶分類 optgroup）
+    let optionsHtml = '<option value="">+ 新增一個能力⋯</option>';
     LEADERSHIP_DATA.forEach(cat => {
+      const color = LD_CAT_COLORS[cat.cat] || '#8a8578';
+      optionsHtml += `<optgroup label="${cat.cat}">`;
       cat.items.forEach(item => {
-        options.push(`<option value="${item.id}" ${selectedIds.includes(item.id)?'selected':''}>#${item.id} ${item.zh}</option>`);
+        optionsHtml += `<option value="${item.id}">#${item.id} ${item.zh}</option>`;
       });
+      optionsHtml += '</optgroup>';
     });
 
-    // 已選的能力卡片
+    // 已選 chips
+    const chipsHtml = selectedIds.map(id => {
+      const item = findLeadershipItem(id);
+      if (!item) return '';
+      let catColor = '#3a6a8a';
+      for (const cat of LEADERSHIP_DATA) { if (cat.items.find(i=>i.id===id)) { catColor = LD_CAT_COLORS[cat.cat] || catColor; break; } }
+      return `<span class="ld-chip" style="border-color:${catColor};background:${catColor}12;color:${catColor};"><span style="width:6px;height:6px;border-radius:50%;background:${catColor};display:inline-block;"></span>#${id} ${item.zh}<button onclick="removeLdItem(${id})" style="color:${catColor};">×</button></span>`;
+    }).join('');
+
+    // 已選的能力覆盤區
     const cardsHtml = selectedIds.map(id => {
       const item = findLeadershipItem(id);
       if (!item) return '';
       const review = reviews[id] || { good: '', bad: '' };
+      let catColor = '#3a6a8a';
+      for (const cat of LEADERSHIP_DATA) { if (cat.items.find(i=>i.id===id)) { catColor = LD_CAT_COLORS[cat.cat] || catColor; break; } }
       return `
-        <div class="competency-card" id="ld-card-${id}">
+        <div style="border-top:1px solid var(--border);padding:14px 0 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <div>
-              <div class="competency-num">#${item.id}</div>
-              <div class="competency-title">${item.zh}</div>
+              <div style="font-size:11px;font-weight:500;color:${catColor};display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:${catColor};display:inline-block;"></span>#${item.id}</div>
+              <div class="competency-title" style="font-size:17px;">${item.zh}</div>
               <div class="competency-en">${item.en}</div>
             </div>
-            <button onclick="toggleLdDetail(${id})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text-muted);cursor:pointer;">展開三層</button>
+            <button onclick="toggleLdDetail(${id})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text-muted);cursor:pointer;white-space:nowrap;">展開三層</button>
           </div>
           <div id="ld-detail-${id}" style="display:none;">
             <div class="layer l1"><div class="layer-label">技術層 · 自己做到</div><div class="layer-text">${item.l1}</div></div>
@@ -1305,22 +1331,22 @@ function renderActivitySection(act, dateKey) {
         </div>`;
     }).join('');
 
-    // 已選 chips
-    const chipsHtml = selectedIds.map(id => {
-      const item = findLeadershipItem(id);
-      return item ? `<span class="ld-chip">#${id} ${item.zh}<button onclick="removeLdItem(${id})">×</button></span>` : '';
-    }).join('');
-
     return `
-      <div class="practice-section-label blue">領導力操練</div>
-      <div style="margin-bottom:10px;">
-        <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';">
-          <option value="">+ 新增一個能力⋯</option>
-          ${options}
-        </select>
+      <div class="card" style="border:1.5px solid oklch(78% 0.03 230);padding:0;overflow:hidden;">
+        <div style="padding:16px 18px;border-bottom:1px solid var(--border);">
+          <div style="font-size:11px;font-weight:500;color:var(--blue);letter-spacing:.5px;margin-bottom:10px;">領導力操練</div>
+          <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 230);">
+            ${optionsHtml}
+          </select>
+          ${chipsHtml ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;">${chipsHtml}</div>` : ''}
+        </div>
+        <div style="padding:0 18px 16px;">
+          ${cardsHtml}
+        </div>
       </div>
-      <div style="margin-bottom:10px;">${chipsHtml}</div>
-      ${cardsHtml}`;
+      <div style="margin:20px 0 12px;border-top:1.5px solid var(--border);padding-top:16px;">
+        <div style="font-size:11px;font-weight:500;color:var(--green);letter-spacing:.5px;">每日打卡</div>
+      </div>`;
   }
 
   // 簡易打卡
@@ -1537,9 +1563,20 @@ async function saveEnergyLogs(dateKey) {
   });
 }
 
+function getEnPageDate() { return enPageDate || getTodayKey(); }
+
 function renderEnergyPage() {
   const container = document.getElementById('energy-content');
   const today = getTodayKey();
+  const epDate = getEnPageDate();
+  const epIsToday = epDate === today;
+  const epIsYesterday = epDate === offsetDate(today, -1);
+  const epCanFwd = epDate < today;
+  let epLabel;
+  if (epIsToday) epLabel = `今天 · ${formatDate(epDate)}`;
+  else if (epIsYesterday) epLabel = `昨天 · ${formatDate(epDate)}`;
+  else epLabel = formatDate(epDate);
+
   const { hour, minute } = getNowHourMinute();
   const isEditing = enEditingLogId !== null;
   let editLog = null;
@@ -1568,11 +1605,19 @@ function renderEnergyPage() {
   container.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 廣場</button>
-      <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">紀錄 →</button>
+      <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">統計 →</button>
     </div>
-    <div style="border-left:4px solid var(--orange);border-radius:0;padding:4px 0 4px 16px;margin-bottom:16px;">
+    <div style="border-left:4px solid var(--orange);border-radius:0;padding:4px 0 4px 16px;margin-bottom:12px;">
       <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;">當下能量紀錄</div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${formatDate(today)} · 記下這個時刻的能量流動</div>
+    </div>
+    <div class="date-nav">
+      <button class="date-nav-btn" onclick="enPageNav(-1)">‹</button>
+      <span class="date-nav-label">${epLabel}</span>
+      <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'}>›</button>
+    </div>
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">
+      <button onclick="enPageJumpToday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsToday?'var(--orange)':'var(--border)'};background:${epIsToday?'var(--orange-light)':'var(--white)'};color:${epIsToday?'var(--orange)':'var(--text-muted)'};">今天</button>
+      <button onclick="enPageJumpYesterday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsYesterday?'var(--orange)':'var(--border)'};background:${epIsYesterday?'var(--orange-light)':'var(--white)'};color:${epIsYesterday?'var(--orange)':'var(--text-muted)'};">補昨天</button>
     </div>
     <div class="energy-entry-form">
       <div style="display:flex;align-items:baseline;gap:10px;justify-content:center;">
@@ -1610,7 +1655,7 @@ function renderEnergyPage() {
       ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
     </div>
     ${isEditing ? `<button class="btn-secondary" style="margin-bottom:16px;" onclick="enCancelEdit()">取消</button>` : ''}
-    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">今日紀錄（${enLogs.length} 筆）</div>
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">${epIsToday?'今日':'當日'}紀錄（${enLogs.length} 筆）</div>
     <div class="card" style="padding:4px 14px;">${logRows}</div>`;
 }
 
@@ -1638,7 +1683,7 @@ window.enCancelEdit = function() {
 window.enDeleteLog = async function(id) {
   if (!confirm('刪除這筆紀錄？')) return;
   enLogs = enLogs.filter(l=>l.id!==id);
-  await saveEnergyLogs(getTodayKey());
+  await saveEnergyLogs(getEnPageDate());
   enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
   renderEnergyPage();
 };
@@ -1662,14 +1707,40 @@ window.enSaveLog = async function() {
     enLogs.push({ id: `${Date.now()}`, hour:h, minute:m, event:eventVal, inScore:inVal, outScore:outVal });
   }
   try {
-    await saveEnergyLogs(today);
+    await saveEnergyLogs(getEnPageDate());
     enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
     renderEnergyPage();
   } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下';} }
 };
 
+// 能量頁日期切換
+window.enPageNav = async function(dir) {
+  const cur = getEnPageDate();
+  const next = offsetDate(cur, dir);
+  if (dir > 0 && next > getTodayKey()) return;
+  enPageDate = next === getTodayKey() ? null : next;
+  await loadEnergyLogs(getEnPageDate());
+  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
+  renderEnergyPage();
+};
+window.enPageJumpToday = async function() {
+  if (getEnPageDate() === getTodayKey()) return;
+  enPageDate = null;
+  await loadEnergyLogs(getTodayKey());
+  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
+  renderEnergyPage();
+};
+window.enPageJumpYesterday = async function() {
+  const yesterday = offsetDate(getTodayKey(), -1);
+  if (getEnPageDate() === yesterday) return;
+  enPageDate = yesterday;
+  await loadEnergyLogs(yesterday);
+  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
+  renderEnergyPage();
+};
+
 // ════════════════════════════════════════
-// 我的小窩
+// 我的小窩（純統計報表）
 // ════════════════════════════════════════
 async function renderRecords() {
   const container = document.getElementById('records-content');
@@ -1678,272 +1749,186 @@ async function renderRecords() {
 
   try {
     const uid = currentUser.uid;
-    const allActIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
+    const today = getTodayKey();
 
-    // 查每個活動的紀錄（不帶 orderBy 避免 index 問題）
+    // 計算本週和上週的日期範圍（週一起算）
+    const todayD = new Date(`${today}T12:00:00`);
+    const dayOfWeek = todayD.getDay() === 0 ? 6 : todayD.getDay() - 1;
+    const thisWeekStart = offsetDate(today, -dayOfWeek);
+    const lastWeekStart = offsetDate(thisWeekStart, -7);
+    const lastWeekEnd = offsetDate(thisWeekStart, -1);
+
+    function getWeekDays(startKey) {
+      const days = [];
+      for (let i = 0; i < 7; i++) days.push(offsetDate(startKey, i));
+      return days;
+    }
+    const thisWeekDays = getWeekDays(thisWeekStart);
+    const lastWeekDays = getWeekDays(lastWeekStart);
+    const allDays = [...lastWeekDays, ...thisWeekDays];
+
+    // 查所有活動資料
+    const allActIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
     const snaps = await Promise.all(
       allActIds.map(id =>
         getDocs(query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id))).catch(()=>null)
       )
     );
-
-    // 也查舊版正念
+    // 舊版正念
     const oldMfSnap = await getDocs(query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==','mindfulness-v1'))).catch(()=>null);
 
-    // 能量天數
-    const today = getTodayKey();
-    const days30 = [];
-    for (let i=29;i>=0;i--) {
-      const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate()-i);
-      days30.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
-    }
-    const enSnaps = await Promise.all(days30.map(k=>getDoc(doc(db,'energyLogs',`${uid}_${k}`)).catch(()=>null)));
-    const enDayCount = enSnaps.filter(s=>s&&s.exists()&&(s.data().logs||[]).length>0).length;
-
-    // 組合各活動
-    const sections = allActIds.map((id, i) => {
-      let records = snaps[i] ? snaps[i].docs.map(d=>d.data()) : [];
-      records.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-      return { act: ACTIVITIES.find(a=>a.id===id), records, dayCount: records.length };
+    // 整理所有紀錄 by actId
+    const allRecords = {};
+    allActIds.forEach((id, i) => {
+      allRecords[id] = snaps[i] ? snaps[i].docs.map(d=>d.data()) : [];
     });
-
-    // 加入舊版正念（如果新格式沒有的話，合併到感恩/感官/內在）
+    // 舊版合併
     if (oldMfSnap) {
-      const oldRecords = oldMfSnap.docs.map(d=>d.data());
-      // 把舊版 mindfulness 的天數加到感恩（如果感恩沒有那天的紀錄）
-      const gratSection = sections.find(s => s.act.id === 'gratitude-v1');
-      if (gratSection) {
-        oldRecords.forEach(r => {
-          if (!gratSection.records.find(gr => gr.date === r.date) && r.notes?.['gratitude']) {
-            gratSection.records.push({ ...r, practiceId: 'gratitude-v1' });
-            gratSection.dayCount = gratSection.records.length;
-          }
+      oldMfSnap.docs.forEach(d => {
+        const r = d.data();
+        if (r.notes?.['gratitude'] && !allRecords['gratitude-v1'].find(x=>x.date===r.date)) {
+          allRecords['gratitude-v1'].push({ ...r, practiceId:'gratitude-v1' });
+        }
+      });
+    }
+
+    // 能量
+    const enSnaps = await Promise.all(allDays.map(k=>getDoc(doc(db,'energyLogs',`${uid}_${k}`)).catch(()=>null)));
+    const enByDay = {};
+    enSnaps.forEach((s,i) => { if (s && s.exists()) enByDay[allDays[i]] = s.data().logs || []; });
+
+    // 計算週統計
+    function weekStats(days) {
+      let practiceDays = 0, gratCount = 0, gratTexts = [], sensoryUsed = {}, ldIds = [], ldGoodTexts = [];
+      let simpleCount = { 'sunshine-v1':0, 'barefoot-v1':0, 'water-v1':0 };
+      let enTotal = 0, enInSum = 0, enOutSum = 0;
+
+      days.forEach(dk => {
+        let hadData = false;
+        // 感恩
+        const gRecs = allRecords['gratitude-v1']?.filter(r=>r.date===dk) || [];
+        gRecs.forEach(r => {
+          const note = typeof r.notes === 'string' ? r.notes : r.notes?.['gratitude'] || '';
+          if (note.trim()) { gratCount++; gratTexts.push(note.trim().slice(0,25)); hadData = true; }
         });
-        gratSection.records.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-      }
+        // 感官
+        const sRecs = allRecords['sensory-v1']?.filter(r=>r.date===dk) || [];
+        sRecs.forEach(r => {
+          if (r.notes) Object.keys(r.notes).forEach(k => { if(r.notes[k]?.trim()) { sensoryUsed[k]=(sensoryUsed[k]||0)+1; hadData=true; } });
+          if (r.checked) Object.keys(r.checked).forEach(k => { if(r.checked[k]) { sensoryUsed[k]=(sensoryUsed[k]||0)+1; hadData=true; } });
+        });
+        // 內在
+        const iRecs = allRecords['inner-v1']?.filter(r=>r.date===dk) || [];
+        iRecs.forEach(r => { if(r.notes && Object.values(r.notes).some(v=>v?.trim())) hadData=true; });
+        // 領導力
+        const lRecs = allRecords['leadership-v1']?.filter(r=>r.date===dk) || [];
+        lRecs.forEach(r => {
+          const ids = r.selectedIds || (r.selectedId ? [r.selectedId] : []);
+          ids.forEach(id => { if(!ldIds.includes(id)) ldIds.push(id); });
+          if (r.reviews) Object.values(r.reviews).forEach(rv => { if(rv.good?.trim()) ldGoodTexts.push(rv.good.trim().slice(0,25)); });
+          if (ids.length) hadData = true;
+        });
+        // 簡易打卡
+        ['sunshine-v1','barefoot-v1','water-v1'].forEach(sid => {
+          const sRec = allRecords[sid]?.find(r=>r.date===dk);
+          if (sRec?.completed) { simpleCount[sid]++; hadData=true; }
+        });
+        // 能量
+        const eLogs = enByDay[dk] || [];
+        if (eLogs.length) {
+          enTotal += eLogs.length; hadData = true;
+          eLogs.forEach(l => { enInSum += (l.inScore||0); enOutSum += (l.outScore||0); });
+        }
+        if (hadData) practiceDays++;
+      });
+
+      // 感官排序
+      const sensoryRanked = Object.entries(sensoryUsed).sort((a,b)=>b[1]-a[1]);
+      const topSensory = sensoryRanked[0] ? SENSORY_ITEMS.find(i=>i.id===sensoryRanked[0][0]) : null;
+
+      return { practiceDays, gratCount, gratTexts: gratTexts.slice(0,5), sensoryRanked, topSensory,
+        ldIds, ldGoodTexts: ldGoodTexts.slice(0,3), simpleCount, enTotal, enInSum, enOutSum, enNet: enInSum - enOutSum };
     }
 
-    // 加入能量
-    sections.push({ act: ACTIVITIES.find(a=>a.id==='energy-v1'), records: null, dayCount: enDayCount, isEnergy: true });
+    const tw = weekStats(thisWeekDays);
+    const lw = weekStats(lastWeekDays);
+    const lwHasData = lw.practiceDays > 0;
 
-    // 只顯示有紀錄的，依天數排序
-    const activeSections = sections.filter(s => s.dayCount > 0);
-    activeSections.sort((a,b) => b.dayCount - a.dayCount);
-
-    if (activeSections.length === 0) {
-      container.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
-        <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:var(--text);">你的小窩還空著</div>
-        <div style="font-size:13px;">去廣場完成第一次練習，就會出現在這裡</div>
-      </div>`;
-      return;
+    function arrow(cur, prev) {
+      if (cur > prev) return ' ↑';
+      if (cur < prev) return ' ↓';
+      return '';
     }
 
-    const sectionsHtml = activeSections.map(s => {
-      if (s.isEnergy) return `<div class="records-activity-section" id="records-energy-section"></div>`;
-      return renderRecordSection(s.act, s.records);
+    function renderWeekCard(stats, label, compareStats) {
+      const cmp = compareStats || {};
+      const sensoryNames = stats.sensoryRanked.map(([id,c]) => {
+        const item = SENSORY_ITEMS.find(i=>i.id===id);
+        return item ? `${item.emoji}${item.label} ${c}次` : '';
+      }).filter(Boolean).slice(0,3).join(' · ');
+
+      const ldNames = stats.ldIds.map(id => {
+        const item = findLeadershipItem(id);
+        return item ? `#${id} ${item.zh}` : '';
+      }).filter(Boolean).join('、');
+
+      return `
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px;">${label}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+            <div style="background:var(--bg);border-radius:8px;padding:10px 12px;text-align:center;">
+              <div style="font-size:22px;font-weight:700;color:var(--green);">${stats.practiceDays}</div>
+              <div style="font-size:11px;color:var(--text-muted);">練習天數${compareStats?arrow(stats.practiceDays,cmp.practiceDays):''}</div>
+            </div>
+            <div style="background:var(--bg);border-radius:8px;padding:10px 12px;text-align:center;">
+              <div style="font-size:22px;font-weight:700;color:var(--green);">${stats.gratCount}</div>
+              <div style="font-size:11px;color:var(--text-muted);">感恩則數${compareStats?arrow(stats.gratCount,cmp.gratCount):''}</div>
+            </div>
+          </div>
+          ${stats.gratTexts.length ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:6px;">🙏 本週感恩</div>${stats.gratTexts.map(t=>`<div style="font-size:13px;color:var(--text);line-height:1.6;padding:2px 0;">· ${t}${t.length>=25?'⋯':''}</div>`).join('')}</div>` : ''}
+          ${sensoryNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">🌿 感官觀察</div><div style="font-size:13px;color:var(--text);">${sensoryNames}</div>${stats.topSensory && compareStats?.topSensory && stats.topSensory.id !== compareStats.topSensory.id ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">觀察最多：從${compareStats.topSensory.label}轉到${stats.topSensory.label}</div>` : ''}</div>` : ''}
+          ${ldNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">🧭 領導力操練</div><div style="font-size:13px;color:var(--text);">${ldNames}</div>${stats.ldGoodTexts.length ? stats.ldGoodTexts.map(t=>`<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">👍 ${t}${t.length>=25?'⋯':''}</div>`).join('') : ''}</div>` : ''}
+          ${stats.enTotal ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">⚡ 能量紀錄</div><div style="font-size:13px;color:var(--text);">${stats.enTotal} 筆 · 淨值 ${stats.enNet >= 0 ? '+' : ''}${stats.enNet}</div></div>` : ''}
+          <div style="display:flex;gap:6px;font-size:12px;color:var(--text-muted);">
+            ${Object.entries(stats.simpleCount).filter(([,c])=>c>0).map(([id,c])=>{
+              const act = ACTIVITIES.find(a=>a.id===id);
+              return act ? `<span>${act.emoji}${c}/7</span>` : '';
+            }).join(' · ')}
+          </div>
+        </div>`;
+    }
+
+    const thisWeekLabel = `本週（${formatDate(thisWeekStart).replace(/\d{4} 年 /,'')} — ${formatDate(today).replace(/\d{4} 年 /,'')}）`;
+    const lastWeekLabel = `上週（${formatDate(lastWeekStart).replace(/\d{4} 年 /,'')} — ${formatDate(lastWeekEnd).replace(/\d{4} 年 /,'')}）`;
+
+    // Streak dots
+    const last7 = thisWeekDays.slice(0, Math.min(7, dayOfWeek + 1));
+    const streakHtml = thisWeekDays.map(dk => {
+      const d = new Date(`${dk}T12:00:00`);
+      const label = ['日','一','二','三','四','五','六'][d.getDay()];
+      let hadData = false;
+      allActIds.forEach(id => { if(allRecords[id]?.some(r=>r.date===dk)) hadData=true; });
+      if (enByDay[dk]?.length) hadData = true;
+      return `<div class="streak-dot ${hadData?'done green':''}">${label}</div>`;
     }).join('');
 
-    container.innerHTML = sectionsHtml;
-    if (activeSections.some(s => s.isEnergy)) await renderEnergyRecords();
+    container.innerHTML = `
+      <div class="streak-bar" style="margin-bottom:20px;">${streakHtml}</div>
+      ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
+      ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
+      ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
+    `;
   } catch(e) {
     container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
 }
 
-function renderRecordSection(act, records) {
-  const colorClass = act.color;
-  const last7 = [];
-  for (let i=6;i>=0;i--) {
-    const d = new Date(); d.setDate(d.getDate()-i);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    last7.push({ key, label: ['日','一','二','三','四','五','六'][d.getDay()], done: records.some(r=>r.date===key) });
-  }
-
-  const recordsHtml = records.length === 0
-    ? '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:20px 0;">完成第一次後會出現在這裡</div>'
-    : records.slice(0,20).map(r => {
-        let preview = '完成打卡';
-        if (act.id === 'gratitude-v1' && (r.notes || r.notes?.['gratitude'])) {
-          const note = typeof r.notes === 'string' ? r.notes : r.notes?.['gratitude'] || '';
-          preview = note ? `🙏 ${note.slice(0,30)}${note.length>30?'⋯':''}` : '完成';
-        } else if (act.id === 'leadership-v1') {
-          const ids = r.selectedIds || (r.selectedId ? [r.selectedId] : []);
-          preview = ids.map(id => { const item = findLeadershipItem(id); return item ? `#${id} ${item.zh}` : ''; }).filter(Boolean).join('、') || '覆盤完成';
-        }
-        return `<div class="record-day"><div class="record-day-date">${formatDate(r.date)}</div><div class="record-day-preview">${preview}</div></div>`;
-      }).join('');
-
-  return `
-    <div class="records-activity-section">
-      <div class="records-activity-header">
-        <div class="records-activity-name">${act.name}</div>
-        <div style="margin-left:auto;font-size:13px;color:var(--text-muted);">累積 ${records.length} 天</div>
-      </div>
-      <div class="streak-bar">
-        ${last7.map(d=>`<div class="streak-dot ${d.done?'done '+colorClass:''}">${d.label}</div>`).join('')}
-      </div>
-      ${recordsHtml}
-    </div>`;
-}
-
-// 能量紀錄 records section
-async function renderEnergyRecords() {
-  const container = document.getElementById('records-energy-section');
-  if (!container || !currentUser) return;
-  const today = getTodayKey();
-  const days = [];
-  for (let i=29;i>=0;i--) {
-    const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate()-i);
-    days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
-  }
-  const snaps = await Promise.all(days.map(k => getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)).catch(()=>null)));
-  const dataByDay = {};
-  snaps.forEach((s,i) => { if (s && s.exists()) dataByDay[days[i]] = s.data().logs || []; });
-
-  const detailDate = enRecordDate || today;
-  const detailLogs = (dataByDay[detailDate]||[]).slice().sort((a,b)=>a.hour*60+a.minute-(b.hour*60+b.minute));
-  const detailRows = detailLogs.length===0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">這天沒有紀錄</div>'
-    : detailLogs.map(l=>`
-        <div class="energy-log-row" style="cursor:default;">
-          <div class="energy-log-time">${formatHM(l.hour,l.minute)}</div>
-          <div class="energy-log-event">${l.event||'—'}</div>
-          <div class="energy-log-scores">
-            ${l.inScore ? `<span class="energy-log-score in">+${l.inScore}</span>` : ''}
-            ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
-          </div>
-        </div>`).join('');
-
-  const detailIsToday = detailDate === today;
-  const detailWeekday = ['日','一','二','三','四','五','六'][new Date(`${detailDate}T12:00:00`).getDay()];
-  const detailLabel = detailIsToday ? `今天 · ${formatDate(detailDate)}` : `${formatDate(detailDate)} 週${detailWeekday}`;
-  const canDetailFwd = detailDate < today;
-
-  // Calendar
-  let calendarHtml = '';
-  if (enCalendarOpen) {
-    const [cy, cm] = detailDate.split('-').map(Number);
-    const firstDay = new Date(cy, cm-1, 1).getDay();
-    const daysInMonth = new Date(cy, cm, 0).getDate();
-    calendarHtml = `<div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">`;
-    calendarHtml += `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">`;
-    calendarHtml += `<button onclick="enCalMonth(-1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">‹</button>`;
-    calendarHtml += `<span style="font-size:14px;font-weight:600;">${cy} 年 ${cm} 月</span>`;
-    calendarHtml += `<button onclick="enCalMonth(1)" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:4px 8px;">›</button>`;
-    calendarHtml += `</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">`;
-    ['日','一','二','三','四','五','六'].forEach(d => {
-      calendarHtml += `<div style="font-size:11px;color:var(--text-muted);padding:4px 0;">${d}</div>`;
-    });
-    for (let i=0;i<firstDay;i++) calendarHtml += `<div></div>`;
-    for (let d=1;d<=daysInMonth;d++) {
-      const dk = `${cy}-${String(cm).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      const hasData = !!dataByDay[dk];
-      const isSelected = dk === detailDate;
-      const isFuture = dk > today;
-      let style = 'font-size:13px;padding:6px 0;border-radius:8px;cursor:pointer;border:none;background:none;width:100%;';
-      if (isSelected) style += 'background:var(--orange);color:var(--white);font-weight:700;';
-      else if (isFuture) style += 'color:var(--border);cursor:default;';
-      else if (hasData) style += 'color:var(--orange);font-weight:600;';
-      else style += 'color:var(--text-muted);';
-      calendarHtml += `<button style="${style}" ${isFuture?'disabled':''}onclick="enPickDate('${dk}')">${d}</button>`;
-    }
-    calendarHtml += `</div></div>`;
-  }
-
-  // Bar chart for week/month
-  function dayNet(key) {
-    const logs = dataByDay[key] || [];
-    if (!logs.length) return null;
-    const inSum = logs.reduce((a,b)=>a+(b.inScore||0),0);
-    const outSum = logs.reduce((a,b)=>a+(b.outScore||0),0);
-    return { inSum, outSum, net: inSum-outSum, count: logs.length };
-  }
-  const viewDays = enViewMode==='week' ? days.slice(-7) : days;
-  const maxBar = 60;
-  const chartRows = viewDays.map(k => {
-    const d = dayNet(k);
-    const inW  = d ? Math.min(Math.round(d.inSum  / 50 * maxBar), maxBar) : 0;
-    const outW = d ? Math.min(Math.round(d.outSum / 50 * maxBar), maxBar) : 0;
-    const netStr = d ? (d.net >= 0 ? `+${d.net}` : `${d.net}`) : '—';
-    const netColor = !d ? 'var(--text-muted)' : d.net >= 0 ? '#2d7a5a' : '#c9843a';
-    return `
-      <div class="energy-chart-row">
-        <div class="energy-chart-day">${parseInt(k.split('-')[2])}</div>
-        <div class="energy-bar-wrap">
-          ${d ? `<div class="energy-bar-in" style="width:${inW}px"></div><div class="energy-bar-out" style="width:${outW}px"></div>` : '<div style="width:4px;height:14px;background:var(--border);border-radius:4px;"></div>'}
-        </div>
-        <div class="energy-chart-avg" style="color:${netColor};font-weight:600;">${netStr}</div>
-      </div>`;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="records-activity-header">
-      <div class="records-activity-name">當下能量紀錄</div>
-      <div style="margin-left:auto;">
-        <button onclick="switchPage('energy')" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;">+ 記錄</button>
-      </div>
-    </div>
-    <div class="energy-view-tabs">
-      <button class="energy-view-tab ${enViewMode==='today'?'active':''}" onclick="enSetView('today')">每日明細</button>
-      <button class="energy-view-tab ${enViewMode==='week'?'active':''}" onclick="enSetView('week')">近 7 天</button>
-      <button class="energy-view-tab ${enViewMode==='month'?'active':''}" onclick="enSetView('month')">近 30 天</button>
-    </div>
-    ${enViewMode==='today' ? `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${enCalendarOpen?'8':'12'}px;">
-        <button class="date-nav-btn" onclick="enRecordNav(-1)">‹</button>
-        <span class="date-nav-label" style="cursor:pointer;" onclick="enToggleCal()">${detailLabel} ▾</span>
-        <button class="date-nav-btn" onclick="enRecordNav(1)" ${canDetailFwd?'':'disabled'}>›</button>
-      </div>
-      ${calendarHtml}
-      <div class="card" style="padding:4px 14px;">${detailRows}</div>
-    ` : `
-      <div class="card" style="padding:14px 16px;margin-bottom:14px;">
-        <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;font-weight:700;">
-          <span style="color:var(--green);">輸入</span>
-          <span style="color:var(--orange);">輸出</span>
-          <span style="color:var(--text-muted);margin-left:auto;">淨值</span>
-        </div>
-        ${chartRows}
-      </div>
-    `}`;
-}
-
-window.enSetView = function(mode) {
-  enViewMode = mode; enCalendarOpen = false;
-  renderEnergyRecords();
-};
-window.enRecordNav = function(dir) {
-  const cur = enRecordDate || getTodayKey();
-  const next = offsetDate(cur, dir);
-  if (dir > 0 && next > getTodayKey()) return;
-  enRecordDate = next === getTodayKey() ? null : next;
-  enCalendarOpen = false;
-  renderEnergyRecords();
-};
-window.enToggleCal = function() {
-  enCalendarOpen = !enCalendarOpen;
-  renderEnergyRecords();
-};
-window.enPickDate = function(dk) {
-  if (dk > getTodayKey()) return;
-  enRecordDate = dk === getTodayKey() ? null : dk;
-  enCalendarOpen = false;
-  renderEnergyRecords();
-};
-window.enCalMonth = function(dir) {
-  const cur = enRecordDate || getTodayKey();
-  const [y, m] = cur.split('-').map(Number);
-  let ny = y, nm = m + dir;
-  if (nm < 1) { nm = 12; ny--; }
-  if (nm > 12) { nm = 1; ny++; }
-  enRecordDate = `${ny}-${String(nm).padStart(2,'0')}-01`;
-  renderEnergyRecords();
-};
+// (能量紀錄的週/月統計已合併到我的小窩統計頁)
 
 // ════════════════════════════════════════
 // 個人設定
 // ════════════════════════════════════════
-window.renderProfile = function(editing=false) {
+window.renderProfile = async function(editing=false) {
   const container = document.getElementById('profile-content');
   if (!currentUser) return;
   const dispName  = getDisplayName();
@@ -2017,6 +2002,8 @@ window.renderProfile = function(editing=false) {
       <div class="settings-row"><span>登入方式</span><span class="settings-row-value">Google</span></div>
     </div>
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
+    ${await renderIkigaiReportSection()}
+    ${isAdmin() ? `<button class="btn-complete" style="margin-bottom:12px;" onclick="switchPage('admin')">會員管理</button>` : ''}
     <button class="btn-logout" onclick="handleLogout()">登出</button>`;
 };
 
@@ -2069,6 +2056,84 @@ window.saveCustomProfile = async function() {
 
 window.handleLogout = async function() {
   if (confirm('確定要登出嗎？')) await signOut(auth);
+};
+
+// ════════════════════════════════════════
+// IKIGAI 報告（會員查看）
+// ════════════════════════════════════════
+async function renderIkigaiReportSection() {
+  if (!currentUser) return '';
+  try {
+    const userDoc = await getDoc(doc(db,'users',currentUser.uid));
+    const data = userDoc.exists() ? userDoc.data() : {};
+    if (data.ikigaiReportUrl) {
+      return `<div class="card" style="margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px;">我的 IKIGAI 報告</div>
+        <a href="${data.ikigaiReportUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--green-light);border:1.5px solid var(--green);border-radius:8px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;">📄 查看報告</a>
+      </div>`;
+    }
+  } catch(e) {}
+  return '';
+}
+
+// ════════════════════════════════════════
+// 會員管理（Admin）
+// ════════════════════════════════════════
+async function renderAdminPage() {
+  const container = document.getElementById('admin-content');
+  if (!container) return;
+  if (!isAdmin()) {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">無權限</div>';
+    return;
+  }
+  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
+  try {
+    const usersSnap = await getDocs(collection(db,'users'));
+    const users = usersSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    users.sort((a,b) => (a.customName || a.displayName || '').localeCompare(b.customName || b.displayName || ''));
+
+    const rows = users.map(u => {
+      const name = u.customName || u.displayName || '—';
+      const email = u.email || '—';
+      const hasReport = !!u.ikigaiReportUrl;
+      return `
+        <div class="card" style="margin-bottom:8px;padding:14px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">${name}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${email}</div>
+            </div>
+            <div style="font-size:11px;color:${hasReport?'var(--green)':'var(--text-muted)'};">${hasReport?'已設報告':'未設'}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="report-url-${u.uid}" placeholder="貼上 Drive 報告連結⋯"
+              value="${u.ikigaiReportUrl||''}"
+              style="flex:1;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+            <button onclick="saveReportUrl('${u.uid}')" style="padding:8px 14px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">儲存</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <button onclick="switchPage('profile')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回</button>
+        <div style="font-size:11px;color:var(--text-muted);">${users.length} 位會員</div>
+      </div>
+      <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">會員管理</div>
+      ${rows}`;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
+  }
+}
+
+window.saveReportUrl = async function(uid) {
+  const input = document.getElementById(`report-url-${uid}`);
+  if (!input) return;
+  const url = input.value.trim();
+  try {
+    await setDoc(doc(db,'users',uid), { ikigaiReportUrl: url || null, updatedAt: serverTimestamp() }, { merge: true });
+    alert('✓ 已儲存');
+  } catch(e) { alert('儲存失敗：' + e.message); }
 };
 
 </script>
