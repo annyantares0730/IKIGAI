@@ -542,6 +542,7 @@ body {
         <div class="topbar-avatar" id="topbar-avatar" onclick="switchPage('profile')">
           <img id="topbar-avatar-img" src="" alt="" style="display:none;">
         </div>
+        <button id="topbar-login-btn" style="display:none;padding:6px 14px;border-radius:8px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:13px;font-weight:600;cursor:pointer;" onclick="showLoginPrompt()">登入</button>
       </div>
     </div>
 
@@ -826,7 +827,23 @@ function showSaved() {
 // ════════════════════════════════════════
 // 頁面切換
 // ════════════════════════════════════════
+window.showLoginPrompt = function() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+};
+
+window.requireLogin = function(action) {
+  if (currentUser) return true;
+  showLoginPrompt();
+  return false;
+};
+
 window.switchPage = function(page) {
+  // 需要登入才能進的頁面
+  if (['practice','records','energy','profile','admin','yearreview'].includes(page) && !currentUser) {
+    showLoginPrompt();
+    return;
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.desktop-nav-item').forEach(n => n.classList.remove('active'));
@@ -920,6 +937,8 @@ onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
+    document.getElementById('topbar-login-btn').style.display = 'none';
+    document.getElementById('topbar-avatar').style.display = '';
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
       if (snap.exists()) {
@@ -941,8 +960,13 @@ onAuthStateChanged(auth, async (user) => {
     renderPlaza();
   } else {
     currentUser = null;
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app').style.display = 'none';
+    // 預覽模式：顯示廣場，但不顯示登入頁
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
+    document.getElementById('topbar-login-btn').style.display = '';
+    document.getElementById('topbar-avatar').style.display = 'none';
+    joinedIds = [];
+    renderPlaza();
   }
 });
 
@@ -950,6 +974,7 @@ onAuthStateChanged(auth, async (user) => {
 // 參加 / 取消活動
 // ════════════════════════════════════════
 window.joinActivity = async function(actId) {
+  if (!requireLogin()) return;
   if (!joinedIds.includes(actId)) {
     joinedIds.push(actId);
     try {
