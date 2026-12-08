@@ -547,6 +547,7 @@ body {
     <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
     <div class="page" id="page-admin"><div class="page-inner"><div class="page-title">會員管理</div><div id="admin-content"></div></div></div>
+    <div class="page" id="page-yearreview"><div class="page-inner"><div id="yearreview-content"></div></div></div>
 
     <nav class="bottomnav">
       <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
@@ -833,6 +834,7 @@ window.switchPage = function(page) {
   if (page === 'energy')   { loadEnergyLogs(getEnPageDate()).then(()=>renderEnergyPage()); }
   if (page === 'profile')  renderProfile();
   if (page === 'admin')    renderAdminPage();
+  if (page === 'yearreview') renderYearReview();
 };
 
 // ════════════════════════════════════════
@@ -1154,7 +1156,30 @@ async function renderPlaza() {
     </div>
     ${calCard}
     ${energyCard}
+    <div style="background:var(--white);border-radius:14px;border:1.5px solid var(--border);padding:18px 20px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);"></span>
+        <span style="font-size:12px;font-weight:600;color:var(--orange);">直播活動</span>
+      </div>
+      <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;margin-bottom:6px;">2026 年度覆盤工作坊</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px;">12/28（六）20:00 - 21:00 · Zoom</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:12px;">帶你用 IKIGAI 視角回顧這一年。活動當天請從 LINE 社群取得 Zoom 連結。</div>
+      <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--green-light);border:1.5px solid var(--green);border-radius:8px;color:var(--green);font-size:13px;font-weight:600;text-decoration:none;">加入社群取得連結</a>
+    </div>
     ${joinedHtml}
+    <div class="activity-card" onclick="switchPage('yearreview')">
+      <div class="activity-card-stripe" style="background:var(--orange);"></div>
+      <div class="activity-card-body">
+        <div class="activity-card-info">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="activity-card-name">🧭 年度覆盤</div>
+            <span style="font-size:10px;padding:2px 8px;border-radius:6px;background:var(--orange-light);color:var(--orange);font-weight:600;">限時活動</span>
+          </div>
+          <div class="activity-card-desc">回顧 · 反思 · 創造</div>
+        </div>
+        <button class="activity-card-btn" style="background:var(--orange);color:var(--white);" onclick="event.stopPropagation();switchPage('yearreview')">參加</button>
+      </div>
+    </div>
     ${notJoinedHtml}
     <div style="margin-top:20px;text-align:center;">
       <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:var(--green-light);border:1.5px solid var(--green);border-radius:10px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;transition:var(--transition);">加入社群，和更多人一起練</a>
@@ -1244,7 +1269,7 @@ async function renderPractice() {
       <button class="date-nav-btn" onclick="changePracticeDate(-1)" style="width:34px;height:34px;">‹</button>
       <div style="display:flex;align-items:center;gap:6px;">
         <button onclick="jumpToYesterday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${isYesterday?'var(--green)':'var(--border)'};background:${isYesterday?'var(--green-light)':'var(--white)'};color:${isYesterday?'var(--green)':'var(--text-muted)'};">補昨天</button>
-        <span style="font-size:14px;font-weight:600;color:var(--text);">${formatDate(dateKey).replace(/\d{4} 年 /,'')}</span>
+        <span style="font-size:14px;font-weight:600;color:var(--text);cursor:pointer;position:relative;" onclick="document.getElementById('practice-date-pick').showPicker?document.getElementById('practice-date-pick').showPicker():document.getElementById('practice-date-pick').click();">${formatDate(dateKey).replace(/\d{4} 年 /,'')} ▾<input type="date" id="practice-date-pick" value="${dateKey}" max="${todayKey}" style="position:absolute;opacity:0;width:1px;height:1px;top:0;left:0;" onchange="jumpToDate(this.value)"></span>
         <button onclick="jumpToToday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${isT?'var(--green)':'var(--border)'};background:${isT?'var(--green-light)':'var(--white)'};color:${isT?'var(--green)':'var(--text-muted)'};">今天</button>
       </div>
       <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
@@ -1538,6 +1563,13 @@ window.jumpToYesterday = async function() {
   if (getPracticeDate() === yesterday) return;
   practiceDate = yesterday;
   await loadPracticeData(yesterday);
+  renderPractice();
+};
+
+window.jumpToDate = async function(dateStr) {
+  if (!dateStr || dateStr > getTodayKey()) return;
+  practiceDate = dateStr === getTodayKey() ? null : dateStr;
+  await loadPracticeData(dateStr);
   renderPractice();
 };
 
@@ -2006,7 +2038,11 @@ async function renderRecords() {
         const cells = heat30.map(dk => {
           let has = false;
           if (id === 'energy-v1') { has = (en30[dk]||[]).length > 0; }
-          else { has = allRecords[id]?.some(r => r.date === dk); }
+          else if (id === 'leadership-v1') {
+            has = allRecords[id]?.some(r => r.date === dk && r.reviews && Object.values(r.reviews).some(rv => rv.good?.trim() || rv.bad?.trim()));
+          } else if (['gratitude-v1','sensory-v1','inner-v1'].includes(id)) {
+            has = allRecords[id]?.some(r => r.date === dk && r.notes && (typeof r.notes === 'string' ? r.notes.trim() : Object.values(r.notes).some(v => v?.trim())));
+          } else { has = allRecords[id]?.some(r => r.date === dk && r.completed); }
           const color = heatCheckColors[id];
           return `<td style="text-align:center;padding:2px 0;font-size:11px;color:${has ? color : '#ddd9ce'};">${has ? '✓' : '·'}</td>`;
         }).join('');
@@ -2023,7 +2059,7 @@ async function renderRecords() {
         </div>`;
     }
 
-    // ═══ 成長進度 ═══
+    // ═══ 成長進度（O+Q 合體：里程碑軸只在最上面） ═══
     const GROWTH_STAGES = [
       { min: 0, emoji: '🫘', name: '種子' },
       { min: 3, emoji: '🌱', name: '發芽' },
@@ -2041,7 +2077,6 @@ async function renderRecords() {
       return null;
     }
 
-    // 查所有天數（不限30天）
     const allJoinedIds = joinedIds.filter(id => id !== 'energy-v1');
     const totalCounts = {};
     let totalCoins = 0;
@@ -2050,38 +2085,45 @@ async function renderRecords() {
       totalCounts[id] = count;
       if (count >= 21) totalCoins += Math.floor(count / 21) * 10;
     });
-    // 能量天數
-    const enTotalDays = Object.keys(en30).filter(k => en30[k].length > 0).length;
-    // 長期能量天數需要更多資料，先用30天近似
-    totalCounts['energy-v1'] = enTotalDays;
-    if (enTotalDays >= 21) totalCoins += 10;
 
     const growingIds = joinedIds.filter(id => id !== 'energy-v1');
-    const growthRows = growingIds.map(id => {
+    const growthRows = growingIds.map((id, idx) => {
       const count = totalCounts[id] || 0;
       const stage = getStage(count);
       const next = getNextStage(count);
       const pct = Math.min(Math.round(count / 21 * 100), 100);
       const color = heatCheckColors[id] || '#7ba880';
-      const hint = stage.min >= 21 ? '已種進花園 🎉' : next ? `${count} 天 · 再 ${next.min - count} 天 → ${next.emoji}` : '';
+      let hint;
+      if (count >= 21) hint = '已種進花園 🎉';
+      else if (next) hint = `${count} 天 · 再 ${next.min - count} 天 → ${next.emoji}`;
+      else hint = '0 天';
       return `
-        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${id !== growingIds[growingIds.length-1] ? 'border-bottom:1px solid var(--border);' : ''}">
-          <span style="font-size:22px;width:32px;text-align:center;">${stage.emoji}</span>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${idx < growingIds.length-1 ? 'border-bottom:1px solid var(--border);' : ''}">
+          <span style="font-size:20px;width:32px;text-align:center;">${stage.emoji}</span>
           <div style="flex:1;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="font-weight:500;color:var(--text);">${heatActNames[id]||''}</span><span style="color:var(--text-muted);">${hint}</span></div>
-            <div style="margin-top:4px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${color};border-radius:2px;"></div></div>
-            <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:8px;color:var(--text-muted);">
-              <span>🫘 0</span><span>🌱 3</span><span>🪴 7</span><span>🌳 21</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="font-weight:500;color:var(--text);">${heatActNames[id]||''}</span><span style="color:var(--text-muted);">${hint}</span></div>
+            <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${color};border-radius:3px;"></div></div>
           </div>
         </div>`;
     }).join('');
 
     const growthHtml = growingIds.length > 0 ? `
       <div class="card" style="margin-bottom:16px;padding:14px 16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
           <div style="font-size:13px;font-weight:500;">成長進度</div>
           <div style="font-size:12px;color:#c9843a;font-weight:600;">🪙 ${totalCoins}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px;">
+          <div style="width:32px;"></div>
+          <div style="flex:1;display:flex;justify-content:space-between;padding:0 2px;">
+            <span style="font-size:18px;">🫘</span><span style="font-size:18px;">🌱</span><span style="font-size:18px;">🪴</span><span style="font-size:18px;">🌳</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:32px;"></div>
+          <div style="flex:1;display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);padding:0 2px;">
+            <span>0</span><span>7</span><span>14</span><span>21</span>
+          </div>
         </div>
         ${growthRows}
       </div>` : '';
@@ -2300,6 +2342,176 @@ async function renderAdminPage() {
     container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
 }
+
+// ════════════════════════════════════════
+// 年度覆盤
+// ════════════════════════════════════════
+const YR_UNLOCK_TIME = new Date('2026-12-28T20:00:00+08:00').getTime();
+let yrStep = 1;
+let yrData = { energy:'', drain:'', pattern:'', ikigai:[], future:'' };
+let yrCompleted = false;
+
+async function loadYearReview() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDoc(doc(db,'yearReviews',`${currentUser.uid}_2026`));
+    if (snap && snap.exists()) {
+      const d = snap.data();
+      yrData = { energy: d.step1_energy||'', drain: d.step1_drain||'', pattern: d.step2_pattern||'', ikigai: d.step2_ikigai||[], future: d.step3_future||'' };
+      yrCompleted = !!d.completedAt;
+    }
+  } catch(e) {}
+}
+
+async function saveYearReview(completed) {
+  if (!currentUser) return;
+  const payload = {
+    uid: currentUser.uid, year: 2026,
+    step1_energy: yrData.energy, step1_drain: yrData.drain,
+    step2_pattern: yrData.pattern, step2_ikigai: yrData.ikigai,
+    step3_future: yrData.future, updatedAt: serverTimestamp()
+  };
+  if (completed) payload.completedAt = serverTimestamp();
+  await setDoc(doc(db,'yearReviews',`${currentUser.uid}_2026`), payload, { merge: true });
+}
+
+async function renderYearReview() {
+  const container = document.getElementById('yearreview-content');
+  if (!currentUser) return;
+  await loadYearReview();
+  const now = Date.now();
+  const locked = now < YR_UNLOCK_TIME;
+
+  if (locked) {
+    const diff = YR_UNLOCK_TIME - now;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    container.innerHTML = `
+      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;margin-bottom:16px;">← 返回廣場</button>
+      <div style="text-align:center;padding:60px 20px;">
+        <div style="font-size:48px;margin-bottom:16px;">🧭</div>
+        <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:8px;">年度覆盤工作坊</div>
+        <div style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">12/28（六）20:00 活動開始後才能書寫</div>
+        <div style="font-size:24px;font-weight:700;color:var(--orange);">${days > 0 ? days + ' 天 ' : ''}${hours} 小時後開放</div>
+      </div>`;
+    return;
+  }
+
+  if (yrCompleted && yrStep !== 4) yrStep = 4;
+  renderYearReviewStep(container);
+}
+
+function renderYearReviewStep(container) {
+  const dots = [1,2,3,4].map(i => `<div style="width:${yrStep>=i?'24px':'8px'};height:8px;border-radius:4px;background:${yrStep>=i?'var(--orange)':'var(--border)'};transition:all .3s;"></div>`).join('');
+  const progressBar = `<div style="display:flex;gap:4px;justify-content:center;margin-bottom:20px;">${dots}</div>`;
+
+  let content = '';
+  if (yrStep === 1) {
+    content = `
+      <div class="card" style="border-left:4px solid var(--green);margin-bottom:16px;">
+        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:var(--green-light);color:var(--green);font-size:11px;font-weight:600;margin-bottom:8px;">回顧 Appreciate</div>
+        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">看著你的清單，哪些時刻讓你有能量？哪些讓你被掏空？</div>
+        <div style="font-size:12px;color:var(--text-muted);">不用評價好壞，標記感受就好</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:6px;">有能量的時刻</label>
+        <textarea id="yr-energy" placeholder="有能量的時刻..." style="width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.energy=this.value">${yrData.energy}</textarea>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:6px;">被掏空的時刻</label>
+        <textarea id="yr-drain" placeholder="被掏空的時刻..." style="width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.drain=this.value">${yrData.drain}</textarea>
+      </div>`;
+  } else if (yrStep === 2) {
+    const pills = ['熱情','天賦','使命','變現'].map(p => {
+      const sel = yrData.ikigai.includes(p);
+      return `<button onclick="yrToggleIkigai('${p}')" style="padding:8px 18px;border-radius:20px;border:1.5px solid ${sel?'var(--orange)':'var(--border)'};background:${sel?'var(--orange-light)':'var(--white)'};color:${sel?'var(--orange)':'var(--text-muted)'};font-size:14px;font-weight:${sel?'600':'400'};cursor:pointer;transition:all .2s;">${p}</button>`;
+    }).join('');
+    content = `
+      <div class="card" style="border-left:4px solid var(--blue);margin-bottom:16px;">
+        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:oklch(92% 0.02 230);color:var(--blue);font-size:11px;font-weight:600;margin-bottom:8px;">反思 Reflect</div>
+        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">那些有能量的時刻，有什麼共通點？消耗你的呢？</div>
+        <div style="font-size:12px;color:var(--text-muted);">試著找出模式——可能是某種人、某種事、某種節奏</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <textarea id="yr-pattern" placeholder="我發現的模式是..." style="width:100%;min-height:120px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.pattern=this.value">${yrData.pattern}</textarea>
+      </div>
+      <div class="card" style="border-left:4px solid var(--orange);margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:8px;">你的能量主要落在哪裡？</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">${pills}</div>
+      </div>`;
+  } else if (yrStep === 3) {
+    content = `
+      <div class="card" style="border-left:4px solid var(--orange);margin-bottom:16px;">
+        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:var(--orange-light);color:var(--orange);font-size:11px;font-weight:600;margin-bottom:8px;">創造 Create</div>
+        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">想像明年底的你，回頭看這一年，你最希望自己是什麼樣的人？</div>
+        <div style="font-size:12px;color:var(--text-muted);">不是目標清單，是一個畫面</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <textarea id="yr-future" placeholder="明年底的我..." style="width:100%;min-height:160px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.future=this.value">${yrData.future}</textarea>
+      </div>`;
+  } else if (yrStep === 4) {
+    const ikigaiStr = yrData.ikigai.length ? yrData.ikigai.join(' · ') : '—';
+    content = `
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:48px;margin-bottom:8px;">🧭</div>
+        <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;">覆盤完成</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">你的紀錄已保存</div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">回顧 Appreciate</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;">${yrData.energy||'—'}\n\n${yrData.drain||''}</div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:6px;">反思 Reflect</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;margin-bottom:6px;">${yrData.pattern||'—'}</div>
+        <div style="font-size:12px;color:var(--text-muted);">IKIGAI 維度：${ikigaiStr}</div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:600;color:var(--orange);margin-bottom:6px;">創造 Create</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;">${yrData.future||'—'}</div>
+      </div>
+      <button class="btn-outline-green" style="margin-bottom:8px;" onclick="yrCopyText()">複製文字</button>
+      <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:block;text-align:center;padding:12px;border-radius:10px;background:var(--green-light);border:1.5px solid var(--green);color:var(--green);font-size:14px;font-weight:600;text-decoration:none;">加入共學社群</a>`;
+  }
+
+  const navBtns = yrStep < 4 ? `
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      ${yrStep > 1 ? `<button class="btn-secondary" style="flex:0 0 80px;" onclick="yrPrev()">上一步</button>` : ''}
+      <button class="btn-complete orange" style="flex:1;margin-top:0;" onclick="yrNext()">${yrStep === 3 ? '完成覆盤' : '下一步'}</button>
+    </div>` : '';
+
+  container.innerHTML = `
+    <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;margin-bottom:12px;">← 返回廣場</button>
+    <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;text-align:center;margin-bottom:16px;">2026 年度覆盤</div>
+    ${progressBar}
+    ${content}
+    ${navBtns}`;
+}
+
+window.yrToggleIkigai = function(p) {
+  if (yrData.ikigai.includes(p)) yrData.ikigai = yrData.ikigai.filter(x=>x!==p);
+  else yrData.ikigai.push(p);
+  renderYearReviewStep(document.getElementById('yearreview-content'));
+};
+
+window.yrPrev = async function() {
+  await saveYearReview(false);
+  yrStep--;
+  renderYearReviewStep(document.getElementById('yearreview-content'));
+};
+
+window.yrNext = async function() {
+  await saveYearReview(yrStep === 3);
+  if (yrStep === 3) yrCompleted = true;
+  yrStep++;
+  renderYearReviewStep(document.getElementById('yearreview-content'));
+};
+
+window.yrCopyText = function() {
+  const ikigaiStr = yrData.ikigai.length ? yrData.ikigai.join('、') : '—';
+  const text = `🧭 2026 年度覆盤\n\n【回顧】\n有能量的時刻：\n${yrData.energy||'—'}\n\n被掏空的時刻：\n${yrData.drain||'—'}\n\n【反思】\n${yrData.pattern||'—'}\nIKIGAI 維度：${ikigaiStr}\n\n【創造】\n${yrData.future||'—'}\n\n——\n航向你的 IKIGAI APP`;
+  navigator.clipboard.writeText(text).then(() => alert('✓ 已複製到剪貼簿')).catch(() => alert(text));
+};
 
 window.saveReportUrl = async function(uid) {
   const input = document.getElementById(`report-url-${uid}`);
