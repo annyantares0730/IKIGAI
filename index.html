@@ -1087,8 +1087,43 @@ async function renderPlaza() {
   const joined = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
   const notJoined = ACTIVITIES.filter(a => a.type !== 'energy' && !joinedIds.includes(a.id));
 
+  // 查詢各活動的參加人數
+  let actCounts = {};
+  try {
+    const allUsersSnap = await getDocs(collection(db,'users'));
+    allUsersSnap.docs.forEach(d => {
+      const data = d.data();
+      (data.joinedActivities || []).forEach(id => { actCounts[id] = (actCounts[id] || 0) + 1; });
+    });
+  } catch(e) {}
+
   function renderActivityCard(act, isJoined) {
     const colorClass = act.color === 'green' ? '' : act.color;
+    const count = actCounts[act.id] || 0;
+    const countLabel = count > 0 ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${count} 人在練</div>` : '';
+    if (isJoined) {
+      return `
+        <div class="activity-card" onclick="togglePlazaExpand('${act.id}')">
+          <div class="activity-card-stripe ${act.color}"></div>
+          <div class="activity-card-body" style="flex-direction:column;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;width:100%;">
+              <div class="activity-card-info">
+                <div class="activity-card-name">${act.name}</div>
+                <div class="activity-card-desc">${act.desc}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                ${countLabel}
+              </div>
+            </div>
+            <div class="plaza-expand-actions" id="plaza-expand-${act.id}" style="display:none;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div style="display:flex;gap:8px;">
+                <button style="flex:1;padding:10px 0;border-radius:8px;background:var(--green);color:var(--white);border:none;font-size:14px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();switchPage('practice')">繼續練習</button>
+                <button style="padding:10px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-size:14px;cursor:pointer;" onclick="event.stopPropagation();leaveActivity('${act.id}')">取消參加</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
     return `
       <div class="activity-card" onclick="showDetail('${act.id}')">
         <div class="activity-card-stripe ${act.color}"></div>
@@ -1096,10 +1131,9 @@ async function renderPlaza() {
           <div class="activity-card-info">
             <div class="activity-card-name">${act.name}</div>
             <div class="activity-card-desc">${act.desc}</div>
+            ${countLabel}
           </div>
-          ${isJoined
-            ? `<button class="activity-card-btn ${colorClass}" onclick="event.stopPropagation();switchPage('practice')">開始練習</button>`
-            : `<button class="activity-card-btn outline" onclick="event.stopPropagation();showDetail('${act.id}')">查看</button>`}
+          <button class="activity-card-btn outline" onclick="event.stopPropagation();showDetail('${act.id}')">查看</button>
         </div>
       </div>`;
   }
@@ -1130,6 +1164,15 @@ async function renderPlaza() {
 // ════════════════════════════════════════
 // 活動詳情頁（查看 → 參加）
 // ════════════════════════════════════════
+window.togglePlazaExpand = function(actId) {
+  const el = document.getElementById(`plaza-expand-${actId}`);
+  if (!el) return;
+  const isOpen = el.style.display !== 'none';
+  // 收起所有其他
+  document.querySelectorAll('.plaza-expand-actions').forEach(e => e.style.display = 'none');
+  if (!isOpen) el.style.display = 'block';
+};
+
 window.showDetail = function(actId) {
   const act = ACTIVITIES.find(a => a.id === actId);
   if (!act) return;
@@ -1195,16 +1238,16 @@ async function renderPractice() {
     return;
   }
 
-  // 日期導航
+  // 日期導航（全部一行）
   const dateNavHtml = `
-    <div class="date-nav">
-      <button class="date-nav-btn" onclick="changePracticeDate(-1)">‹</button>
-      <span class="date-nav-label">${label}</span>
-      <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'}>›</button>
-    </div>
-    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">
-      <button onclick="jumpToToday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${isT?'var(--green)':'var(--border)'};background:${isT?'var(--green-light)':'var(--white)'};color:${isT?'var(--green)':'var(--text-muted)'};">今天</button>
-      <button onclick="jumpToYesterday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${isYesterday?'var(--green)':'var(--border)'};background:${isYesterday?'var(--green-light)':'var(--white)'};color:${isYesterday?'var(--green)':'var(--text-muted)'};">補昨天</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:16px;">
+      <button class="date-nav-btn" onclick="changePracticeDate(-1)" style="width:34px;height:34px;">‹</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button onclick="jumpToYesterday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${isYesterday?'var(--green)':'var(--border)'};background:${isYesterday?'var(--green-light)':'var(--white)'};color:${isYesterday?'var(--green)':'var(--text-muted)'};">補昨天</button>
+        <span style="font-size:14px;font-weight:600;color:var(--text);">${formatDate(dateKey).replace(/\d{4} 年 /,'')}</span>
+        <button onclick="jumpToToday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${isT?'var(--green)':'var(--border)'};background:${isT?'var(--green-light)':'var(--white)'};color:${isT?'var(--green)':'var(--text-muted)'};">今天</button>
+      </div>
+      <button class="date-nav-btn" onclick="changePracticeDate(1)" ${canFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
     </div>`;
 
   // 渲染各活動區塊
@@ -1610,14 +1653,14 @@ function renderEnergyPage() {
     <div style="border-left:4px solid var(--orange);border-radius:0;padding:4px 0 4px 16px;margin-bottom:12px;">
       <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;">當下能量紀錄</div>
     </div>
-    <div class="date-nav">
-      <button class="date-nav-btn" onclick="enPageNav(-1)">‹</button>
-      <span class="date-nav-label">${epLabel}</span>
-      <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'}>›</button>
-    </div>
-    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">
-      <button onclick="enPageJumpToday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsToday?'var(--orange)':'var(--border)'};background:${epIsToday?'var(--orange-light)':'var(--white)'};color:${epIsToday?'var(--orange)':'var(--text-muted)'};">今天</button>
-      <button onclick="enPageJumpYesterday()" style="padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsYesterday?'var(--orange)':'var(--border)'};background:${epIsYesterday?'var(--orange-light)':'var(--white)'};color:${epIsYesterday?'var(--orange)':'var(--text-muted)'};">補昨天</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:16px;">
+      <button class="date-nav-btn" onclick="enPageNav(-1)" style="width:34px;height:34px;">‹</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button onclick="enPageJumpYesterday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsYesterday?'var(--orange)':'var(--border)'};background:${epIsYesterday?'var(--orange-light)':'var(--white)'};color:${epIsYesterday?'var(--orange)':'var(--text-muted)'};">補昨天</button>
+        <span style="font-size:14px;font-weight:600;color:var(--text);">${formatDate(epDate).replace(/\d{4} 年 /,'')}</span>
+        <button onclick="enPageJumpToday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsToday?'var(--orange)':'var(--border)'};background:${epIsToday?'var(--orange-light)':'var(--white)'};color:${epIsToday?'var(--orange)':'var(--text-muted)'};">今天</button>
+      </div>
+      <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
     </div>
     <div class="energy-entry-form">
       <div style="display:flex;align-items:baseline;gap:10px;justify-content:center;">
