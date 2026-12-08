@@ -787,7 +787,7 @@ function getNowLocalHour() {
 }
 function formatDate(dateStr) {
   const [y,m,d] = dateStr.split('-');
-  return `${parseInt(y)} 年 ${parseInt(m)} 月 ${parseInt(d)} 日`;
+  return `${parseInt(y)} 年 ${parseInt(m)} 月 ${d.padStart(2,'0')} 日`;
 }
 function getInitials(name) { return name ? name.charAt(0).toUpperCase() : '?'; }
 function offsetDate(dateKey, days) {
@@ -1275,11 +1275,17 @@ function renderActivitySection(act, dateKey) {
 
   if (act.id === 'gratitude-v1') {
     const note = data.notes || '';
+    const hasContent = note.trim().length > 0;
+    const preview = hasContent ? note.trim().slice(0,30) + (note.trim().length > 30 ? '⋯' : '') : '';
     return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="practice-section-label" style="margin-bottom:0;">每日感恩</div>
+        <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('gratitude-v1')">取消參加</span>
+      </div>
       <div class="toggle-block" style="margin-bottom:14px;">
         <div class="toggle-header" onclick="toggleSection('gratitude-v1')">
-          <div style="flex:1"><div style="font-size:15px;font-weight:600;">🙏 每日感恩</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">今天有什麼值得感謝的？</div></div>
-          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
+          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">今天有什麼值得感謝的？</div>${hasContent ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : ''}</div>
+          <span style="font-size:12px;color:${hasContent?'var(--green)':'var(--green)'};font-weight:500;flex-shrink:0;margin-left:8px;">${hasContent?'已記錄 ✓':'點擊記錄'}</span>
         </div>
         <div class="toggle-body" id="section-gratitude-v1">
           <textarea id="input-gratitude" placeholder="寫下今天感謝的人事物⋯" oninput="onPracticeInput('gratitude-v1','notes',this.value)">${note}</textarea>
@@ -1289,35 +1295,49 @@ function renderActivitySection(act, dateKey) {
 
   if (act.id === 'sensory-v1') {
     const notes = data.notes || {};
-    const items = SENSORY_ITEMS.map(item => `
+    const items = SENSORY_ITEMS.map(item => {
+      const hasNote = (notes[item.id]||'').trim().length > 0;
+      const preview = hasNote ? (notes[item.id]||'').trim().slice(0,25) + ((notes[item.id]||'').trim().length > 25 ? '⋯' : '') : '';
+      return `
       <div class="toggle-block" style="margin-bottom:10px;">
         <div class="toggle-header" onclick="toggleSection('sensory-${item.id}')">
-          <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
-          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
+          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
+          <span style="font-size:12px;color:var(--green);font-weight:500;flex-shrink:0;margin-left:8px;">${hasNote?'已記錄 ✓':'點擊記錄'}</span>
         </div>
         <div class="toggle-body" id="section-sensory-${item.id}">
           <textarea id="note-${item.id}" placeholder="寫下觀察⋯" oninput="onSensoryNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     return `
-      <div class="practice-section-label">感官觀察</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="practice-section-label" style="margin-bottom:0;">感官觀察</div>
+        <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('sensory-v1')">取消參加</span>
+      </div>
       ${items}`;
   }
 
   if (act.id === 'inner-v1') {
     const notes = data.notes || {};
-    const items = INNER_ITEMS.map(item => `
+    const items = INNER_ITEMS.map(item => {
+      const hasNote = (notes[item.id]||'').trim().length > 0;
+      const preview = hasNote ? (notes[item.id]||'').trim().slice(0,25) + ((notes[item.id]||'').trim().length > 25 ? '⋯' : '') : '';
+      return `
       <div class="toggle-block" style="margin-bottom:10px;">
         <div class="toggle-header" onclick="toggleSection('inner-${item.id}')">
-          <div style="flex:1"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div></div>
-          <span style="font-size:12px;color:var(--green);font-weight:500;">點擊記錄</span>
+          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
+          <span style="font-size:12px;color:var(--green);font-weight:500;flex-shrink:0;margin-left:8px;">${hasNote?'已記錄 ✓':'點擊記錄'}</span>
         </div>
         <div class="toggle-body" id="section-inner-${item.id}">
           <textarea id="note-inner-${item.id}" placeholder="寫下觀察⋯" oninput="onInnerNote('${item.id}',this.value)">${notes[item.id]||''}</textarea>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     return `
-      <div class="practice-section-label">內在輸出</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="practice-section-label" style="margin-bottom:0;">內在輸出</div>
+        <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('inner-v1')">取消參加</span>
+      </div>
       ${items}`;
   }
 
@@ -1375,9 +1395,13 @@ function renderActivitySection(act, dateKey) {
     }).join('');
 
     return `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="practice-section-label blue" style="margin-bottom:0;">領導力操練</div>
+        <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('leadership-v1')">取消參加</span>
+      </div>
       <div class="card" style="border:1.5px solid oklch(78% 0.03 230);padding:0;overflow:hidden;">
         <div style="padding:16px 18px;border-bottom:1px solid var(--border);">
-          <div style="font-size:11px;font-weight:500;color:var(--blue);letter-spacing:.5px;margin-bottom:10px;">領導力操練</div>
+          <div style="font-size:11px;font-weight:500;color:var(--blue);letter-spacing:.5px;margin-bottom:10px;">選擇今日能力</div>
           <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 230);">
             ${optionsHtml}
           </select>
@@ -1396,10 +1420,11 @@ function renderActivitySection(act, dateKey) {
   if (act.type === 'simple') {
     const done = data.completed || false;
     return `
-      <div class="simple-checkin-row ${done?'done':''}" onclick="toggleSimpleCheckin('${act.id}')">
+      <div class="simple-checkin-row ${done?'done':''}" style="position:relative;" onclick="toggleSimpleCheckin('${act.id}')">
         <div class="practice-checkbox ${done?'checked':''}" id="simple-cb-${act.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
         <div style="flex:1;font-size:15px;font-weight:500;">${act.emoji} ${act.name}</div>
         ${done ? '<div style="font-size:12px;color:var(--green);font-weight:600;">✓</div>' : ''}
+        <span style="font-size:11px;color:var(--text-muted);opacity:.35;cursor:pointer;margin-left:8px;" onclick="event.stopPropagation();leaveActivity('${act.id}')">取消</span>
       </div>`;
   }
 
@@ -1547,12 +1572,13 @@ window.copyPracticeText = function() {
   }
 
   const ld = practiceData['leadership-v1'];
-  if (ld?.selectedIds?.length) {
+  const ldIds = ld?.selectedIds || (ld?.selectedId ? [ld.selectedId] : []);
+  if (ldIds.length) {
     lines.push('【領導力操練】');
-    ld.selectedIds.forEach(id => {
+    ldIds.forEach(id => {
       const item = findLeadershipItem(id);
       if (!item) return;
-      const review = ld.reviews?.[id] || {};
+      const review = (ld.reviews || {})[id] || {};
       lines.push(`#${item.id} ${item.zh}（${item.en}）`);
       if (review.good) lines.push(`👍 ${review.good.trim()}`);
       if (review.bad) lines.push(`👎 ${review.bad.trim()}`);
@@ -1568,7 +1594,7 @@ window.copyPracticeText = function() {
     lines.push('');
   }
 
-  lines.push('——\n航向你的 IKIGAI');
+  lines.push('——\n航向你的 IKIGAI APP');
   const text = lines.join('\n');
   navigator.clipboard.writeText(text).then(() => {
     alert('✓ 已複製到剪貼簿');
@@ -1955,8 +1981,48 @@ async function renderRecords() {
       return `<div class="streak-dot ${hadData?'done green':''}">${label}</div>`;
     }).join('');
 
+    // 格狀熱力圖（近14天 × 已參加活動）
+    const heatDays = [];
+    for (let i = 13; i >= 0; i--) heatDays.push(offsetDate(today, -i));
+    const heatActIds = joinedIds.filter(id => id !== 'energy-v1');
+    const heatActNames = { 'gratitude-v1':'感恩', 'sensory-v1':'感官', 'inner-v1':'內在', 'leadership-v1':'領導力', 'sunshine-v1':'曬太陽', 'barefoot-v1':'踩草皮', 'water-v1':'喝水' };
+    const heatColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#3a6a8a', 'sunshine-v1':'#2d7a5a', 'barefoot-v1':'#2d7a5a', 'water-v1':'#3a6a8a' };
+    const heatLightColors = { 'gratitude-v1':'rgba(45,122,90,0.12)', 'sensory-v1':'rgba(45,122,90,0.12)', 'inner-v1':'rgba(45,122,90,0.12)', 'leadership-v1':'rgba(58,106,138,0.12)', 'sunshine-v1':'rgba(45,122,90,0.12)', 'barefoot-v1':'rgba(45,122,90,0.12)', 'water-v1':'rgba(58,106,138,0.12)' };
+
+    let heatmapHtml = '';
+    if (heatActIds.length > 0) {
+      const dateCells = heatDays.map(dk => `<div style="font-size:9px;color:var(--text-muted);text-align:center;">${parseInt(dk.split('-')[2])}</div>`).join('');
+      const actRows = heatActIds.map(id => {
+        const cells = heatDays.map(dk => {
+          const has = allRecords[id]?.some(r => r.date === dk);
+          return `<div style="aspect-ratio:1;border-radius:2px;background:${has ? heatColors[id] : heatLightColors[id]};"></div>`;
+        }).join('');
+        return `<div style="font-size:10px;color:var(--text-muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${heatActNames[id]||''}</div>${cells}`;
+      }).join('');
+      // 能量
+      const enRow = joinedIds.includes('energy-v1') ? (() => {
+        const cells = heatDays.map(dk => {
+          const logs = enByDay[dk] || [];
+          const has = logs.length > 0;
+          const opacity = has ? Math.min(0.3 + logs.length * 0.15, 1) : 0.12;
+          return `<div style="aspect-ratio:1;border-radius:2px;background:rgba(201,132,58,${opacity});"></div>`;
+        }).join('');
+        return `<div style="font-size:10px;color:var(--text-muted);">能量</div>${cells}`;
+      })() : '';
+
+      heatmapHtml = `
+        <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px;">近 14 天練習總覽</div>
+          <div style="display:grid;grid-template-columns:38px repeat(14,1fr);gap:2px;align-items:center;">
+            <div></div>${dateCells}
+            ${actRows}
+            ${enRow}
+          </div>
+        </div>`;
+    }
+
     container.innerHTML = `
-      <div class="streak-bar" style="margin-bottom:20px;">${streakHtml}</div>
+      ${heatmapHtml}
       ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
       ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
       ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
