@@ -1981,48 +1981,114 @@ async function renderRecords() {
       return `<div class="streak-dot ${hadData?'done green':''}">${label}</div>`;
     }).join('');
 
-    // 格狀熱力圖（近14天 × 已參加活動）
-    const heatDays = [];
-    for (let i = 13; i >= 0; i--) heatDays.push(offsetDate(today, -i));
+    // ═══ 打勾版 30 天總覽 ═══
+    const heat30 = [];
+    for (let i = 29; i >= 0; i--) heat30.push(offsetDate(today, -i));
+    // 額外查 30 天能量
+    const en30Snaps = await Promise.all(heat30.map(k=>getDoc(doc(db,'energyLogs',`${uid}_${k}`)).catch(()=>null)));
+    const en30 = {};
+    en30Snaps.forEach((s,i) => { if (s && s.exists()) en30[heat30[i]] = s.data().logs || []; });
+
     const heatActIds = joinedIds.filter(id => id !== 'energy-v1');
-    const heatActNames = { 'gratitude-v1':'感恩', 'sensory-v1':'感官', 'inner-v1':'內在', 'leadership-v1':'領導力', 'sunshine-v1':'曬太陽', 'barefoot-v1':'踩草皮', 'water-v1':'喝水' };
-    const heatColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#3a6a8a', 'sunshine-v1':'#2d7a5a', 'barefoot-v1':'#2d7a5a', 'water-v1':'#3a6a8a' };
-    const heatLightColors = { 'gratitude-v1':'rgba(45,122,90,0.12)', 'sensory-v1':'rgba(45,122,90,0.12)', 'inner-v1':'rgba(45,122,90,0.12)', 'leadership-v1':'rgba(58,106,138,0.12)', 'sunshine-v1':'rgba(45,122,90,0.12)', 'barefoot-v1':'rgba(45,122,90,0.12)', 'water-v1':'rgba(58,106,138,0.12)' };
+    const heatActNames = { 'gratitude-v1':'感恩', 'sensory-v1':'感官', 'inner-v1':'內在', 'leadership-v1':'領導力', 'sunshine-v1':'曬太陽', 'barefoot-v1':'踩草皮', 'water-v1':'喝水', 'energy-v1':'能量' };
+    const heatCheckColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#3a6a8a', 'sunshine-v1':'#2d7a5a', 'barefoot-v1':'#2d7a5a', 'water-v1':'#3a6a8a', 'energy-v1':'#c9843a' };
 
-    let heatmapHtml = '';
-    if (heatActIds.length > 0) {
-      const dateCells = heatDays.map(dk => `<div style="font-size:9px;color:var(--text-muted);text-align:center;">${parseInt(dk.split('-')[2])}</div>`).join('');
-      const actRows = heatActIds.map(id => {
-        const cells = heatDays.map(dk => {
-          const has = allRecords[id]?.some(r => r.date === dk);
-          return `<div style="aspect-ratio:1;border-radius:2px;background:${has ? heatColors[id] : heatLightColors[id]};"></div>`;
-        }).join('');
-        return `<div style="font-size:10px;color:var(--text-muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${heatActNames[id]||''}</div>${cells}`;
+    let checkGridHtml = '';
+    if (heatActIds.length > 0 || joinedIds.includes('energy-v1')) {
+      const allShowIds = [...heatActIds, ...(joinedIds.includes('energy-v1') ? ['energy-v1'] : [])];
+      // 日期 header（隔一個顯示）
+      const dateHeader = heat30.map((dk,i) => {
+        const d = parseInt(dk.split('-')[2]);
+        return `<td style="font-size:8px;color:var(--text-muted);text-align:center;padding:1px 0;">${i%2===0?d:''}</td>`;
       }).join('');
-      // 能量
-      const enRow = joinedIds.includes('energy-v1') ? (() => {
-        const cells = heatDays.map(dk => {
-          const logs = enByDay[dk] || [];
-          const has = logs.length > 0;
-          const opacity = has ? Math.min(0.3 + logs.length * 0.15, 1) : 0.12;
-          return `<div style="aspect-ratio:1;border-radius:2px;background:rgba(201,132,58,${opacity});"></div>`;
+      // 活動 rows
+      const actRows = allShowIds.map(id => {
+        const cells = heat30.map(dk => {
+          let has = false;
+          if (id === 'energy-v1') { has = (en30[dk]||[]).length > 0; }
+          else { has = allRecords[id]?.some(r => r.date === dk); }
+          const color = heatCheckColors[id];
+          return `<td style="text-align:center;padding:2px 0;font-size:11px;color:${has ? color : '#ddd9ce'};">${has ? '✓' : '·'}</td>`;
         }).join('');
-        return `<div style="font-size:10px;color:var(--text-muted);">能量</div>${cells}`;
-      })() : '';
+        return `<tr><td style="font-size:11px;font-weight:500;color:#6b6456;padding:3px 4px 3px 0;white-space:nowrap;">${heatActNames[id]||''}</td>${cells}</tr>`;
+      }).join('');
 
-      heatmapHtml = `
-        <div class="card" style="margin-bottom:16px;padding:14px 16px;">
-          <div style="font-size:13px;font-weight:500;margin-bottom:10px;">近 14 天練習總覽</div>
-          <div style="display:grid;grid-template-columns:38px repeat(14,1fr);gap:2px;align-items:center;">
-            <div></div>${dateCells}
+      checkGridHtml = `
+        <div class="card" style="margin-bottom:16px;padding:14px 10px;overflow-x:auto;">
+          <div style="font-size:13px;font-weight:500;margin-bottom:8px;padding-left:4px;">近 30 天練習</div>
+          <table style="width:100%;border-collapse:collapse;min-width:340px;">
+            <tr><td style="padding:0;"></td>${dateHeader}</tr>
             ${actRows}
-            ${enRow}
-          </div>
+          </table>
         </div>`;
     }
 
+    // ═══ 成長進度 ═══
+    const GROWTH_STAGES = [
+      { min: 0, emoji: '🫘', name: '種子' },
+      { min: 3, emoji: '🌱', name: '發芽' },
+      { min: 7, emoji: '🪴', name: '樹苗' },
+      { min: 21, emoji: '🌳', name: '種進花園' },
+    ];
+    function getStage(count) {
+      for (let i = GROWTH_STAGES.length - 1; i >= 0; i--) {
+        if (count >= GROWTH_STAGES[i].min) return { ...GROWTH_STAGES[i], index: i };
+      }
+      return { ...GROWTH_STAGES[0], index: 0 };
+    }
+    function getNextStage(count) {
+      for (const s of GROWTH_STAGES) { if (count < s.min) return s; }
+      return null;
+    }
+
+    // 查所有天數（不限30天）
+    const allJoinedIds = joinedIds.filter(id => id !== 'energy-v1');
+    const totalCounts = {};
+    let totalCoins = 0;
+    allJoinedIds.forEach(id => {
+      const count = allRecords[id]?.length || 0;
+      totalCounts[id] = count;
+      if (count >= 21) totalCoins += Math.floor(count / 21) * 10;
+    });
+    // 能量天數
+    const enTotalDays = Object.keys(en30).filter(k => en30[k].length > 0).length;
+    // 長期能量天數需要更多資料，先用30天近似
+    totalCounts['energy-v1'] = enTotalDays;
+    if (enTotalDays >= 21) totalCoins += 10;
+
+    const growingIds = joinedIds.filter(id => id !== 'energy-v1');
+    const growthRows = growingIds.map(id => {
+      const count = totalCounts[id] || 0;
+      const stage = getStage(count);
+      const next = getNextStage(count);
+      const pct = Math.min(Math.round(count / 21 * 100), 100);
+      const color = heatCheckColors[id] || '#7ba880';
+      const hint = stage.min >= 21 ? '已種進花園 🎉' : next ? `${count} 天 · 再 ${next.min - count} 天 → ${next.emoji}` : '';
+      return `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${id !== growingIds[growingIds.length-1] ? 'border-bottom:1px solid var(--border);' : ''}">
+          <span style="font-size:22px;width:32px;text-align:center;">${stage.emoji}</span>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="font-weight:500;color:var(--text);">${heatActNames[id]||''}</span><span style="color:var(--text-muted);">${hint}</span></div>
+            <div style="margin-top:4px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${color};border-radius:2px;"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:8px;color:var(--text-muted);">
+              <span>🫘 0</span><span>🌱 3</span><span>🪴 7</span><span>🌳 21</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    const growthHtml = growingIds.length > 0 ? `
+      <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:500;">成長進度</div>
+          <div style="font-size:12px;color:#c9843a;font-weight:600;">🪙 ${totalCoins}</div>
+        </div>
+        ${growthRows}
+      </div>` : '';
+
     container.innerHTML = `
-      ${heatmapHtml}
+      ${checkGridHtml}
+      ${growthHtml}
       ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
       ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
       ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
