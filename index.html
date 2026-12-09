@@ -45,16 +45,28 @@ body {
 
 /* 登入 */
 #login-screen {
-  min-height:100vh; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; padding:2rem; gap:2rem;
-  background: var(--bg);
+  display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+  z-index:9999; background:oklch(0% 0 0 / 40%);
+  align-items:center; justify-content:center; padding:1.5rem;
 }
+#login-screen.active { display:flex; }
+.login-card {
+  background:var(--white); border-radius:16px; padding:32px 24px;
+  max-width:340px; width:100%; position:relative;
+  display:flex; flex-direction:column; align-items:center; gap:1.5rem;
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 12%);
+}
+.login-close {
+  position:absolute; top:12px; right:12px; background:none; border:none;
+  font-size:20px; color:var(--text-muted); cursor:pointer; padding:4px 8px; line-height:1;
+}
+.login-close:hover { color:var(--text); }
 .login-title {
   font-family: "Noto Serif TC", serif;
-  font-size:30px; font-weight:700; color:var(--green); text-align:center;
+  font-size:24px; font-weight:700; color:var(--green); text-align:center;
   letter-spacing:0.02em; line-height:1.3;
 }
-.login-subtitle { font-size:15px; color:var(--text-muted); text-align:center; line-height:1.7; }
+.login-subtitle { font-size:14px; color:var(--text-muted); text-align:center; line-height:1.7; }
 .btn-google {
   display:flex; align-items:center; gap:10px; background:var(--white);
   border:1.5px solid var(--border); border-radius:10px; padding:14px 24px;
@@ -490,27 +502,30 @@ body {
   <div style="color:var(--text-muted);font-size:14px;">載入中⋯</div>
 </div>
 
-<div id="login-screen" style="display:none;">
-  <div>
-    <div class="login-title">航向你的 IKIGAI</div>
-    <div class="login-subtitle" style="margin-top:8px;">看見北極星，航向你的 IKIGAI</div>
-  </div>
-  <div id="line-browser-hint" style="display:none;background:#fff3e0;border:1.5px solid #c9843a;border-radius:10px;padding:14px 18px;margin-bottom:16px;max-width:300px;text-align:center;">
-    <div style="font-size:14px;font-weight:600;color:#c9843a;margin-bottom:6px;">請用外部瀏覽器開啟</div>
-    <div style="font-size:12px;color:#8a7a5a;line-height:1.6;margin-bottom:10px;">LINE 內建瀏覽器無法完成 Google 登入，請點下方按鈕用 Safari 或 Chrome 開啟</div>
-    <button onclick="openInExternalBrowser()" style="width:100%;padding:12px;border-radius:8px;border:none;background:#c9843a;color:white;font-size:14px;font-weight:600;cursor:pointer;">用外部瀏覽器開啟</button>
-  </div>
-  <button class="btn-google" id="btn-google-login">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-    </svg>
-    用 Google 帳號登入
-  </button>
-  <div style="font-size:12px;color:var(--text-muted);text-align:center;max-width:260px;line-height:1.5;">
-    登入即表示你同意<a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color:var(--green);text-decoration:underline;">使用條款與隱私權政策</a>，<br>你的個人資料僅用於顯示暱稱與大頭貼。
+<div id="login-screen" onclick="if(event.target===this)closeLoginModal()">
+  <div class="login-card">
+    <button class="login-close" onclick="closeLoginModal()" aria-label="關閉">✕</button>
+    <div>
+      <div class="login-title">登入</div>
+      <div class="login-subtitle" style="margin-top:6px;">登入後即可參加練習、記錄與活動</div>
+    </div>
+    <div id="line-browser-hint" style="display:none;background:#fff3e0;border:1.5px solid #c9843a;border-radius:10px;padding:14px 18px;width:100%;text-align:center;">
+      <div style="font-size:14px;font-weight:600;color:#c9843a;margin-bottom:6px;">請用外部瀏覽器開啟</div>
+      <div style="font-size:12px;color:#8a7a5a;line-height:1.6;margin-bottom:10px;">LINE 內建瀏覽器無法完成 Google 登入，請點下方按鈕用 Safari 或 Chrome 開啟</div>
+      <button onclick="openInExternalBrowser()" style="width:100%;padding:12px;border-radius:8px;border:none;background:#c9843a;color:white;font-size:14px;font-weight:600;cursor:pointer;">用外部瀏覽器開啟</button>
+    </div>
+    <button class="btn-google" id="btn-google-login">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      用 Google 帳號登入
+    </button>
+    <div style="font-size:12px;color:var(--text-muted);text-align:center;max-width:260px;line-height:1.5;">
+      登入即表示你同意<a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color:var(--green);text-decoration:underline;">使用條款與隱私權政策</a>，<br>你的個人資料僅用於顯示暱稱與大頭貼。
+    </div>
   </div>
 </div>
 
@@ -597,7 +612,9 @@ body {
     <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
     <div class="page" id="page-admin"><div class="page-inner"><div class="page-title">會員管理</div><div id="admin-content"></div></div></div>
-    <div class="page" id="page-yearreview"><div class="page-inner"><div id="yearreview-content"></div></div></div>
+    <div class="page" id="page-admin-events"><div class="page-inner"><div id="admin-events-content"></div></div></div>
+    <div class="page" id="page-admin-event-edit"><div class="page-inner"><div id="admin-event-edit-content"></div></div></div>
+    <div class="page" id="page-event"><div class="page-inner"><div id="event-content"></div></div></div>
 
     <nav class="bottomnav">
       <button class="nav-item active" id="nav-plaza" onclick="switchPage('plaza')">
@@ -627,7 +644,7 @@ body {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where,
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where,
   orderBy, getDocs, serverTimestamp, increment }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -872,8 +889,14 @@ function showSaved() {
 // 頁面切換
 // ════════════════════════════════════════
 window.showLoginPrompt = function() {
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-screen').classList.add('active');
+  if (isLineInAppBrowser()) {
+    document.getElementById('line-browser-hint').style.display = 'block';
+  }
+};
+
+window.closeLoginModal = function() {
+  document.getElementById('login-screen').classList.remove('active');
 };
 
 window.requireLogin = function(action) {
@@ -884,7 +907,7 @@ window.requireLogin = function(action) {
 
 window.switchPage = function(page) {
   // 需要登入才能進的頁面
-  if (['practice','records','energy','profile','admin','yearreview'].includes(page) && !currentUser) {
+  if (['practice','records','energy','profile','admin','admin-events','admin-event-edit','event'].includes(page) && !currentUser) {
     showLoginPrompt();
     return;
   }
@@ -900,7 +923,9 @@ window.switchPage = function(page) {
   if (page === 'energy')   { loadEnergyLogs(getEnPageDate()).then(()=>renderEnergyPage()); }
   if (page === 'profile')  renderProfile();
   if (page === 'admin')    renderAdminPage();
-  if (page === 'yearreview') renderYearReview();
+  if (page === 'admin-events') renderAdminEventsPage();
+  if (page === 'admin-event-edit') {} // rendered via openEventEditor()
+  if (page === 'event') {} // rendered via openEventPage()
 };
 
 // ════════════════════════════════════════
@@ -979,7 +1004,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById('loading-screen').style.display = 'none';
   if (user) {
     currentUser = user;
-    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('login-screen').classList.remove('active');
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
     document.getElementById('topbar-login-btn').style.display = 'none';
     document.getElementById('topbar-avatar').style.display = '';
@@ -1004,8 +1029,8 @@ onAuthStateChanged(auth, async (user) => {
     renderPlaza();
   } else {
     currentUser = null;
-    // 預覽模式：顯示廣場，但不顯示登入頁
-    document.getElementById('login-screen').style.display = 'none';
+    // 預覽模式：顯示廣場，確保登入 modal 關閉
+    document.getElementById('login-screen').classList.remove('active');
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
     document.getElementById('topbar-login-btn').style.display = '';
     document.getElementById('topbar-avatar').style.display = 'none';
@@ -1158,31 +1183,47 @@ async function renderPlaza() {
   const [yr, mo, dy] = today.split('-').map(Number);
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
 
-  // 日曆卡（種草版）+ 社群活動
+  // 日曆卡 + 活動列表（從 events collection 讀）
   let liveEventHtml = '';
-  // 從 Firestore 讀社群活動（如果有）
-  let liveEventData = null;
   try {
-    const leSnap = await getDoc(doc(db,'settings','liveEvent'));
-    if (leSnap && leSnap.exists() && leSnap.data().title) liveEventData = leSnap.data();
-  } catch(e) {}
+    const evSnap = await getDocs(collection(db,'events'));
+    const now = Date.now();
+    const activeEvents = evSnap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(ev => {
+        if (!ev.title) return false;
+        const endTime = ev.endTime ? new Date(ev.endTime).getTime() : Infinity;
+        return now <= endTime; // show if not ended
+      })
+      .sort((a,b) => {
+        const aOpen = a.openTime ? new Date(a.openTime).getTime() : 0;
+        const bOpen = b.openTime ? new Date(b.openTime).getTime() : 0;
+        return aOpen - bOpen;
+      });
 
-  if (liveEventData) {
-    const le = liveEventData;
-    liveEventHtml = `
-      <div style="border-top:1px dashed var(--border);margin:14px -20px 0;padding:12px 20px 0;">
-        <div style="display:flex;align-items:flex-start;gap:10px;">
-          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;margin-top:1px;">
-            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);"></span>
-            <span style="font-size:11px;font-weight:600;color:var(--orange);">直播</span>
+    activeEvents.forEach(ev => {
+      const openTime = ev.openTime ? new Date(ev.openTime).getTime() : 0;
+      const isPending = now < openTime;
+      const badge = isPending ? `<span style="font-size:9px;padding:2px 6px;border-radius:4px;background:var(--orange-light);color:var(--orange);font-weight:600;">即將開放</span>` : '';
+      liveEventHtml += `
+        <div style="border-top:1px dashed var(--border);margin:14px -20px 0;padding:12px 20px 0;">
+          <div style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;" onclick="openEventPage('${ev.id}')">
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;margin-top:1px;">
+              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);"></span>
+              <span style="font-size:11px;font-weight:600;color:var(--orange);">活動</span>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div style="font-size:14px;font-weight:500;color:var(--text);">${ev.title}</div>
+                ${badge}
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ev.displayTime||''} ${ev.platform ? '· '+ev.platform : ''} ${ev.link ? '· <a href="'+ev.link+'" target="_blank" style="color:var(--green);text-decoration:underline;" onclick="event.stopPropagation();">社群連結</a>' : ''}</div>
+            </div>
+            <button style="padding:6px 14px;border-radius:8px;border:none;background:var(--orange);color:var(--white);font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;" onclick="event.stopPropagation();openEventPage('${ev.id}')">參加</button>
           </div>
-          <div style="flex:1;">
-            <div style="font-size:14px;font-weight:500;color:var(--text);">${le.title}</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${le.datetime||''} · ${le.platform||''} · <a href="${le.link||'https://reurl.cc/QNYk6p'}" target="_blank" style="color:var(--green);text-decoration:underline;">從社群取得連結</a></div>
-          </div>
-        </div>
-      </div>`;
-  }
+        </div>`;
+    });
+  } catch(e) { console.warn('load events failed:', e); }
 
   const calCard = `
     <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;position:relative;overflow:hidden;">
@@ -1291,19 +1332,6 @@ async function renderPlaza() {
       <div style="font-size:13px;color:var(--text-muted);">${formatDate(today)}</div>
     </div>
     ${calCard}
-    <div class="activity-card" onclick="switchPage('yearreview')" style="margin-bottom:16px;">
-      <div class="activity-card-stripe" style="background:var(--orange);"></div>
-      <div class="activity-card-body">
-        <div class="activity-card-info">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div class="activity-card-name">🧭 年度覆盤</div>
-            <span style="font-size:10px;padding:2px 8px;border-radius:6px;background:var(--orange-light);color:var(--orange);font-weight:600;">限時活動</span>
-          </div>
-          <div class="activity-card-desc">回顧 · 反思 · 創造</div>
-        </div>
-        <button class="activity-card-btn" style="background:var(--orange);color:var(--white);" onclick="event.stopPropagation();switchPage('yearreview')">參加</button>
-      </div>
-    </div>
     ${energyCard}
     ${joinedHtml}
     ${notJoinedHtml}
@@ -2351,7 +2379,10 @@ window.renderProfile = async function(editing=false) {
     </div>
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
     ${await renderIkigaiReportSection()}
-    ${isAdmin() ? `<button class="btn-complete" style="margin-bottom:12px;" onclick="switchPage('admin')">會員管理</button>` : ''}
+    ${isAdmin() ? `
+      <button class="btn-complete" style="margin-bottom:8px;" onclick="switchPage('admin')">會員管理</button>
+      <button class="btn-complete" style="margin-bottom:12px;background:var(--orange);border-color:var(--orange);" onclick="switchPage('admin-events')">活動管理</button>
+    ` : ''}
     <button class="btn-logout" onclick="handleLogout()">登出</button>`;
 };
 
@@ -2462,67 +2493,12 @@ async function renderAdminPage() {
         </div>`;
     }).join('');
 
-    // 社群活動設定
-    let leData = {};
-    try {
-      const leSnap = await getDoc(doc(db,'settings','liveEvent'));
-      if (leSnap && leSnap.exists()) leData = leSnap.data();
-    } catch(e) {}
-
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <button onclick="switchPage('profile')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回</button>
         <div style="font-size:11px;color:var(--text-muted);">${users.length} 位會員</div>
       </div>
       <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">會員管理</div>
-
-      <div class="card" style="margin-bottom:20px;padding:16px;">
-        <div style="font-size:14px;font-weight:600;margin-bottom:12px;">社群活動設定</div>
-        <div style="margin-bottom:10px;">
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">活動標題</label>
-          <input type="text" id="le-title" value="${leData.title||''}" placeholder="例：2026 年度覆盤工作坊"
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;">
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <div style="flex:1;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">開始時間</label>
-            <input type="datetime-local" id="le-start" value="${leData.startTime||''}"
-              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-          </div>
-          <div style="flex:1;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">結束時間</label>
-            <input type="datetime-local" id="le-end" value="${leData.endTime||''}"
-              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <div style="flex:1;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示文字（日期時間）</label>
-            <input type="text" id="le-datetime" value="${leData.datetime||''}" placeholder="12/28（六）20:00 - 21:00"
-              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-          </div>
-          <div style="flex:0 0 90px;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">平台</label>
-            <input type="text" id="le-platform" value="${leData.platform||''}" placeholder="Zoom"
-              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-          </div>
-        </div>
-        <div style="margin-bottom:10px;">
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">說明文字</label>
-          <input type="text" id="le-desc" value="${leData.desc||''}" placeholder="活動說明⋯"
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-        </div>
-        <div style="margin-bottom:12px;">
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">社群連結</label>
-          <input type="text" id="le-link" value="${leData.link||'https://reurl.cc/QNYk6p'}" placeholder="https://..."
-            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button onclick="saveLiveEvent()" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--green);color:var(--white);font-size:14px;font-weight:600;cursor:pointer;">儲存</button>
-          <button onclick="clearLiveEvent()" style="padding:10px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-size:14px;cursor:pointer;">清除活動</button>
-        </div>
-      </div>
-
       <div style="font-size:14px;font-weight:600;margin-bottom:12px;">IKIGAI 報告管理</div>
       ${rows}`;
   } catch(e) {
@@ -2530,201 +2506,360 @@ async function renderAdminPage() {
   }
 }
 
-window.saveLiveEvent = async function() {
+// ════════════════════════════════════════
+// 活動管理系統
+// ════════════════════════════════════════
+let currentEditEvent = null;
+
+async function renderAdminEventsPage() {
+  const container = document.getElementById('admin-events-content');
+  if (!isAdmin()) { container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">無權限</div>'; return; }
+  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
+  try {
+    const snap = await getDocs(collection(db,'events'));
+    const events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    events.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+
+    let respCounts = {};
+    try {
+      const respSnap = await getDocs(collection(db,'eventResponses'));
+      respSnap.docs.forEach(d => {
+        const eid = d.data().eventId;
+        if (eid) respCounts[eid] = (respCounts[eid]||0) + 1;
+      });
+    } catch(e) {}
+
+    const now = Date.now();
+    const rows = events.map(ev => {
+      const openTime = ev.openTime ? new Date(ev.openTime).getTime() : 0;
+      const endTime = ev.endTime ? new Date(ev.endTime).getTime() : Infinity;
+      const isEnded = now > endTime && endTime !== Infinity;
+      const isPending = now < openTime;
+      const statusText = isEnded ? '已結束' : isPending ? '未開放' : '進行中';
+      const statusColor = isEnded ? 'var(--text-muted)' : isPending ? 'var(--orange)' : 'var(--green)';
+      const qCount = (ev.questions||[]).length;
+      const rCount = respCounts[ev.id] || 0;
+      return `
+        <div class="card" style="margin-bottom:8px;padding:14px 16px;${isEnded?'opacity:.6;':''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:600;">${ev.title||'（未命名）'}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ev.displayTime||''}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${qCount} 題 · ${rCount} 人已書寫 · <span style="color:${statusColor};">${statusText}</span></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button onclick="openEventEditor('${ev.id}')" style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:12px;cursor:pointer;">編輯</button>
+              <button onclick="deleteEvent('${ev.id}')" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:oklch(55% 0.06 25);font-size:12px;cursor:pointer;">刪除</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <button onclick="switchPage('profile')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回</button>
+      </div>
+      <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">活動管理</div>
+      ${rows || '<div style="font-size:14px;color:var(--text-muted);text-align:center;padding:40px 0;">尚未建立任何活動</div>'}
+      <button onclick="openEventEditor(null)" class="btn-complete" style="margin-top:12px;">＋ 新增活動</button>`;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
+  }
+}
+
+window.openEventEditor = async function(eventId) {
+  switchPage('admin-event-edit');
+  const container = document.getElementById('admin-event-edit-content');
+  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
+
+  let ev = { title:'', openTime:'', endTime:'', displayTime:'', platform:'', desc:'', link:'https://reurl.cc/QNYk6p', questions:[] };
+  if (eventId) {
+    try {
+      const snap = await getDoc(doc(db,'events',eventId));
+      if (snap.exists()) ev = { id: eventId, ...snap.data() };
+    } catch(e) {}
+  }
+  currentEditEvent = ev;
+  renderEventEditor();
+};
+
+function renderEventEditor() {
+  const ev = currentEditEvent;
+  const container = document.getElementById('admin-event-edit-content');
+  const isNew = !ev.id;
+
+  const qRows = (ev.questions||[]).map((q,i) => `
+    <div class="card" style="margin-bottom:8px;padding:12px 14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--text-muted);">提問 ${i+1}</span>
+        <button onclick="removeEventQuestion(${i})" style="background:none;border:none;cursor:pointer;color:oklch(55% 0.06 25);font-size:12px;">✕ 移除</button>
+      </div>
+      <input type="text" value="${(q.title||'').replace(/"/g,'&quot;')}" placeholder="問題標題"
+        onchange="currentEditEvent.questions[${i}].title=this.value"
+        style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;margin-bottom:6px;">
+      <input type="text" value="${(q.desc||'').replace(/"/g,'&quot;')}" placeholder="說明文字（選填）"
+        onchange="currentEditEvent.questions[${i}].desc=this.value"
+        style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;background:var(--bg);color:var(--text);outline:none;">
+    </div>`).join('');
+
+  container.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <button onclick="switchPage('admin-events')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回活動列表</button>
+    </div>
+    <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">${isNew?'新增活動':'編輯活動'}</div>
+
+    <div class="card" style="margin-bottom:16px;padding:16px;">
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">活動標題</label>
+        <input type="text" id="ev-title" value="${(ev.title||'').replace(/"/g,'&quot;')}" placeholder="例：2026 年度覆盤工作坊"
+          style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">開放書寫時間</label>
+          <input type="datetime-local" id="ev-open" value="${ev.openTime||''}"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">結束時間</label>
+          <input type="datetime-local" id="ev-end" value="${ev.endTime||''}"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示文字（日期時間）</label>
+          <input type="text" id="ev-displaytime" value="${(ev.displayTime||'').replace(/"/g,'&quot;')}" placeholder="12/28（六）20:00 - 21:00"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+        <div style="flex:0 0 90px;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">平台</label>
+          <input type="text" id="ev-platform" value="${(ev.platform||'').replace(/"/g,'&quot;')}" placeholder="Zoom"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">說明文字</label>
+        <input type="text" id="ev-desc" value="${(ev.desc||'').replace(/"/g,'&quot;')}" placeholder="活動說明⋯"
+          style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">社群連結</label>
+        <input type="text" id="ev-link" value="${(ev.link||'https://reurl.cc/QNYk6p').replace(/"/g,'&quot;')}" placeholder="https://..."
+          style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+      </div>
+    </div>
+
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px;">提問設定</div>
+    ${qRows}
+    <button onclick="addEventQuestion()" style="width:100%;padding:10px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:13px;cursor:pointer;margin-bottom:16px;">＋ 新增提問</button>
+    <button onclick="saveEvent()" class="btn-complete" style="margin-bottom:8px;">儲存活動</button>`;
+}
+
+window.addEventQuestion = function() {
+  currentEditEvent.questions.push({ title:'', desc:'' });
+  renderEventEditor();
+};
+
+window.removeEventQuestion = function(idx) {
+  currentEditEvent.questions.splice(idx, 1);
+  renderEventEditor();
+};
+
+window.saveEvent = async function() {
   const data = {
-    title: document.getElementById('le-title')?.value?.trim() || '',
-    startTime: document.getElementById('le-start')?.value || '',
-    endTime: document.getElementById('le-end')?.value || '',
-    datetime: document.getElementById('le-datetime')?.value?.trim() || '',
-    platform: document.getElementById('le-platform')?.value?.trim() || '',
-    desc: document.getElementById('le-desc')?.value?.trim() || '',
-    link: document.getElementById('le-link')?.value?.trim() || '',
+    title: document.getElementById('ev-title')?.value?.trim() || '',
+    openTime: document.getElementById('ev-open')?.value || '',
+    endTime: document.getElementById('ev-end')?.value || '',
+    displayTime: document.getElementById('ev-displaytime')?.value?.trim() || '',
+    platform: document.getElementById('ev-platform')?.value?.trim() || '',
+    desc: document.getElementById('ev-desc')?.value?.trim() || '',
+    link: document.getElementById('ev-link')?.value?.trim() || '',
+    questions: currentEditEvent.questions.map(q => ({ title: q.title||'', desc: q.desc||'' })),
     updatedAt: serverTimestamp()
   };
+  if (!data.title) { alert('請輸入活動標題'); return; }
   try {
-    await setDoc(doc(db,'settings','liveEvent'), data);
-    alert('✓ 社群活動已儲存');
+    if (currentEditEvent.id) {
+      await setDoc(doc(db,'events',currentEditEvent.id), data, { merge: true });
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db,'events'), data);
+    }
+    alert('✓ 活動已儲存');
+    switchPage('admin-events');
   } catch(e) { alert('儲存失敗：' + e.message); }
 };
 
-window.clearLiveEvent = async function() {
-  if (!confirm('確定清除社群活動？廣場將不再顯示直播卡。')) return;
+window.deleteEvent = async function(eventId) {
+  if (!confirm('確定刪除此活動？此操作無法復原。')) return;
   try {
-    await setDoc(doc(db,'settings','liveEvent'), { title: '', updatedAt: serverTimestamp() });
-    alert('✓ 已清除');
-    renderAdminPage();
-  } catch(e) { alert('清除失敗：' + e.message); }
+    await deleteDoc(doc(db,'events',eventId));
+    alert('✓ 已刪除');
+    renderAdminEventsPage();
+  } catch(e) { alert('刪除失敗：' + e.message); }
 };
 
 // ════════════════════════════════════════
-// 年度覆盤
+// 使用者活動書寫頁面
 // ════════════════════════════════════════
-const YR_UNLOCK_TIME = new Date('2026-12-28T20:00:00+08:00').getTime();
-let yrStep = 1;
-let yrData = { energy:'', drain:'', pattern:'', ikigai:[], future:'' };
-let yrCompleted = false;
+let currentEventData = null;
+let currentEventResponses = {};
+let eventAutoSaveTimer = null;
 
-async function loadYearReview() {
-  if (!currentUser) return;
+window.openEventPage = async function(eventId) {
+  switchPage('event');
+  const container = document.getElementById('event-content');
+  container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
+
   try {
-    const snap = await getDoc(doc(db,'yearReviews',`${currentUser.uid}_2026`));
-    if (snap && snap.exists()) {
-      const d = snap.data();
-      yrData = { energy: d.step1_energy||'', drain: d.step1_drain||'', pattern: d.step2_pattern||'', ikigai: d.step2_ikigai||[], future: d.step3_future||'' };
-      yrCompleted = !!d.completedAt;
+    const snap = await getDoc(doc(db,'events',eventId));
+    if (!snap.exists()) { container.innerHTML = '<div class="empty-state">活動不存在</div>'; return; }
+    currentEventData = { id: eventId, ...snap.data() };
+
+    const now = Date.now();
+    const openTime = currentEventData.openTime ? new Date(currentEventData.openTime).getTime() : 0;
+
+    if (now < openTime) {
+      const diff = openTime - now;
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const parts = [];
+      if (days > 0) parts.push(days + ' 天');
+      if (hours > 0) parts.push(hours + ' 小時');
+      if (mins > 0 && days === 0) parts.push(mins + ' 分鐘');
+
+      container.innerHTML = `
+        <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;margin-bottom:16px;">← 返回廣場</button>
+        <div style="text-align:center;padding:60px 20px;">
+          <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:8px;">${currentEventData.title}</div>
+          <div style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">活動將於 ${currentEventData.displayTime||'指定時間'} 開放書寫</div>
+          <div style="font-size:24px;font-weight:700;color:var(--orange);">${parts.join(' ')}後開放</div>
+        </div>`;
+      return;
     }
-  } catch(e) {}
-}
 
-async function saveYearReview(completed) {
-  if (!currentUser) return;
-  const payload = {
-    uid: currentUser.uid, year: 2026,
-    step1_energy: yrData.energy, step1_drain: yrData.drain,
-    step2_pattern: yrData.pattern, step2_ikigai: yrData.ikigai,
-    step3_future: yrData.future, updatedAt: serverTimestamp()
-  };
-  if (completed) payload.completedAt = serverTimestamp();
-  await setDoc(doc(db,'yearReviews',`${currentUser.uid}_2026`), payload, { merge: true });
-}
+    currentEventResponses = {};
+    if (currentUser) {
+      try {
+        const rSnap = await getDoc(doc(db,'eventResponses',`${eventId}_${currentUser.uid}`));
+        if (rSnap.exists()) currentEventResponses = rSnap.data().answers || {};
+      } catch(e) {}
+    }
 
-async function renderYearReview() {
-  const container = document.getElementById('yearreview-content');
-  if (!currentUser) return;
-  await loadYearReview();
-  const now = Date.now();
-  const locked = now < YR_UNLOCK_TIME;
-
-  if (locked) {
-    const diff = YR_UNLOCK_TIME - now;
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor((diff % 86400000) / 3600000);
-    container.innerHTML = `
-      <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;margin-bottom:16px;">← 返回廣場</button>
-      <div style="text-align:center;padding:60px 20px;">
-        <div style="font-size:48px;margin-bottom:16px;">🧭</div>
-        <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:8px;">年度覆盤工作坊</div>
-        <div style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">12/28（六）20:00 活動開始後才能書寫</div>
-        <div style="font-size:24px;font-weight:700;color:var(--orange);">${days > 0 ? days + ' 天 ' : ''}${hours} 小時後開放</div>
-      </div>`;
-    return;
+    renderEventWritingPage();
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
+};
 
-  if (yrCompleted && yrStep !== 4) yrStep = 4;
-  renderYearReviewStep(container);
-}
+function renderEventWritingPage() {
+  const ev = currentEventData;
+  const container = document.getElementById('event-content');
+  const questions = ev.questions || [];
+  const isEnded = ev.endTime ? Date.now() > new Date(ev.endTime).getTime() : false;
 
-function renderYearReviewStep(container) {
-  const dots = [1,2,3,4].map(i => `<div style="width:${yrStep>=i?'24px':'8px'};height:8px;border-radius:4px;background:${yrStep>=i?'var(--orange)':'var(--border)'};transition:all .3s;"></div>`).join('');
-  const progressBar = `<div style="display:flex;gap:4px;justify-content:center;margin-bottom:20px;">${dots}</div>`;
-
-  let content = '';
-  if (yrStep === 1) {
-    content = `
-      <div class="card" style="border-left:4px solid var(--green);margin-bottom:16px;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:var(--green-light);color:var(--green);font-size:11px;font-weight:600;margin-bottom:8px;">回顧 Appreciate</div>
-        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">看著你的清單，哪些時刻讓你有能量？哪些讓你被掏空？</div>
-        <div style="font-size:12px;color:var(--text-muted);">不用評價好壞，標記感受就好</div>
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:6px;">有能量的時刻</label>
-        <textarea id="yr-energy" placeholder="有能量的時刻..." style="width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.energy=this.value">${yrData.energy}</textarea>
-      </div>
-      <div style="margin-bottom:16px;">
-        <label style="font-size:13px;font-weight:500;color:var(--text);display:block;margin-bottom:6px;">被掏空的時刻</label>
-        <textarea id="yr-drain" placeholder="被掏空的時刻..." style="width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.drain=this.value">${yrData.drain}</textarea>
+  const qCards = questions.map((q, i) => {
+    const val = currentEventResponses[`q${i}`] || '';
+    return `
+      <div class="card" style="margin-bottom:10px;padding:16px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">${q.title}</div>
+        ${q.desc ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">${q.desc}</div>` : ''}
+        <textarea id="ev-answer-${i}" placeholder="寫下你的想法..." ${isEnded?'disabled':''}
+          oninput="onEventAnswerInput(${i},this.value)"
+          style="width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;${isEnded?'opacity:.6;':''}">${val}</textarea>
       </div>`;
-  } else if (yrStep === 2) {
-    const pills = ['熱情','天賦','使命','變現'].map(p => {
-      const sel = yrData.ikigai.includes(p);
-      return `<button onclick="yrToggleIkigai('${p}')" style="padding:8px 18px;border-radius:20px;border:1.5px solid ${sel?'var(--orange)':'var(--border)'};background:${sel?'var(--orange-light)':'var(--white)'};color:${sel?'var(--orange)':'var(--text-muted)'};font-size:14px;font-weight:${sel?'600':'400'};cursor:pointer;transition:all .2s;">${p}</button>`;
-    }).join('');
-    content = `
-      <div class="card" style="border-left:4px solid var(--blue);margin-bottom:16px;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:oklch(92% 0.02 230);color:var(--blue);font-size:11px;font-weight:600;margin-bottom:8px;">反思 Reflect</div>
-        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">那些有能量的時刻，有什麼共通點？消耗你的呢？</div>
-        <div style="font-size:12px;color:var(--text-muted);">試著找出模式——可能是某種人、某種事、某種節奏</div>
-      </div>
-      <div style="margin-bottom:16px;">
-        <textarea id="yr-pattern" placeholder="我發現的模式是..." style="width:100%;min-height:120px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.pattern=this.value">${yrData.pattern}</textarea>
-      </div>
-      <div class="card" style="border-left:4px solid var(--orange);margin-bottom:16px;">
-        <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:8px;">你的能量主要落在哪裡？</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">${pills}</div>
-      </div>`;
-  } else if (yrStep === 3) {
-    content = `
-      <div class="card" style="border-left:4px solid var(--orange);margin-bottom:16px;">
-        <div style="display:inline-block;padding:3px 10px;border-radius:6px;background:var(--orange-light);color:var(--orange);font-size:11px;font-weight:600;margin-bottom:8px;">創造 Create</div>
-        <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:6px;">想像明年底的你，回頭看這一年，你最希望自己是什麼樣的人？</div>
-        <div style="font-size:12px;color:var(--text-muted);">不是目標清單，是一個畫面</div>
-      </div>
-      <div style="margin-bottom:16px;">
-        <textarea id="yr-future" placeholder="明年底的我..." style="width:100%;min-height:160px;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-size:14px;background:var(--bg);color:var(--text);resize:vertical;outline:none;font-family:inherit;line-height:1.6;" oninput="yrData.future=this.value">${yrData.future}</textarea>
-      </div>`;
-  } else if (yrStep === 4) {
-    const ikigaiStr = yrData.ikigai.length ? yrData.ikigai.join(' · ') : '—';
-    content = `
-      <div style="text-align:center;margin-bottom:20px;">
-        <div style="font-size:48px;margin-bottom:8px;">🧭</div>
-        <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;">覆盤完成</div>
-        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">你的紀錄已保存</div>
-      </div>
-      <div class="card" style="margin-bottom:12px;">
-        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">回顧 Appreciate</div>
-        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;">${yrData.energy||'—'}\n\n${yrData.drain||''}</div>
-      </div>
-      <div class="card" style="margin-bottom:12px;">
-        <div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:6px;">反思 Reflect</div>
-        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;margin-bottom:6px;">${yrData.pattern||'—'}</div>
-        <div style="font-size:12px;color:var(--text-muted);">IKIGAI 維度：${ikigaiStr}</div>
-      </div>
-      <div class="card" style="margin-bottom:16px;">
-        <div style="font-size:12px;font-weight:600;color:var(--orange);margin-bottom:6px;">創造 Create</div>
-        <div style="font-size:13px;color:var(--text);line-height:1.6;white-space:pre-wrap;">${yrData.future||'—'}</div>
-      </div>
-      <button class="btn-outline-green" style="margin-bottom:8px;" onclick="yrCopyText()">複製文字</button>
-      <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:block;text-align:center;padding:12px;border-radius:10px;background:var(--green-light);border:1.5px solid var(--green);color:var(--green);font-size:14px;font-weight:600;text-decoration:none;">加入共學社群</a>`;
-  }
-
-  const navBtns = yrStep < 4 ? `
-    <div style="display:flex;gap:8px;margin-top:4px;">
-      ${yrStep > 1 ? `<button class="btn-secondary" style="flex:0 0 80px;" onclick="yrPrev()">上一步</button>` : ''}
-      <button class="btn-complete orange" style="flex:1;margin-top:0;" onclick="yrNext()">${yrStep === 3 ? '完成覆盤' : '下一步'}</button>
-    </div>` : '';
+  }).join('');
 
   container.innerHTML = `
     <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;margin-bottom:12px;">← 返回廣場</button>
-    <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;text-align:center;margin-bottom:16px;">2026 年度覆盤</div>
-    ${progressBar}
-    ${content}
-    ${navBtns}`;
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;">${ev.title}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${ev.displayTime||''} ${ev.platform ? '· '+ev.platform : ''}</div>
+    </div>
+    <div id="event-save-indicator" style="text-align:right;font-size:11px;color:var(--green);margin-bottom:8px;opacity:0;transition:opacity .3s;"></div>
+    ${qCards}
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button onclick="copyEventText()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--green);background:var(--green-light);color:var(--green);font-size:14px;font-weight:600;cursor:pointer;">複製文字</button>
+      <button onclick="exportEventImage()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;">匯出圖片</button>
+    </div>`;
 }
 
-window.yrToggleIkigai = function(p) {
-  if (yrData.ikigai.includes(p)) yrData.ikigai = yrData.ikigai.filter(x=>x!==p);
-  else yrData.ikigai.push(p);
-  renderYearReviewStep(document.getElementById('yearreview-content'));
+window.onEventAnswerInput = function(idx, val) {
+  currentEventResponses[`q${idx}`] = val;
+  clearTimeout(eventAutoSaveTimer);
+  eventAutoSaveTimer = setTimeout(() => saveEventResponses(), 1500);
 };
 
-window.yrPrev = async function() {
-  await saveYearReview(false);
-  yrStep--;
-  renderYearReviewStep(document.getElementById('yearreview-content'));
-};
+async function saveEventResponses() {
+  if (!currentUser || !currentEventData) return;
+  try {
+    await setDoc(doc(db,'eventResponses',`${currentEventData.id}_${currentUser.uid}`), {
+      eventId: currentEventData.id,
+      uid: currentUser.uid,
+      answers: currentEventResponses,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    const indicator = document.getElementById('event-save-indicator');
+    if (indicator) {
+      indicator.textContent = '✓ 自動儲存';
+      indicator.style.opacity = '1';
+      setTimeout(() => { indicator.style.opacity = '0'; }, 2000);
+    }
+  } catch(e) { console.warn('event save failed:', e); }
+}
 
-window.yrNext = async function() {
-  await saveYearReview(yrStep === 3);
-  if (yrStep === 3) yrCompleted = true;
-  yrStep++;
-  renderYearReviewStep(document.getElementById('yearreview-content'));
-};
-
-window.yrCopyText = function() {
-  const ikigaiStr = yrData.ikigai.length ? yrData.ikigai.join('、') : '—';
-  const text = `🧭 2026 年度覆盤\n\n【回顧】\n有能量的時刻：\n${yrData.energy||'—'}\n\n被掏空的時刻：\n${yrData.drain||'—'}\n\n【反思】\n${yrData.pattern||'—'}\nIKIGAI 維度：${ikigaiStr}\n\n【創造】\n${yrData.future||'—'}\n\n——\n航向你的 IKIGAI APP`;
+window.copyEventText = function() {
+  if (!currentEventData) return;
+  const questions = currentEventData.questions || [];
+  let text = `${currentEventData.title}\n`;
+  questions.forEach((q, i) => {
+    text += `\n【${q.title}】\n${currentEventResponses[`q${i}`] || '—'}\n`;
+  });
+  text += `\n——\n航向你的 IKIGAI APP`;
   navigator.clipboard.writeText(text).then(() => alert('✓ 已複製到剪貼簿')).catch(() => alert(text));
 };
+
+window.exportEventImage = async function() {
+  if (!currentEventData) return;
+  const ev = currentEventData;
+  const questions = ev.questions || [];
+  const exportArea = document.getElementById('export-area');
+  if (!exportArea) return;
+
+  let qHtml = questions.map((q, i) => {
+    const val = currentEventResponses[`q${i}`] || '—';
+    return `<div style="margin-bottom:16px;">
+      <div style="font-size:14px;font-weight:600;color:oklch(48% 0.055 158);margin-bottom:6px;">${q.title}</div>
+      <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;">${val}</div>
+    </div>`;
+  }).join('');
+
+  exportArea.innerHTML = `
+    <div style="background:#faf8f4;padding:32px 24px;width:375px;font-family:'Noto Sans TC',sans-serif;color:oklch(28% 0.018 60);">
+      <div style="font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;text-align:center;margin-bottom:4px;">${ev.title}</div>
+      <div style="font-size:12px;color:oklch(58% 0.015 60);text-align:center;margin-bottom:20px;">${ev.displayTime||''}</div>
+      <hr style="border:none;border-top:1px dashed oklch(89% 0.01 70);margin-bottom:20px;">
+      ${qHtml}
+      <hr style="border:none;border-top:1px dashed oklch(89% 0.01 70);margin:16px 0;">
+      <div style="text-align:center;font-size:11px;color:oklch(58% 0.015 60);">航向你的 IKIGAI APP</div>
+    </div>`;
+  exportArea.style.position = 'fixed';
+  exportArea.style.left = '-9999px';
+  exportArea.style.top = '0';
+  try {
+    const canvas = await html2canvas(exportArea.firstElementChild, { scale: 2, backgroundColor: '#faf8f4', useCORS: true });
+    const link = document.createElement('a');
+    link.download = `${ev.title}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) { alert('匯出失敗：' + e.message); }
+  exportArea.innerHTML = '';
+  exportArea.style.position = '';
+  exportArea.style.left = '';
+};
+
 
 window.saveReportUrl = async function(uid) {
   const input = document.getElementById(`report-url-${uid}`);
