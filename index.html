@@ -510,7 +510,51 @@ body {
     用 Google 帳號登入
   </button>
   <div style="font-size:12px;color:var(--text-muted);text-align:center;max-width:260px;line-height:1.5;">
-    登入即表示你同意平台使用條款，<br>你的個人資料僅用於顯示暱稱與大頭貼。
+    登入即表示你同意<a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color:var(--green);text-decoration:underline;">使用條款與隱私權政策</a>，<br>你的個人資料僅用於顯示暱稱與大頭貼。
+  </div>
+</div>
+
+<!-- 使用條款彈窗 -->
+<div id="terms-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--white);border-radius:16px;max-width:480px;width:100%;max-height:80vh;overflow-y:auto;padding:28px 24px;position:relative;">
+    <button onclick="document.getElementById('terms-modal').style.display='none'" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:var(--text-muted);cursor:pointer;">×</button>
+    <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">使用條款與隱私權政策</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.8;">
+      <p style="font-weight:600;margin:0 0 8px;">一、服務說明</p>
+      <p style="margin:0 0 14px;">「航向你的 IKIGAI」（以下稱「本平台」）由董涵冬（Anny）經營，提供每日練習打卡、能量紀錄、領導力操練等自我覺察工具。本平台為非營利性質的學習社群工具。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">二、帳號與登入</p>
+      <p style="margin:0 0 14px;">本平台透過 Google 帳號登入。我們不會存取你的 Google 密碼。登入後，平台會取得你的 Google 顯示名稱、電子郵件和大頭貼照片，用於平台內的身份識別和顯示。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">三、資料蒐集與使用</p>
+      <p style="margin:0 0 6px;">本平台蒐集並儲存的資料包括：</p>
+      <ul style="margin:0 0 14px;padding-left:20px;">
+        <li>Google 帳號基本資訊（顯示名稱、電子郵件、大頭貼）</li>
+        <li>你自行填寫的練習紀錄（感恩日記、感官觀察、內在輸出等）</li>
+        <li>能量紀錄數據</li>
+        <li>領導力操練覆盤內容</li>
+        <li>打卡紀錄</li>
+      </ul>
+      <p style="margin:0 0 14px;">以上資料僅供你個人查閱、平台統計功能使用，不會轉售或提供給第三方。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">四、資料儲存</p>
+      <p style="margin:0 0 14px;">資料儲存於 Google Firebase 雲端服務（Firestore），伺服器位於亞太地區。資料傳輸採用 HTTPS 加密。每位使用者僅能存取自己的資料。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">五、資料刪除</p>
+      <p style="margin:0 0 14px;">如需刪除你的所有資料，請聯繫平台管理者（annyantares@dcsh.tp.edu.tw），我們將在 30 個工作天內處理。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">六、Cookie 與追蹤</p>
+      <p style="margin:0 0 14px;">本平台不使用第三方追蹤工具（如 Google Analytics）。Firebase Authentication 會使用必要的 Cookie 維持登入狀態。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">七、免責聲明</p>
+      <p style="margin:0 0 14px;">本平台提供的內容為自我覺察練習工具，不構成心理諮商、醫療或專業建議。如有心理健康需求，請尋求專業協助。</p>
+
+      <p style="font-weight:600;margin:0 0 8px;">八、條款修改</p>
+      <p style="margin:0 0 14px;">本條款如有修改，將於平台上公告。繼續使用本平台即視為同意修改後的條款。</p>
+
+      <p style="color:var(--text-muted);margin:0;">最後更新：2026 年 12 月 9 日</p>
+    </div>
+    <button onclick="document.getElementById('terms-modal').style.display='none'" style="width:100%;margin-top:16px;padding:12px;border-radius:10px;border:none;background:var(--green);color:var(--white);font-size:15px;font-weight:600;cursor:pointer;">我知道了</button>
   </div>
 </div>
 
@@ -1114,18 +1158,47 @@ async function renderPlaza() {
   const [yr, mo, dy] = today.split('-').map(Number);
   const weekday = ['日','一','二','三','四','五','六'][new Date(`${today}T12:00:00`).getDay()];
 
-  // 日曆卡（種草版）
+  // 日曆卡（種草版）+ 社群活動
+  let liveEventHtml = '';
+  // 從 Firestore 讀社群活動（如果有）
+  let liveEventData = null;
+  try {
+    const leSnap = await getDoc(doc(db,'settings','liveEvent'));
+    if (leSnap && leSnap.exists() && leSnap.data().title) liveEventData = leSnap.data();
+  } catch(e) {}
+
+  if (liveEventData) {
+    const le = liveEventData;
+    liveEventHtml = `
+      <div style="border-top:1px dashed var(--border);margin:14px -20px 0;padding:12px 20px 0;">
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;margin-top:1px;">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);"></span>
+            <span style="font-size:11px;font-weight:600;color:var(--orange);">直播</span>
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:500;color:var(--text);">${le.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${le.datetime||''} · ${le.platform||''} · <a href="${le.link||'https://reurl.cc/QNYk6p'}" target="_blank" style="color:var(--green);text-decoration:underline;">從社群取得連結</a></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   const calCard = `
-    <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;">
-      <div style="display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text-muted);border-radius:8px;padding:8px 12px;min-width:50px;text-align:center;font-size:11px;">
-        <div>${mo} 月</div>
-        <div style="font-size:20px;font-weight:700;line-height:1.2;color:var(--text);">${dy}</div>
-        <div>週${weekday}</div>
+    <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;position:relative;overflow:hidden;">
+      <span style="position:absolute;top:12px;right:16px;font-size:14px;opacity:.55;">🌱</span>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text-muted);border-radius:8px;padding:8px 12px;min-width:50px;text-align:center;font-size:11px;">
+          <div>${mo} 月</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.2;color:var(--text);">${dy}</div>
+          <div>週${weekday}</div>
+        </div>
+        <div style="flex:1;padding-right:20px;">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">${greeting}，${name}</div>
+          <div style="font-size:17px;font-weight:500;color:var(--text);line-height:1.7;">${getDailyQuote(today)}</div>
+        </div>
       </div>
-      <div style="flex:1;">
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">${greeting}，${name}</div>
-        <div style="font-size:17px;font-weight:500;color:var(--text);line-height:1.7;position:relative;padding-bottom:2px;">${getDailyQuote(today)}<span style="position:absolute;bottom:-2px;right:0;font-size:14px;opacity:.6;">🌱</span></div>
-      </div>
+      ${liveEventHtml}
       <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,oklch(85% 0.04 158),oklch(75% 0.05 158),oklch(85% 0.04 158));opacity:.45;"></div>
     </div>`;
 
@@ -1219,16 +1292,6 @@ async function renderPlaza() {
     </div>
     ${calCard}
     ${energyCard}
-    <div style="background:var(--white);border-radius:14px;border:1.5px solid var(--border);padding:18px 20px;margin-bottom:20px;">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
-        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);"></span>
-        <span style="font-size:12px;font-weight:600;color:var(--orange);">直播活動</span>
-      </div>
-      <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;margin-bottom:6px;">2026 年度覆盤工作坊</div>
-      <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px;">12/28（六）20:00 - 21:00 · Zoom</div>
-      <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:12px;">帶你用 IKIGAI 視角回顧這一年。活動當天請從 LINE 社群取得 Zoom 連結。</div>
-      <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--green-light);border:1.5px solid var(--green);border-radius:8px;color:var(--green);font-size:13px;font-weight:600;text-decoration:none;">加入社群取得連結</a>
-    </div>
     ${joinedHtml}
     <div class="activity-card" onclick="switchPage('yearreview')">
       <div class="activity-card-stripe" style="background:var(--orange);"></div>
@@ -2394,17 +2457,85 @@ async function renderAdminPage() {
         </div>`;
     }).join('');
 
+    // 社群活動設定
+    let leData = {};
+    try {
+      const leSnap = await getDoc(doc(db,'settings','liveEvent'));
+      if (leSnap && leSnap.exists()) leData = leSnap.data();
+    } catch(e) {}
+
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <button onclick="switchPage('profile')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回</button>
         <div style="font-size:11px;color:var(--text-muted);">${users.length} 位會員</div>
       </div>
       <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:16px;">會員管理</div>
+
+      <div class="card" style="margin-bottom:20px;padding:16px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px;">社群活動設定</div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">活動標題</label>
+          <input type="text" id="le-title" value="${leData.title||''}" placeholder="例：2026 年度覆盤工作坊"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">日期時間</label>
+            <input type="text" id="le-datetime" value="${leData.datetime||''}" placeholder="12/28（六）20:00 - 21:00"
+              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+          </div>
+          <div style="flex:0 0 90px;">
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">平台</label>
+            <input type="text" id="le-platform" value="${leData.platform||''}" placeholder="Zoom"
+              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">說明文字</label>
+          <input type="text" id="le-desc" value="${leData.desc||''}" placeholder="活動說明⋯"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">社群連結</label>
+          <input type="text" id="le-link" value="${leData.link||'https://reurl.cc/QNYk6p'}" placeholder="https://..."
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="saveLiveEvent()" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--green);color:var(--white);font-size:14px;font-weight:600;cursor:pointer;">儲存</button>
+          <button onclick="clearLiveEvent()" style="padding:10px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-size:14px;cursor:pointer;">清除活動</button>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px;">IKIGAI 報告管理</div>
       ${rows}`;
   } catch(e) {
     container.innerHTML = `<div class="empty-state">載入失敗：${e.message}</div>`;
   }
 }
+
+window.saveLiveEvent = async function() {
+  const data = {
+    title: document.getElementById('le-title')?.value?.trim() || '',
+    datetime: document.getElementById('le-datetime')?.value?.trim() || '',
+    platform: document.getElementById('le-platform')?.value?.trim() || '',
+    desc: document.getElementById('le-desc')?.value?.trim() || '',
+    link: document.getElementById('le-link')?.value?.trim() || '',
+    updatedAt: serverTimestamp()
+  };
+  try {
+    await setDoc(doc(db,'settings','liveEvent'), data);
+    alert('✓ 社群活動已儲存');
+  } catch(e) { alert('儲存失敗：' + e.message); }
+};
+
+window.clearLiveEvent = async function() {
+  if (!confirm('確定清除社群活動？廣場將不再顯示直播卡。')) return;
+  try {
+    await setDoc(doc(db,'settings','liveEvent'), { title: '', updatedAt: serverTimestamp() });
+    alert('✓ 已清除');
+    renderAdminPage();
+  } catch(e) { alert('清除失敗：' + e.message); }
+};
 
 // ════════════════════════════════════════
 // 年度覆盤
