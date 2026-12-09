@@ -1291,9 +1291,7 @@ async function renderPlaza() {
       <div style="font-size:13px;color:var(--text-muted);">${formatDate(today)}</div>
     </div>
     ${calCard}
-    ${energyCard}
-    ${joinedHtml}
-    <div class="activity-card" onclick="switchPage('yearreview')">
+    <div class="activity-card" onclick="switchPage('yearreview')" style="margin-bottom:16px;">
       <div class="activity-card-stripe" style="background:var(--orange);"></div>
       <div class="activity-card-body">
         <div class="activity-card-info">
@@ -1306,6 +1304,8 @@ async function renderPlaza() {
         <button class="activity-card-btn" style="background:var(--orange);color:var(--white);" onclick="event.stopPropagation();switchPage('yearreview')">參加</button>
       </div>
     </div>
+    ${energyCard}
+    ${joinedHtml}
     ${notJoinedHtml}
     <div style="margin-top:20px;text-align:center;">
       <a href="https://reurl.cc/QNYk6p" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:var(--green-light);border:1.5px solid var(--green);border-radius:10px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;transition:var(--transition);">加入社群，和更多人一起練</a>
@@ -2480,7 +2480,19 @@ async function renderAdminPage() {
         </div>
         <div style="display:flex;gap:8px;margin-bottom:10px;">
           <div style="flex:1;">
-            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">日期時間</label>
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">開始時間</label>
+            <input type="datetime-local" id="le-start" value="${leData.startTime||''}"
+              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">結束時間</label>
+            <input type="datetime-local" id="le-end" value="${leData.endTime||''}"
+              style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;">
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示文字（日期時間）</label>
             <input type="text" id="le-datetime" value="${leData.datetime||''}" placeholder="12/28（六）20:00 - 21:00"
               style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bg);color:var(--text);outline:none;">
           </div>
@@ -2516,6 +2528,8 @@ async function renderAdminPage() {
 window.saveLiveEvent = async function() {
   const data = {
     title: document.getElementById('le-title')?.value?.trim() || '',
+    startTime: document.getElementById('le-start')?.value || '',
+    endTime: document.getElementById('le-end')?.value || '',
     datetime: document.getElementById('le-datetime')?.value?.trim() || '',
     platform: document.getElementById('le-platform')?.value?.trim() || '',
     desc: document.getElementById('le-desc')?.value?.trim() || '',
