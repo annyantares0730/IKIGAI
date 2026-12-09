@@ -1494,6 +1494,11 @@ function renderActivitySection(act, dateKey) {
 
   if (act.id === 'leadership-v1') {
     const selectedIds = data.selectedIds || [getDefaultLeadershipId(dateKey)];
+    // 確保 default 寫入 practiceData 讓複製可以找到
+    if (!data.selectedIds) {
+      if (!practiceData['leadership-v1']) practiceData['leadership-v1'] = {};
+      practiceData['leadership-v1'].selectedIds = selectedIds;
+    }
     const reviews = data.reviews || {};
     // 下拉選單（帶分類 optgroup）
     let optionsHtml = '<option value="">+ 新增一個能力⋯</option>';
