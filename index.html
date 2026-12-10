@@ -645,7 +645,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where,
-  orderBy, getDocs, serverTimestamp, increment }
+  orderBy, getDocs, serverTimestamp, increment, getCountFromServer }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1046,6 +1046,8 @@ onAuthStateChanged(auth, async (user) => {
         joinedIds = snap.data().joinedActivities || [];
       }
     } catch(e){}
+    // 把已存的參加紀錄同步到廣場公開名單（只有活動清單，沒有個資）
+    if (joinedIds.length > 0) syncPlazaMembers(joinedIds);
     // 如果沒有加入任何活動，預設加入全部（向下相容）
     if (joinedIds.length === 0) {
       joinedIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
@@ -1071,6 +1073,13 @@ onAuthStateChanged(auth, async (user) => {
 // ════════════════════════════════════════
 // 參加 / 取消活動
 // ════════════════════════════════════════
+// 廣場公開名單：只存參加了哪些活動，用來計算「N 人在練」
+function syncPlazaMembers(ids) {
+  if (!currentUser) return;
+  setDoc(doc(db,'plazaMembers',currentUser.uid), { joinedActivities: ids, updatedAt: serverTimestamp() })
+    .catch(e => console.warn('plaza sync failed:', e));
+}
+
 window.joinActivity = async function(actId) {
   if (!requireLogin()) return;
   if (!joinedIds.includes(actId)) {
@@ -1078,6 +1087,7 @@ window.joinActivity = async function(actId) {
     try {
       await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
     } catch(e) { alert('儲存失敗：'+e.message); return; }
+    syncPlazaMembers(joinedIds);
   }
   switchPage('plaza');
 };
@@ -1088,6 +1098,7 @@ window.leaveActivity = async function(actId) {
   try {
     await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
   } catch(e) { alert('儲存失敗：'+e.message); return; }
+  syncPlazaMembers(joinedIds);
   switchPage('plaza');
 };
 
@@ -1297,13 +1308,14 @@ async function renderPlaza() {
 
   // 查詢各活動的參加人數
   let actCounts = {};
-  try {
-    const allUsersSnap = await getDocs(collection(db,'users'));
-    allUsersSnap.docs.forEach(d => {
-      const data = d.data();
-      (data.joinedActivities || []).forEach(id => { actCounts[id] = (actCounts[id] || 0) + 1; });
-    });
-  } catch(e) {}
+  if (currentUser) {
+    await Promise.all(ACTIVITIES.filter(a => a.type !== 'energy').map(async a => {
+      try {
+        const c = await getCountFromServer(query(collection(db,'plazaMembers'), where('joinedActivities','array-contains',a.id)));
+        actCounts[a.id] = c.data().count;
+      } catch(e) {}
+    }));
+  }
 
   function renderActivityCard(act, isJoined) {
     const colorClass = act.color === 'green' ? '' : act.color;
