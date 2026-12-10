@@ -2624,10 +2624,12 @@ function renderEventEditor() {
         <button onclick="removeEventQuestion(${i})" style="background:none;border:none;cursor:pointer;color:oklch(55% 0.06 25);font-size:12px;">✕ 移除</button>
       </div>
       <input type="text" value="${(q.title||'').replace(/"/g,'&quot;')}" placeholder="問題標題"
-        onchange="currentEditEvent.questions[${i}].title=this.value"
+        data-q-idx="${i}" data-q-field="title"
+        oninput="currentEditEvent.questions[${i}].title=this.value"
         style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg);color:var(--text);outline:none;margin-bottom:6px;">
       <input type="text" value="${(q.desc||'').replace(/"/g,'&quot;')}" placeholder="說明文字（選填）"
-        onchange="currentEditEvent.questions[${i}].desc=this.value"
+        data-q-idx="${i}" data-q-field="desc"
+        oninput="currentEditEvent.questions[${i}].desc=this.value"
         style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;background:var(--bg);color:var(--text);outline:none;">
     </div>`).join('');
 
@@ -2685,17 +2687,35 @@ function renderEventEditor() {
     <button onclick="saveEvent()" class="btn-complete" style="margin-bottom:8px;">儲存活動</button>`;
 }
 
+// 重畫前先把畫面上所有欄位目前的內容存回 currentEditEvent，避免新增／移除提問時清空
+function syncEventEditorFromForm() {
+  const ev = currentEditEvent;
+  if (!ev) return;
+  const map = { title:'ev-title', openTime:'ev-open', endTime:'ev-end', displayTime:'ev-displaytime', platform:'ev-platform', desc:'ev-desc', link:'ev-link' };
+  for (const [key, id] of Object.entries(map)) {
+    const el = document.getElementById(id);
+    if (el) ev[key] = el.value;
+  }
+  document.querySelectorAll('#admin-event-edit-content [data-q-idx]').forEach(el => {
+    const q = ev.questions[+el.dataset.qIdx];
+    if (q) q[el.dataset.qField] = el.value;
+  });
+}
+
 window.addEventQuestion = function() {
+  syncEventEditorFromForm();
   currentEditEvent.questions.push({ title:'', desc:'' });
   renderEventEditor();
 };
 
 window.removeEventQuestion = function(idx) {
+  syncEventEditorFromForm();
   currentEditEvent.questions.splice(idx, 1);
   renderEventEditor();
 };
 
 window.saveEvent = async function() {
+  syncEventEditorFromForm();
   const data = {
     title: document.getElementById('ev-title')?.value?.trim() || '',
     openTime: document.getElementById('ev-open')?.value || '',
