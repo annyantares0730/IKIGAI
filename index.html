@@ -2250,8 +2250,8 @@ async function renderRecords() {
     // ═══ 成長進度（O+Q 合體：里程碑軸只在最上面） ═══
     const GROWTH_STAGES = [
       { min: 0, emoji: '🫘', name: '種子' },
-      { min: 3, emoji: '🌱', name: '發芽' },
-      { min: 7, emoji: '🪴', name: '樹苗' },
+      { min: 7, emoji: '🌱', name: '發芽' },
+      { min: 14, emoji: '🪴', name: '樹苗' },
       { min: 21, emoji: '🌳', name: '種進花園' },
     ];
     function getStage(count) {
@@ -2271,19 +2271,23 @@ async function renderRecords() {
     allJoinedIds.forEach(id => {
       const count = allRecords[id]?.length || 0;
       totalCounts[id] = count;
-      if (count >= 21) totalCoins += Math.floor(count / 21) * 10;
+      totalCoins += Math.floor(count / 21) * 21; // 每滿 21 天得 21 枚，進度歸零
     });
 
     const growingIds = joinedIds.filter(id => id !== 'energy-v1');
     const growthRows = growingIds.map((id, idx) => {
       const count = totalCounts[id] || 0;
-      const stage = getStage(count);
-      const next = getNextStage(count);
-      const pct = Math.min(Math.round(count / 21 * 100), 100);
+      const rounds = Math.floor(count / 21);   // 已兌換幾次
+      const cur = count % 21;                  // 這一輪的天數（滿 21 歸零）
+      const justDone = count > 0 && cur === 0; // 剛滿的那一天
+      const stage = justDone ? getStage(21) : getStage(cur);
+      const next = getNextStage(cur);
+      const pct = justDone ? 100 : Math.round(cur / 21 * 100);
       const color = heatCheckColors[id] || '#7ba880';
+      const roundLabel = rounds > 0 ? `第 ${rounds + 1} 輪 · ` : '';
       let hint;
-      if (count >= 21) hint = '已兌換成金幣🪙';
-      else if (next) hint = `${count} 天 · 再 ${next.min - count} 天 → ${next.emoji}`;
+      if (justDone) hint = '已兌換成金幣🪙';
+      else if (next) hint = `${roundLabel}${cur} 天 · 再 ${next.min - cur} 天 → ${next.emoji}`;
       else hint = '0 天';
       return `
         <div style="display:flex;align-items:center;gap:10px;padding:8px 0;${idx < growingIds.length-1 ? 'border-bottom:1px solid var(--border);' : ''}">
