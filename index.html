@@ -667,28 +667,57 @@ const provider = new GoogleAuthProvider();
 // ════════════════════════════════════════
 
 const ACTIVITIES = [
-  { id: "gratitude-v1",    emoji: "🙏", name: "每日感恩",     desc: "寫下今天值得感謝的人事物",                     color: "green",  type: "text" },
-  { id: "sensory-v1",      emoji: "🌿", name: "感官觀察",     desc: "從五感出發，觀察今天的感受",                   color: "green",  type: "checklist" },
-  { id: "inner-v1",        emoji: "💭", name: "內在輸出",     desc: "語言、行為、念頭——今天的內在輸出",             color: "green",  type: "text" },
-  { id: "leadership-v1",   emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue",   type: "leadership" },
-  { id: "energy-v1",       emoji: "⚡", name: "當下能量紀錄",   desc: "隨時記下這一刻的能量流動",                     color: "orange", type: "energy" },
-  { id: "sunshine-v1",     emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green",  type: "simple" },
-  { id: "barefoot-v1",     emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green",  type: "simple" },
-  { id: "water-v1",        emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue",   type: "simple" },
+  { id: "gratitude-v1",    icon: "heart", emoji: "🙏", name: "每日感恩",     desc: "寫下今天值得感謝的人事物",                     color: "green",  type: "text" },
+  { id: "sensory-v1",      icon: "leaf", emoji: "🌿", name: "感官觀察",     desc: "從五感出發，觀察今天的感受",                   color: "green",  type: "checklist" },
+  { id: "inner-v1",        icon: "message-circle", emoji: "💭", name: "內在輸出",     desc: "語言、行為、念頭——今天的內在輸出",             color: "green",  type: "text" },
+  { id: "leadership-v1",   icon: "compass", emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue",   type: "leadership" },
+  { id: "energy-v1",       icon: "zap", emoji: "⚡", name: "當下能量紀錄",   desc: "隨時記下這一刻的能量流動",                     color: "orange", type: "energy" },
+  { id: "sunshine-v1",     icon: "sun", emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green",  type: "simple" },
+  { id: "barefoot-v1",     icon: "grass", emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green",  type: "simple" },
+  { id: "water-v1",        icon: "droplet", emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue",   type: "simple" },
 ];
 
+// ════════════════════════════════════════
+// 細線圖示（Lucide 風格，線寬 1.8）— emoji 只留在成長系統與「複製文字」
+// ════════════════════════════════════════
+const ICON_PATHS = {
+  "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>",
+  "ear": "<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>",
+  "leaf": "<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\"/><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\"/>",
+  "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>",
+  "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>",
+  "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>",
+  "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>",
+  "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>",
+  "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>",
+  "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>",
+  "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+  "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>",
+  "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
+  "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>",
+  "brain": "<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/><path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.465\"/><path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.465\"/><path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/>",
+  "grass": "<path d=\"M3 21h18\"/><path d=\"M6 21c0-4-1-7-3-9\"/><path d=\"M10 21c0-5 1-9 3-12\"/><path d=\"M15 21c0-4 1-6 4-8\"/>",
+  "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+  "thumbs-up": "<path d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88\"/><path d=\"M7 10v12\"/>"
+  };
+const COLOR_VAR = { green: 'var(--green)', blue: 'var(--blue)', orange: 'var(--orange)' };
+function icon(name, size = 18, color = 'currentColor', strokeWidth = 1.8) {
+  const c = COLOR_VAR[color] || color;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;vertical-align:-3px;">${ICON_PATHS[name] || ''}</svg>`;
+}
+
 const SENSORY_ITEMS = [
-  { id: "touch", emoji: "🤲", label: "觸覺",      hint: "今天皮膚有哪些感受？" },
-  { id: "sound", emoji: "👂", label: "聽覺",      hint: "今天聽到了哪些聲音？" },
-  { id: "sight", emoji: "👁",  label: "視覺",      hint: "今天看見哪些東西？" },
-  { id: "taste", emoji: "👅", label: "味覺",      hint: "今天感受到哪些味道？" },
-  { id: "body",  emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
+  { id: "touch", icon: "hand", emoji: "🤲", label: "觸覺",      hint: "今天皮膚有哪些感受？" },
+  { id: "sound", icon: "ear", emoji: "👂", label: "聽覺",      hint: "今天聽到了哪些聲音？" },
+  { id: "sight", icon: "eye", emoji: "👁",  label: "視覺",      hint: "今天看見哪些東西？" },
+  { id: "taste", icon: "utensils", emoji: "👅", label: "味覺",      hint: "今天感受到哪些味道？" },
+  { id: "body",  icon: "activity", emoji: "🫀", label: "身體的感覺", hint: "今天身體的感覺怎麼樣？" },
 ];
 
 const INNER_ITEMS = [
-  { id: "action",  emoji: "🙌", label: "行為", hint: "做了什麼事？" },
-  { id: "speech",  emoji: "💬", label: "語言", hint: "說了什麼話？" },
-  { id: "thought", emoji: "🧠", label: "念頭", hint: "腦中的想法是什麼？" },
+  { id: "action",  icon: "footprints", emoji: "🙌", label: "行為", hint: "做了什麼事？" },
+  { id: "speech",  icon: "message-square", emoji: "💬", label: "語言", hint: "說了什麼話？" },
+  { id: "thought", icon: "brain", emoji: "🧠", label: "念頭", hint: "腦中的想法是什麼？" },
 ];
 
 const ADMIN_EMAILS = ['annyantares@dcsh.tp.edu.tw'];
@@ -1259,7 +1288,7 @@ async function renderPlaza() {
       </div>
       <div style="display:flex;gap:4px;margin-bottom:12px;">${pulseDots}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">今天的能量脈搏</div>
-      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();switchPage('energy')">⚡ 記錄當下</button>
+      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();switchPage('energy')"><span style="display:inline-flex;align-items:center;gap:8px;">${icon('zap', 18)}記錄當下</span></button>
     </div>`;
 
   // 分「我的練習」和「探索更多」
@@ -1362,7 +1391,7 @@ window.showDetail = function(actId) {
   if (act.type === 'leadership') {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">每天對應一個領導力能力（日期 = 編號），包含三個層次的解說和今日操練建議。你也可以自己選擇想練的能力。</div>`;
   } else if (act.type === 'checklist') {
-    const items = SENSORY_ITEMS.map(i => `${i.emoji} ${i.label}`).join('、');
+    const items = SENSORY_ITEMS.map(i => i.label).join('、');
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">觀察五種感官：${items}。可以打勾、也可以寫下今天觀察到的。</div>`;
   } else if (act.type === 'text') {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}</div>`;
@@ -1375,7 +1404,7 @@ window.showDetail = function(actId) {
       <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 返回廣場</button>
     </div>
     <div style="text-align:center;padding:24px 20px;">
-      <div style="font-size:36px;margin-bottom:12px;">${act.emoji}</div>
+      <div style="margin-bottom:12px;line-height:0;">${icon(act.icon, 34, act.color, 1.5)}</div>
       <div style="font-family:'Noto Serif TC',serif;font-size:22px;font-weight:700;margin-bottom:8px;">${act.name}</div>
       <div style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">${act.desc}</div>
     </div>
@@ -1480,7 +1509,7 @@ function renderActivitySection(act, dateKey) {
       return `
       <div class="toggle-block" style="margin-bottom:10px;">
         <div class="toggle-header" onclick="toggleSection('sensory-${item.id}')">
-          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
+          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;">${icon(item.icon, 18, 'green')}${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
           <span style="font-size:12px;color:var(--green);font-weight:500;flex-shrink:0;margin-left:8px;">${hasNote?'已記錄 ✓':'點擊記錄'}</span>
         </div>
         <div class="toggle-body" id="section-sensory-${item.id}">
@@ -1504,7 +1533,7 @@ function renderActivitySection(act, dateKey) {
       return `
       <div class="toggle-block" style="margin-bottom:10px;">
         <div class="toggle-header" onclick="toggleSection('inner-${item.id}')">
-          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">${item.emoji} ${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
+          <div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;">${icon(item.icon, 18, 'green')}${item.label}</div>${hasNote ? `<div style="font-size:12px;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>` : `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${item.hint}</div>`}</div>
           <span style="font-size:12px;color:var(--green);font-weight:500;flex-shrink:0;margin-left:8px;">${hasNote?'已記錄 ✓':'點擊記錄'}</span>
         </div>
         <div class="toggle-body" id="section-inner-${item.id}">
@@ -1606,7 +1635,7 @@ function renderActivitySection(act, dateKey) {
     return `
       <div class="simple-checkin-row ${done?'done':''}" style="position:relative;" onclick="toggleSimpleCheckin('${act.id}')">
         <div class="practice-checkbox ${done?'checked':''}" id="simple-cb-${act.id}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <div style="flex:1;font-size:15px;font-weight:500;">${act.emoji} ${act.name}</div>
+        <div style="flex:1;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;">${icon(act.icon, 18, act.color)}${act.name}</div>
         ${done ? '<div style="font-size:12px;color:var(--green);font-weight:600;">✓</div>' : ''}
         <span style="font-size:11px;color:var(--text-muted);opacity:.35;cursor:pointer;margin-left:8px;" onclick="event.stopPropagation();leaveActivity('${act.id}')">取消</span>
       </div>`;
@@ -2124,7 +2153,7 @@ async function renderRecords() {
       const cmp = compareStats || {};
       const sensoryNames = stats.sensoryRanked.map(([id,c]) => {
         const item = SENSORY_ITEMS.find(i=>i.id===id);
-        return item ? `${item.emoji}${item.label} ${c}次` : '';
+        return item ? `${item.label} ${c}次` : '';
       }).filter(Boolean).slice(0,3).join(' · ');
 
       const ldNames = stats.ldIds.map(id => {
@@ -2145,14 +2174,14 @@ async function renderRecords() {
               <div style="font-size:11px;color:var(--text-muted);">感恩則數${compareStats?arrow(stats.gratCount,cmp.gratCount):''}</div>
             </div>
           </div>
-          ${stats.gratTexts.length ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:6px;">🙏 本週感恩</div>${stats.gratTexts.map(t=>`<div style="font-size:13px;color:var(--text);line-height:1.6;padding:2px 0;">· ${t}${t.length>=25?'⋯':''}</div>`).join('')}</div>` : ''}
-          ${sensoryNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">🌿 感官觀察</div><div style="font-size:13px;color:var(--text);">${sensoryNames}</div>${stats.topSensory && compareStats?.topSensory && stats.topSensory.id !== compareStats.topSensory.id ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">觀察最多：從${compareStats.topSensory.label}轉到${stats.topSensory.label}</div>` : ''}</div>` : ''}
-          ${ldNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">🧭 領導力操練</div><div style="font-size:13px;color:var(--text);">${ldNames}</div>${stats.ldGoodTexts.length ? stats.ldGoodTexts.map(t=>`<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">👍 ${t}${t.length>=25?'⋯':''}</div>`).join('') : ''}</div>` : ''}
-          ${stats.enTotal ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;">⚡ 能量紀錄</div><div style="font-size:13px;color:var(--text);">${stats.enTotal} 筆 · 淨值 ${stats.enNet >= 0 ? '+' : ''}${stats.enNet}</div></div>` : ''}
+          ${stats.gratTexts.length ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:6px;">${icon('heart', 14, 'green')}本週感恩</div>${stats.gratTexts.map(t=>`<div style="font-size:13px;color:var(--text);line-height:1.6;padding:2px 0;">· ${t}${t.length>=25?'⋯':''}</div>`).join('')}</div>` : ''}
+          ${sensoryNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;display:flex;align-items:center;gap:6px;">${icon('leaf', 14, 'green')}感官觀察</div><div style="font-size:13px;color:var(--text);">${sensoryNames}</div>${stats.topSensory && compareStats?.topSensory && stats.topSensory.id !== compareStats.topSensory.id ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">觀察最多：從${compareStats.topSensory.label}轉到${stats.topSensory.label}</div>` : ''}</div>` : ''}
+          ${ldNames ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;display:flex;align-items:center;gap:6px;">${icon('compass', 14, 'blue')}領導力操練</div><div style="font-size:13px;color:var(--text);">${ldNames}</div>${stats.ldGoodTexts.length ? stats.ldGoodTexts.map(t=>`<div style="font-size:12px;color:var(--text-muted);margin-top:2px;display:flex;align-items:flex-start;gap:6px;">${icon('thumbs-up', 13)}<span>${t}${t.length>=25?'⋯':''}</span></div>`).join('') : ''}</div>` : ''}
+          ${stats.enTotal ? `<div style="margin-bottom:12px;"><div style="font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:4px;display:flex;align-items:center;gap:6px;">${icon('zap', 14, 'orange')}能量紀錄</div><div style="font-size:13px;color:var(--text);">${stats.enTotal} 筆 · 淨值 ${stats.enNet >= 0 ? '+' : ''}${stats.enNet}</div></div>` : ''}
           <div style="display:flex;gap:6px;font-size:12px;color:var(--text-muted);">
             ${Object.entries(stats.simpleCount).filter(([,c])=>c>0).map(([id,c])=>{
               const act = ACTIVITIES.find(a=>a.id===id);
-              return act ? `<span>${act.emoji}${c}/7</span>` : '';
+              return act ? `<span style="display:inline-flex;align-items:center;gap:4px;">${icon(act.icon, 13, act.color)}${c}/7</span>` : '';
             }).join(' · ')}
           </div>
         </div>`;
@@ -2448,7 +2477,7 @@ async function renderIkigaiReportSection() {
     if (data.ikigaiReportUrl) {
       return `<div class="card" style="margin-bottom:16px;">
         <div style="font-size:14px;font-weight:600;margin-bottom:8px;">我的 IKIGAI 報告</div>
-        <a href="${data.ikigaiReportUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--green-light);border:1.5px solid var(--green);border-radius:8px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;">📄 查看報告</a>
+        <a href="${data.ikigaiReportUrl}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:var(--green-light);border:1.5px solid var(--green);border-radius:8px;color:var(--green);font-size:14px;font-weight:600;text-decoration:none;">${icon('file-text', 16)}查看報告</a>
       </div>`;
     }
   } catch(e) {}
