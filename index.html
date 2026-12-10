@@ -645,7 +645,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where,
-  orderBy, getDocs, serverTimestamp, increment }
+  orderBy, getDocs, serverTimestamp, increment, getCountFromServer }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1037,20 +1037,37 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
     document.getElementById('topbar-login-btn').style.display = 'none';
     document.getElementById('topbar-avatar').style.display = '';
+    let hasSavedJoined = false;
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
       if (snap.exists()) {
         customName = snap.data().customName||'';
         customPhotoURL = snap.data().customPhotoURL||'';
         if (snap.data().timezone) userTimezone = snap.data().timezone;
+        hasSavedJoined = Array.isArray(snap.data().joinedActivities);
         joinedIds = snap.data().joinedActivities || [];
       }
     } catch(e){}
-    // 如果沒有加入任何活動，預設加入全部（向下相容）
-    if (joinedIds.length === 0) {
-      joinedIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
-      // 也加入舊版 mindfulness 的相容 id
+    // 新會員預設什麼都沒參加，要自己到廣場點「參加」。
+    // 舊會員（以前沒存過參加紀錄）：依照他實際打卡過的活動補上，避免練習頁突然變空。
+    if (!hasSavedJoined) {
+      try {
+        const validIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
+        const mySnap = await getDocs(query(collection(db,'checkins'), where('uid','==',user.uid)));
+        const found = new Set();
+        mySnap.docs.forEach(d => {
+          const pid = d.data().practiceId;
+          if (pid === 'mindfulness-v1') ['gratitude-v1','sensory-v1','inner-v1'].forEach(x => found.add(x));
+          else if (validIds.includes(pid)) found.add(pid);
+        });
+        joinedIds = validIds.filter(id => found.has(id));
+        if (joinedIds.length > 0) {
+          await setDoc(doc(db,'users',user.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
+        }
+      } catch(e) { joinedIds = []; }
     }
+    // 把參加紀錄同步到廣場公開名單（只有活動清單，沒有個資）
+    if (joinedIds.length > 0) syncPlazaMembers(joinedIds);
     updateTopbarAvatar();
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
     await loadPracticeData(getTodayKey());
@@ -1071,6 +1088,13 @@ onAuthStateChanged(auth, async (user) => {
 // ════════════════════════════════════════
 // 參加 / 取消活動
 // ════════════════════════════════════════
+// 廣場公開名單：只存參加了哪些活動，用來計算「N 人在練」
+function syncPlazaMembers(ids) {
+  if (!currentUser) return;
+  setDoc(doc(db,'plazaMembers',currentUser.uid), { joinedActivities: ids, updatedAt: serverTimestamp() })
+    .catch(e => console.warn('plaza sync failed:', e));
+}
+
 window.joinActivity = async function(actId) {
   if (!requireLogin()) return;
   if (!joinedIds.includes(actId)) {
@@ -1078,6 +1102,7 @@ window.joinActivity = async function(actId) {
     try {
       await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
     } catch(e) { alert('儲存失敗：'+e.message); return; }
+    syncPlazaMembers(joinedIds);
   }
   switchPage('plaza');
 };
@@ -1088,6 +1113,7 @@ window.leaveActivity = async function(actId) {
   try {
     await setDoc(doc(db,'users',currentUser.uid), { joinedActivities: joinedIds, updatedAt: serverTimestamp() }, { merge: true });
   } catch(e) { alert('儲存失敗：'+e.message); return; }
+  syncPlazaMembers(joinedIds);
   switchPage('plaza');
 };
 
@@ -1297,13 +1323,14 @@ async function renderPlaza() {
 
   // 查詢各活動的參加人數
   let actCounts = {};
-  try {
-    const allUsersSnap = await getDocs(collection(db,'users'));
-    allUsersSnap.docs.forEach(d => {
-      const data = d.data();
-      (data.joinedActivities || []).forEach(id => { actCounts[id] = (actCounts[id] || 0) + 1; });
-    });
-  } catch(e) {}
+  if (currentUser) {
+    await Promise.all(ACTIVITIES.filter(a => a.type !== 'energy').map(async a => {
+      try {
+        const c = await getCountFromServer(query(collection(db,'plazaMembers'), where('joinedActivities','array-contains',a.id)));
+        actCounts[a.id] = c.data().count;
+      } catch(e) {}
+    }));
+  }
 
   function renderActivityCard(act, isJoined) {
     const colorClass = act.color === 'green' ? '' : act.color;
