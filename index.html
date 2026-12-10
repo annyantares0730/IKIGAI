@@ -2282,7 +2282,7 @@ async function renderRecords() {
       const pct = Math.min(Math.round(count / 21 * 100), 100);
       const color = heatCheckColors[id] || '#7ba880';
       let hint;
-      if (count >= 21) hint = '已種進花園 🎉';
+      if (count >= 21) hint = '已兌換成金幣🪙';
       else if (next) hint = `${count} 天 · 再 ${next.min - count} 天 → ${next.emoji}`;
       else hint = '0 天';
       return `
