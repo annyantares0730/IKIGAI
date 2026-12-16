@@ -307,22 +307,22 @@ body {
   padding:10px 12px; font-size:14px; background:var(--bg); color:var(--text);
   outline:none; font-family:inherit; transition:var(--transition);
 }
-.ld-select:focus { border-color:var(--blue); }
+.ld-select:focus { border-color:var(--green); }
 .ld-chip {
   display:inline-flex; align-items:center; gap:6px;
-  padding:6px 12px; background:var(--blue-light); border:1px solid var(--blue);
-  border-radius:8px; font-size:13px; font-weight:500; color:var(--blue);
+  padding:6px 12px; background:var(--green-light); border:1px solid var(--green);
+  border-radius:8px; font-size:13px; font-weight:500; color:var(--green);
   margin:4px 4px 4px 0;
 }
 .ld-chip button {
-  background:none; border:none; color:var(--blue); cursor:pointer;
+  background:none; border:none; color:var(--green); cursor:pointer;
   font-size:16px; line-height:1; padding:0;
 }
 .competency-card {
   background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
   padding:18px; margin-bottom:10px; box-shadow:var(--shadow);
 }
-.competency-num { font-size:12px; font-weight:700; color:var(--blue); letter-spacing:.05em; }
+.competency-num { font-size:12px; font-weight:700; color:var(--green); letter-spacing:.05em; }
 .competency-title {
   font-family: "Noto Serif TC", serif;
   font-size:18px; font-weight:700; margin:5px 0 2px; letter-spacing:0.02em;
@@ -337,8 +337,8 @@ body {
 .l2 .layer-label { color:#2d7a5a; }
 .l3 .layer-label { color:#5a4a8a; }
 .layer-text { font-size:13px; line-height:1.7; color:var(--text-muted); }
-.practice-box-leadership { background:var(--blue-light); border-radius:10px; padding:12px 14px; margin:14px 0; }
-.practice-box-label { font-size:11px; font-weight:700; color:var(--blue); letter-spacing:.5px; margin-bottom:5px; }
+.practice-box-leadership { background:var(--green-light); border-radius:10px; padding:12px 14px; margin:14px 0; }
+.practice-box-label { font-size:11px; font-weight:700; color:var(--green); letter-spacing:.5px; margin-bottom:5px; }
 .practice-box-text { font-size:14px; line-height:1.7; }
 .review-fields { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
 .review-field label { font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px; }
@@ -348,7 +348,7 @@ body {
   min-height:72px; color:var(--text); background:var(--bg);
   outline:none; line-height:1.7; transition:var(--transition);
 }
-.review-field textarea:focus { border-color:var(--blue); }
+.review-field textarea:focus { border-color:var(--green); }
 
 /* Energy */
 .energy-entry-form {
@@ -1992,10 +1992,10 @@ function renderActivitySection(act, dateKey) {
         <div class="practice-section-label" style="margin-bottom:0;">領導力操練</div>
         <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('leadership-v1')">取消參加</span>
       </div>
-      <div class="card" style="border:1.5px solid oklch(78% 0.03 230);padding:0;overflow:hidden;">
+      <div class="card" style="border:1.5px solid oklch(78% 0.03 158);padding:0;overflow:hidden;">
         <div style="padding:16px 18px;border-bottom:1px solid var(--border);">
-          <div style="font-size:11px;font-weight:500;color:var(--blue);letter-spacing:.5px;margin-bottom:10px;">選擇今日能力</div>
-          <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 230);">
+          <div style="font-size:11px;font-weight:500;color:var(--green);letter-spacing:.5px;margin-bottom:10px;">選擇今日能力</div>
+          <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 158);">
             ${optionsHtml}
           </select>
           ${chipsHtml ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;">${chipsHtml}</div>` : ''}
