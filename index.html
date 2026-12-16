@@ -439,19 +439,23 @@ body {
 .en-gauge.out .en-gauge-seg.on { background:var(--orange-mid); border-color:var(--orange-mid); color:var(--white); }
 .en-gauge-val { width:24px; text-align:right; font-size:15px; font-weight:700; flex-shrink:0; font-variant-numeric:tabular-nums; }
 .en-gauge-val.prod { color:var(--prod); } .en-gauge-val.in { color:var(--green); } .en-gauge-val.out { color:var(--orange); }
-.en-heat-strip, .en-heat-axis, .en-heat-marks { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:2px; }
-.en-heat-cell { height:30px; border-radius:3px; }
-.en-heat-cell.empty { background:var(--bg); border:1px dashed var(--border); }
-.en-heat-axis { font-size:10px; color:var(--text-muted); margin-top:3px; }
-.en-heat-legend { display:flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); margin-top:8px; }
-.en-heat-legend i { width:16px; height:10px; border-radius:3px; display:inline-block; }
-.en-heat-mark { display:flex; flex-direction:column; align-items:center; font-size:9px; font-weight:700; line-height:1.3; min-height:26px; }
-.en-heat-mark .in { color:var(--green); } .en-heat-mark .out { color:var(--orange); }
-.en-heat-table { width:100%; border-collapse:collapse; font-size:13px; }
-.en-heat-table th { font-size:11px; font-weight:500; color:var(--text-muted); text-align:right; padding:4px 2px; border-bottom:1px solid var(--border); }
-.en-heat-table td { text-align:right; padding:5px 2px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
-.en-heat-table tr:last-child td { border-bottom:none; }
-.en-heat-table th:first-child, .en-heat-table td:first-child { text-align:left; }
+.en-heat-row { display:grid; grid-template-columns:44px minmax(0,1fr) 30px; align-items:center; gap:4px; margin-bottom:2px; }
+.en-heat-row.e { grid-template-columns:44px minmax(0,1fr) 28px 28px 32px; }
+.en-heat-cells, .en-heat-axis { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:1px; }
+.en-heat-cell { height:16px; border-radius:2px; }
+.en-heat-row.avg .en-heat-cell { height:24px; }
+.en-heat-cell.empty { background:var(--bg); outline:1px dashed var(--border); outline-offset:-1px; }
+.en-heat-lab { font-size:10px; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.en-heat-row.avg .en-heat-lab { font-size:11px; font-weight:700; color:var(--text); }
+.en-heat-v { font-size:11px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.en-heat-v.prod { color:var(--prod); } .en-heat-row.avg .en-heat-v.prod { font-size:13px; }
+.en-heat-v.in { color:var(--green); } .en-heat-v.out { color:var(--orange); } .en-heat-v.none { color:var(--border); font-weight:400; }
+.en-heat-colh { font-size:10px; color:var(--text-muted); text-align:right; }
+.en-heat-sep { border-top:1px solid var(--border); margin:6px 0 6px 48px; }
+.en-heat-axis { font-size:9px; color:var(--text-muted); gap:0; }
+.en-heat-legend { display:flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); margin:8px 0 0 48px; }
+.en-heat-legend i { width:14px; height:9px; border-radius:2px; display:inline-block; }
+.en-heat-sec { font-size:13px; font-weight:600; margin:16px 0 4px; padding-top:12px; border-top:1px solid var(--border); }
 
 /* Date navigation */
 .date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
@@ -1050,7 +1054,7 @@ let autoSaveTimer = null;
 let enLogs = [];
 let enOpenHour = null;        // 能量頁展開的小時
 let enScrollToOpen = false;
-let enView = 'log';           // 'log' 紀錄 / 'heat' 一日熱力
+let enView = 'log';           // 'log' 紀錄 / 'heat' 能量紀錄統計
 let enSleep = { start: 0, end: 8 };
 let enSleepLoaded = false, enSleepExpanded = false;
 let enSaveTimer = null, enSavePendingDate = null;
@@ -2403,7 +2407,7 @@ function renderEnergyPage() {
     </div>
     <div class="energy-view-tabs">
       <button class="energy-view-tab${enView==='log'?' active':''}" onclick="enSetView('log')">紀錄</button>
-      <button class="energy-view-tab${enView==='heat'?' active':''}" onclick="enSetView('heat')">一日熱力</button>
+      <button class="energy-view-tab${enView==='heat'?' active':''}" onclick="enSetView('heat')">能量紀錄統計</button>
     </div>`;
 
   if (enView === 'heat') {
@@ -2500,68 +2504,94 @@ window.enSetScore = function(h, key, n) {
   scheduleEnSave();
 };
 
-// 一日熱力：最近 7 天每小時平均
+// 能量紀錄統計：最近 7 天，每天一排（生產力、能量淨值）＋ 7 天平均
+function enNetColor(v) {
+  if (v === 0) return 'oklch(90% 0.004 70)';
+  const t = Math.min(Math.abs(v), 9) / 9;
+  return v > 0 ? `oklch(${88-40*t}% ${0.02+0.035*t} 158)` : `oklch(${88-32*t}% ${0.022+0.033*t} 54)`;
+}
 async function renderEnergyHeat() {
   const box = document.getElementById('en-heat');
   if (!box || !currentUser) return;
   const today = getTodayKey();
-  const days = Array.from({length:7}, (_,i) => offsetDate(today, -6 + i));
+  const days = Array.from({length:7}, (_,i) => offsetDate(today, -i)); // 最新的在最上面
   const snaps = await Promise.all(days.map(k => getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)).catch(()=>null)));
   if (enView !== 'heat') return;
-  const acc = Array.from({length:24}, () => ({ p:[], i:[], o:[] }));
-  let daysWithProd = 0;
-  snaps.forEach((s, idx) => {
-    if (!s || !s.exists()) return;
-    // 今天用畫面上最新的資料（可能還沒存）
-    const logs = days[idx] === today && getEnPageDate() === today ? enLogs : normalizeEnLogs(s.data().logs || []);
-    let hadProd = false;
-    logs.forEach(l => {
-      if (l.prod != null) { acc[l.hour].p.push(l.prod); hadProd = true; }
-      if (l.inScore != null) acc[l.hour].i.push(l.inScore);
-      if (l.outScore != null) acc[l.hour].o.push(l.outScore);
-    });
-    if (hadProd) daysWithProd++;
-  });
   const avg = a => a.length ? a.reduce((x,y)=>x+y,0) / a.length : null;
-  const H = acc.map((a,h) => ({ h, p:avg(a.p), i:avg(a.i), o:avg(a.o) }));
-  const withP = H.filter(x => x.p != null);
-
-  if (!withP.length) {
-    box.innerHTML = `<div class="card" style="text-align:center;font-size:13px;color:var(--text-muted);padding:28px 16px;line-height:1.8;">最近 7 天還沒有生產力紀錄<br>在「紀錄」點開每個小時，填生產力就會出現在這裡</div>`;
+  // 每天 24 小時
+  const D = days.map((k, idx) => {
+    const s = snaps[idx];
+    // 今天用畫面上最新的資料（可能還沒存）
+    const logs = k === today && getEnPageDate() === today ? enLogs : (s && s.exists() ? normalizeEnLogs(s.data().logs || []) : []);
+    const hrs = Array.from({length:24}, () => null);
+    logs.forEach(l => { if (enHasData(l)) hrs[l.hour] = l; });
+    const P = hrs.map(l => l && l.prod != null ? l.prod : null);
+    const N = hrs.map(l => l && (l.inScore != null || l.outScore != null) ? (l.inScore || 0) - (l.outScore || 0) : null);
+    const hasE = N.some(v => v != null);
+    const sumIn = hrs.reduce((a,l) => a + (l?.inScore || 0), 0);
+    const sumOut = hrs.reduce((a,l) => a + (l?.outScore || 0), 0);
+    return { k, P, N, pAvg: avg(P.filter(v => v != null)), hasE, sumIn, sumOut };
+  });
+  const daysWithProd = D.filter(d => d.pAvg != null).length;
+  const daysWithE = D.filter(d => d.hasE);
+  if (!daysWithProd && !daysWithE.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;font-size:13px;color:var(--text-muted);padding:28px 16px;line-height:1.8;">最近 7 天還沒有紀錄<br>在「紀錄」點開每個小時，填生產力和能量就會出現在這裡</div>`;
     return;
   }
+  const hourAvg = key => Array.from({length:24}, (_,h) => avg(D.map(d => d[key][h]).filter(v => v != null)));
+  const PA = hourAvg('P'), NA = hourAvg('N');
   const f1 = v => v.toFixed(1);
+  const fn = v => Number.isInteger(v) ? String(v) : f1(v);
+  const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fn(Math.abs(v));
   const range = h => `${String(h).padStart(2,'0')}–${String((h+1)%24).padStart(2,'0')} 點`;
+  const WD = ['日','一','二','三','四','五','六'];
+  const dayLab = k => { const [y,m,d] = k.split('-').map(Number); return `${m}/${d} ${WD[new Date(y,m-1,d).getDay()]}`; };
+  const cells = (arr, color, lab, fmt) => arr.map((v,h) => v == null
+    ? `<div class="en-heat-cell empty" title="${lab} ${range(h)}：沒有紀錄"></div>`
+    : `<div class="en-heat-cell" style="background:${color(v)};" title="${lab} ${range(h)}：${fmt(v)}"></div>`).join('');
+  const axis = `<div class="en-heat-row"><span></span><div class="en-heat-axis">${Array.from({length:24},(_,h)=>`<span>${h % 6 === 0 ? h : ''}</span>`).join('')}</div><span></span></div>`;
+  const none = '<span class="en-heat-v none">–</span>';
+
+  // 生產力
+  const withP = PA.map((p,h) => ({ h, p })).filter(x => x.p != null);
   const best = [...withP].sort((a,b)=>b.p-a.p || a.h-b.h).slice(0,2);
   const awake = withP.filter(x => !isEnSleepHour(x.h));
   const worst = awake.length ? [...awake].sort((a,b)=>a.p-b.p || a.h-b.h)[0] : null;
-
-  const strip = H.map(x => x.p == null
-    ? `<div class="en-heat-cell empty" title="${range(x.h)}：沒有紀錄"></div>`
-    : `<div class="en-heat-cell" style="background:${enProdColor(x.p)};" title="${range(x.h)}：平均 ${f1(x.p)}"></div>`).join('');
-  const axis = H.map(x => `<span>${x.h % 6 === 0 ? x.h : ''}</span>`).join('');
-  const marks = H.map(x => `<div class="en-heat-mark">${x.i != null ? `<span class="in">+${Math.round(x.i)}</span>` : ''}${x.o != null ? `<span class="out">-${Math.round(x.o)}</span>` : ''}</div>`).join('');
-  const legend = [1,2,3,4,5].map(v => `<i style="background:${enProdColor(v)}"></i>`).join('');
-  const tableRows = H.filter(x => x.p != null || x.i != null || x.o != null).map(x => `
-    <tr><td>${formatHM(x.h,0)}</td><td>${x.p != null ? f1(x.p) : '–'}</td><td style="color:var(--green);">${x.i != null ? '+'+f1(x.i) : '–'}</td><td style="color:var(--orange);">${x.o != null ? '-'+f1(x.o) : '–'}</td></tr>`).join('');
-
-  box.innerHTML = `
-    <div class="card" style="margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:600;margin-bottom:2px;">你的一天 · 生產力</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">最近 7 天平均 · ${daysWithProd} 天有紀錄</div>
-      <div class="en-heat-strip">${strip}</div>
-      <div class="en-heat-axis">${axis}</div>
-      <div class="en-heat-legend">低 ${legend} 高</div>
+  const pAll = avg(D.map(d => d.pAvg).filter(v => v != null));
+  const prodRows = D.map(d => `<div class="en-heat-row"><span class="en-heat-lab">${dayLab(d.k)}</span><div class="en-heat-cells">${cells(d.P, enProdColor, dayLab(d.k), fn)}</div>${d.pAvg != null ? `<span class="en-heat-v prod">${f1(d.pAvg)}</span>` : none}</div>`).join('');
+  const prodSec = !daysWithProd ? `<div style="font-size:12px;color:var(--text-muted);">最近 7 天還沒有生產力紀錄</div>` : `
+      <div class="en-heat-row"><span></span><span></span><span class="en-heat-colh">平均</span></div>
+      ${prodRows}
+      <div class="en-heat-sep"></div>
+      <div class="en-heat-row avg"><span class="en-heat-lab">7天平均</span><div class="en-heat-cells">${cells(PA, enProdColor, '7天平均', f1)}</div><span class="en-heat-v prod">${f1(pAll)}</span></div>
+      ${axis}
+      <div class="en-heat-legend">低 ${[1,2,3,4,5].map(v => `<i style="background:${enProdColor(v)}"></i>`).join('')} 高</div>
       <div style="font-size:13px;line-height:1.9;margin-top:10px;">
         最強時段　${best.map(x => `<b>${range(x.h)}</b> ${f1(x.p)}`).join(' · ')}<br>
         ${worst ? `最弱時段　<b>${range(worst.h)}</b> ${f1(worst.p)}（不含睡眠）` : ''}
-      </div>
-      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin:14px 0 4px;">同時段的能量（平均）</div>
-      <div class="en-heat-marks">${marks}</div>
-    </div>
-    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">每小時平均</div>
-    <div class="card" style="padding:6px 14px;">
-      <table class="en-heat-table"><tr><th>時段</th><th>生產力</th><th>補充</th><th>減少</th></tr>${tableRows}</table>
+      </div>`;
+
+  // 能量：每格 = 補充 − 減少
+  const eNums = (i, o) => { const n = i - o; return `<span class="en-heat-v in">+${fn(i)}</span><span class="en-heat-v out">−${fn(o)}</span><span class="en-heat-v ${n > 0 ? 'in' : n < 0 ? 'out' : ''}">${sg(n)}</span>`; };
+  const eRows = D.map(d => `<div class="en-heat-row e"><span class="en-heat-lab">${dayLab(d.k)}</span><div class="en-heat-cells">${cells(d.N, enNetColor, dayLab(d.k)+' 淨值', sg)}</div>${d.hasE ? eNums(d.sumIn, d.sumOut) : none+none+none}</div>`).join('');
+  const aIn = avg(daysWithE.map(d => d.sumIn)), aOut = avg(daysWithE.map(d => d.sumOut));
+  const r1 = v => Math.round(v * 10) / 10;
+  const eSec = !daysWithE.length ? `<div style="font-size:12px;color:var(--text-muted);">最近 7 天還沒有能量紀錄</div>` : `
+      <div class="en-heat-row e"><span></span><span></span><span class="en-heat-colh">補充</span><span class="en-heat-colh">減少</span><span class="en-heat-colh">淨值</span></div>
+      ${eRows}
+      <div class="en-heat-sep"></div>
+      <div class="en-heat-row e avg"><span class="en-heat-lab">7天平均</span><div class="en-heat-cells">${cells(NA.map(v => v == null ? null : r1(v)), enNetColor, '7天平均 淨值', sg)}</div>${eNums(r1(aIn), r1(aOut))}</div>
+      <div class="en-heat-row e"><span></span><div class="en-heat-axis">${Array.from({length:24},(_,h)=>`<span>${h % 6 === 0 ? h : ''}</span>`).join('')}</div><span></span><span></span><span></span></div>
+      <div class="en-heat-legend">減少 ${[-8,-4,-1,0,1,4,8].map(v => `<i style="background:${enNetColor(v)}"></i>`).join('')} 補充</div>
+      <div style="font-size:11px;color:var(--text-muted);margin:4px 0 0 48px;">每格 = 那個小時的補充 − 減少，越深差越多</div>`;
+
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px;">你的一週 · 生產力</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">最近 7 天 · ${daysWithProd} 天有紀錄</div>
+      ${prodSec}
+      <div class="en-heat-sec">每天的能量</div>
+      ${eSec}
     </div>`;
 }
 
