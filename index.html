@@ -1234,12 +1234,18 @@ window.saveGuestWithGoogle = async function() {
     await linkWithPopup(currentUser, provider);
     location.reload();
   } catch(e) {
+    console.warn('link failed:', e.code, e);
     if (e.code === 'auth/credential-already-in-use') {
       const ok = confirm('這個 Google 帳號已經有紀錄了。\n要改登入那個帳號嗎？現在的訪客紀錄不會帶過去。');
       if (!ok) return;
       const cred = GoogleAuthProvider.credentialFromError(e);
-      try { if (cred) { await signInWithCredential(auth, cred); location.reload(); } }
-      catch(e2) { alert('登入失敗，請再試一次。'); }
+      if (!cred) {
+        alert('沒辦法直接換過去。請到「會員資料」，按「已經有帳號？改登入原本的帳號」。');
+        switchPage('profile');
+        return;
+      }
+      try { await signInWithCredential(auth, cred); location.reload(); }
+      catch(e2) { alert('登入失敗，請再試一次。（' + (e2.code || e2.message) + '）'); }
       return;
     }
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
