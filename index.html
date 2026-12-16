@@ -776,6 +776,7 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: 'select_account' }); // 每次都讓使用者選帳號
 
 // ════════════════════════════════════════
 // 活動定義（拆分後）
