@@ -24,6 +24,8 @@
   --orange:       oklch(56% 0.055 54);
   --orange-light: oklch(95% 0.018 60);
   --orange-mid:   oklch(66% 0.048 54);
+  --prod:         oklch(42% 0.07 250);   /* 生產力（深海藍） */
+  --prod-light:   oklch(95% 0.012 250);
   --text:         oklch(28% 0.018 60);
   --text-muted:   oklch(58% 0.015 60);
   --border:       oklch(89% 0.01 70);
@@ -384,6 +386,53 @@ body {
 .energy-bar-in  { background:var(--green-mid); border-radius:4px 0 0 4px; min-width:2px; }
 .energy-bar-out { background:var(--orange-mid); border-radius:0 4px 4px 0; min-width:2px; }
 .energy-chart-avg { font-size:11px; color:var(--text-muted); width:36px; flex-shrink:0; text-align:right; }
+/* 每小時能量紀錄 */
+.en-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.en-totals div { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:8px; text-align:center; }
+.en-totals small { display:block; font-size:11px; color:var(--text-muted); }
+.en-totals b { font-size:20px; font-variant-numeric:tabular-nums; }
+.en-sleep-set { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); background:var(--white); border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-bottom:10px; }
+.en-sleep-set select { font:inherit; font-size:13px; color:var(--text); border:1px solid var(--border); border-radius:6px; background:var(--bg); padding:2px 4px; }
+.en-row { display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.en-row:last-child { border-bottom:none; }
+.en-row-time { font-size:13px; font-weight:700; color:var(--orange); width:44px; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.en-row-event { flex:1; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.en-row-chips { display:flex; gap:4px; flex-shrink:0; }
+.en-sleep-row .en-row-time, .en-sleep-row .en-row-event { color:var(--text-muted); font-weight:500; }
+.small-muted { font-size:11px; color:var(--text-muted); }
+.en-now { font-size:11px; font-weight:600; color:var(--orange); }
+.en-chip { font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; font-variant-numeric:tabular-nums; }
+.en-chip.prod { background:var(--prod); color:var(--white); }
+.en-chip.in { background:var(--green-light); color:var(--green); }
+.en-chip.out { background:var(--orange-light); color:var(--orange); }
+.en-edit { background:var(--orange-light); border-radius:10px; padding:10px 12px; margin:2px -6px 8px; }
+.en-edit .energy-event-input { margin-bottom:10px; }
+.en-line { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.en-k { font-size:11px; font-weight:700; width:44px; flex-shrink:0; }
+.en-k.prod { color:var(--prod); } .en-k.in { color:var(--green); } .en-k.out { color:var(--orange); }
+.en-gauge { display:flex; flex:1; gap:2px; }
+.en-gauge-seg { flex:1; min-width:0; height:32px; border:1px solid var(--border); background:var(--white); color:var(--text-muted); font-size:10px; padding:0 0 2px; display:flex; align-items:flex-end; justify-content:center; cursor:pointer; font-family:inherit; }
+.en-gauge-seg:first-child { border-radius:6px 0 0 6px; }
+.en-gauge-seg:last-child { border-radius:0 6px 6px 0; }
+.en-gauge-seg:focus-visible { outline:2px solid var(--text); outline-offset:1px; }
+.en-gauge.prod .en-gauge-seg.on { background:var(--prod); border-color:var(--prod); color:var(--white); }
+.en-gauge.in .en-gauge-seg.on { background:var(--green-mid); border-color:var(--green-mid); color:var(--white); }
+.en-gauge.out .en-gauge-seg.on { background:var(--orange-mid); border-color:var(--orange-mid); color:var(--white); }
+.en-gauge-val { width:24px; text-align:right; font-size:15px; font-weight:700; flex-shrink:0; font-variant-numeric:tabular-nums; }
+.en-gauge-val.prod { color:var(--prod); } .en-gauge-val.in { color:var(--green); } .en-gauge-val.out { color:var(--orange); }
+.en-heat-strip, .en-heat-axis, .en-heat-marks { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:2px; }
+.en-heat-cell { height:30px; border-radius:3px; }
+.en-heat-cell.empty { background:var(--bg); border:1px dashed var(--border); }
+.en-heat-axis { font-size:10px; color:var(--text-muted); margin-top:3px; }
+.en-heat-legend { display:flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); margin-top:8px; }
+.en-heat-legend i { width:16px; height:10px; border-radius:3px; display:inline-block; }
+.en-heat-mark { display:flex; flex-direction:column; align-items:center; font-size:9px; font-weight:700; line-height:1.3; min-height:26px; }
+.en-heat-mark .in { color:var(--green); } .en-heat-mark .out { color:var(--orange); }
+.en-heat-table { width:100%; border-collapse:collapse; font-size:13px; }
+.en-heat-table th { font-size:11px; font-weight:500; color:var(--text-muted); text-align:right; padding:4px 2px; border-bottom:1px solid var(--border); }
+.en-heat-table td { text-align:right; padding:5px 2px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
+.en-heat-table tr:last-child td { border-bottom:none; }
+.en-heat-table th:first-child, .en-heat-table td:first-child { text-align:left; }
 
 /* Date navigation */
 .date-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
@@ -978,8 +1027,12 @@ let autoSaveTimer = null;
 
 // 能量紀錄狀態
 let enLogs = [];
-let enEditingLogId = null;
-let enCurrentInput = 5, enCurrentOutput = 5, enCurrentEvent = '';
+let enOpenHour = null;        // 能量頁展開的小時
+let enScrollToOpen = false;
+let enView = 'log';           // 'log' 紀錄 / 'heat' 一日熱力
+let enSleep = { start: 0, end: 8 };
+let enSleepLoaded = false, enSleepExpanded = false;
+let enSaveTimer = null, enSavePendingDate = null;
 let enViewMode = 'today';
 let enRecordDate = null;
 let enCalendarOpen = false;
@@ -1077,7 +1130,12 @@ window.switchPage = function(page) {
   if (page === 'plaza')    renderPlaza();
   if (page === 'practice') renderPractice();
   if (page === 'records')  renderRecords();
-  if (page === 'energy')   { loadEnergyLogs(getEnPageDate()).then(()=>renderEnergyPage()); }
+  if (page === 'energy')   {
+    // 從「記錄當下」進來：今天就直接展開現在這個小時
+    enView = 'log'; enSleepExpanded = false;
+    if (!enPageDate) { enOpenHour = getNowHourMinute().hour; enScrollToOpen = true; }
+    loadEnergyLogs(getEnPageDate()).then(()=>renderEnergyPage());
+  }
   if (page === 'profile')  renderProfile();
   if (page === 'admin')    renderAdminPage();
   if (page === 'admin-events') renderAdminEventsPage();
@@ -2137,57 +2195,113 @@ async function loadEnergyLogs(dateKey) {
   if (!currentUser) return;
   try {
     const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`));
-    if (snap && snap.exists()) { enLogs = snap.data().logs || []; }
-    else { enLogs = []; }
+    enLogs = (snap && snap.exists()) ? normalizeEnLogs(snap.data().logs || []) : [];
   } catch(e) { enLogs = []; }
+  await loadEnSleep();
 }
 
-async function saveEnergyLogs(dateKey) {
+// 舊紀錄（記到分鐘）歸到各小時：事情用「、」接起來，數字取該小時最後一次
+function normalizeEnLogs(logs) {
+  const byHour = {};
+  [...logs].sort((a,b)=>(a.hour*60+(a.minute||0))-(b.hour*60+(b.minute||0))).forEach(l => {
+    const h = +l.hour;
+    if (!(h >= 0 && h < 24)) return;
+    const cur = byHour[h] || { id:`h${h}`, hour:h, minute:0, event:'', prod:null, inScore:null, outScore:null };
+    const ev = (l.event || '').trim();
+    if (ev && !cur.event.split('、').includes(ev)) cur.event = cur.event ? `${cur.event}、${ev}` : ev;
+    ['prod','inScore','outScore'].forEach(k => { if (l[k] !== undefined && l[k] !== null) cur[k] = l[k]; });
+    byHour[h] = cur;
+  });
+  return Object.values(byHour).sort((a,b)=>a.hour-b.hour);
+}
+function enHasData(l) { return !!(l && ((l.event||'').trim() || l.prod != null || l.inScore != null || l.outScore != null)); }
+function enGet(h) { return enLogs.find(l => l.hour === h) || null; }
+function enEnsure(h) {
+  let l = enGet(h);
+  if (!l) { l = { id:`h${h}`, hour:h, minute:0, event:'', prod:null, inScore:null, outScore:null }; enLogs.push(l); enLogs.sort((a,b)=>a.hour-b.hour); }
+  return l;
+}
+
+async function saveEnergyLogs(dateKey, logs) {
+  const clean = (logs || enLogs).filter(enHasData);
   await setDoc(doc(db,'energyLogs',`${currentUser.uid}_${dateKey}`), {
-    uid: currentUser.uid, date: dateKey, logs: enLogs, updatedAt: serverTimestamp()
+    uid: currentUser.uid, date: dateKey, logs: clean, updatedAt: serverTimestamp()
   });
 }
+// 1.5 秒自動儲存；換日期前先存掉
+function scheduleEnSave() {
+  if (enSaveTimer) clearTimeout(enSaveTimer);
+  const dateKey = getEnPageDate();
+  enSaveTimer = setTimeout(() => flushEnSave(dateKey), 1500);
+  enSavePendingDate = dateKey;
+}
+async function flushEnSave(dateKey) {
+  if (enSaveTimer) { clearTimeout(enSaveTimer); enSaveTimer = null; }
+  const key = dateKey || enSavePendingDate;
+  if (!key || !currentUser) return;
+  enSavePendingDate = null;
+  try { await saveEnergyLogs(key, enLogs.map(l=>({...l}))); showSaved(); }
+  catch(e) { alert('儲存失敗：' + e.message); }
+}
+
+// 睡眠時段：存在 energyLogs/{uid}_settings
+async function loadEnSleep() {
+  if (enSleepLoaded || !currentUser) return;
+  try {
+    const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_settings`));
+    if (snap && snap.exists() && snap.data().sleepStart != null) {
+      enSleep = { start: +snap.data().sleepStart, end: +snap.data().sleepEnd };
+    }
+  } catch(e) {}
+  enSleepLoaded = true;
+}
+function isEnSleepHour(h) {
+  const { start, end } = enSleep;
+  if (start === end) return false;
+  return start < end ? (h >= start && h < end) : (h >= start || h < end);
+}
+window.enSetSleep = async function(which, val) {
+  enSleep = { ...enSleep, [which]: +val };
+  renderEnergyPage();
+  try {
+    await setDoc(doc(db,'energyLogs',`${currentUser.uid}_settings`), {
+      uid: currentUser.uid, sleepStart: enSleep.start, sleepEnd: enSleep.end, updatedAt: serverTimestamp()
+    });
+    showSaved();
+  } catch(e) { alert('儲存失敗：' + e.message); }
+};
 
 function getEnPageDate() { return enPageDate || getTodayKey(); }
 
+// 生產力漸層：越深越高（1–5）
+function enProdColor(v) {
+  const t = Math.max(0, Math.min(1, (v - 1) / 4));
+  return `oklch(${(95 - t*53).toFixed(1)}% ${(0.012 + t*0.058).toFixed(3)} 250)`;
+}
+function enEsc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function enGauge(h, key, v, max) {
+  const cls = key === 'prod' ? 'prod' : key === 'inScore' ? 'in' : 'out';
+  const cells = Array.from({length:max}, (_,i) => {
+    const n = i + 1;
+    return `<button type="button" class="en-gauge-seg${v != null && n <= v ? ' on' : ''}" onclick="enSetScore(${h},'${key}',${n})" aria-label="${n}">${n}</button>`;
+  }).join('');
+  return `<div class="en-gauge ${cls}">${cells}</div><div class="en-gauge-val ${cls}">${v ?? '–'}</div>`;
+}
+function enChips(l) {
+  if (!l || (l.prod == null && l.inScore == null && l.outScore == null)) return '';
+  return `${l.prod != null ? `<span class="en-chip prod">${l.prod}</span>` : ''}${l.inScore != null ? `<span class="en-chip in">+${l.inScore}</span>` : ''}${l.outScore != null ? `<span class="en-chip out">-${l.outScore}</span>` : ''}`;
+}
+
 function renderEnergyPage() {
   const container = document.getElementById('energy-content');
+  if (!container) return;
   const today = getTodayKey();
   const epDate = getEnPageDate();
   const epIsToday = epDate === today;
   const epIsYesterday = epDate === offsetDate(today, -1);
   const epCanFwd = epDate < today;
-  let epLabel;
-  if (epIsToday) epLabel = `今天 · ${formatDate(epDate)}`;
-  else if (epIsYesterday) epLabel = `昨天 · ${formatDate(epDate)}`;
-  else epLabel = formatDate(epDate);
 
-  const { hour, minute } = getNowHourMinute();
-  const isEditing = enEditingLogId !== null;
-  let editLog = null;
-  if (isEditing) editLog = enLogs.find(l => l.id === enEditingLogId);
-
-  const displayHour   = isEditing ? editLog.hour   : hour;
-  const displayMinute = isEditing ? editLog.minute  : minute;
-  const displayEvent  = isEditing ? editLog.event   : enCurrentEvent;
-  const displayIn     = isEditing ? editLog.inScore  : enCurrentInput;
-  const displayOut    = isEditing ? editLog.outScore : enCurrentOutput;
-
-  const sortedLogs = [...enLogs].sort((a,b)=>b.hour*60+b.minute - (a.hour*60+a.minute));
-  const logRows = sortedLogs.length === 0
-    ? '<div style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">還沒有紀錄，記下當下這一刻吧</div>'
-    : sortedLogs.map(l => `
-        <div class="energy-log-row" onclick="enEditLog('${l.id}')">
-          <div class="energy-log-time">${formatHM(l.hour, l.minute)}</div>
-          <div class="energy-log-event">${l.event || '—'}</div>
-          <div class="energy-log-scores">
-            ${l.inScore  ? `<span class="energy-log-score in">+${l.inScore}</span>`  : ''}
-            ${l.outScore ? `<span class="energy-log-score out">-${l.outScore}</span>` : ''}
-          </div>
-          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" width="14" height="14" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>`).join('');
-
-  container.innerHTML = `
+  const header = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <button onclick="switchPage('plaza')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">← 廣場</button>
       <button onclick="switchPage('records')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 0;">統計 →</button>
@@ -2195,7 +2309,57 @@ function renderEnergyPage() {
     <div style="border-left:4px solid var(--orange);border-radius:0;padding:4px 0 4px 16px;margin-bottom:12px;">
       <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;">當下能量紀錄</div>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:16px;">
+    <div class="energy-view-tabs">
+      <button class="energy-view-tab${enView==='log'?' active':''}" onclick="enSetView('log')">紀錄</button>
+      <button class="energy-view-tab${enView==='heat'?' active':''}" onclick="enSetView('heat')">一日熱力</button>
+    </div>`;
+
+  if (enView === 'heat') {
+    container.innerHTML = header + `<div id="en-heat"><div class="loading-screen" style="min-height:160px;"><div class="spinner"></div></div></div>`;
+    renderEnergyHeat();
+    return;
+  }
+
+  let sumIn = 0, sumOut = 0;
+  enLogs.forEach(l => { sumIn += (l.inScore || 0); sumOut += (l.outScore || 0); });
+  const net = sumIn - sumOut;
+  const nowHour = getNowHourMinute().hour;
+
+  const rowHtml = h => {
+    const l = enGet(h);
+    const isNow = epIsToday && h === nowHour;
+    const open = enOpenHour === h;
+    const row = `
+      <div class="en-row${open ? ' open' : ''}" id="en-row-${h}" onclick="enToggleHour(${h})">
+        <span class="en-row-time">${formatHM(h,0)}</span>
+        <span class="en-row-event" id="en-row-event-${h}">${l && l.event ? enEsc(l.event) : (isNow ? '<span class="en-now">現在</span>' : '')}</span>
+        <span class="en-row-chips">${enChips(l)}</span>
+      </div>`;
+    if (!open) return row;
+    return row + `
+      <div class="en-edit">
+        <input class="energy-event-input" id="en-event-${h}" type="text" placeholder="在做什麼？（可空白）" value="${enEsc(l?.event || '')}" maxlength="40" oninput="enSetEvent(${h}, this.value)">
+        <div class="en-line"><span class="en-k prod">生產力</span>${enGauge(h,'prod',l?.prod ?? null,5)}</div>
+        <div class="en-line"><span class="en-k in">輸入 +</span>${enGauge(h,'inScore',l?.inScore ?? null,10)}</div>
+        <div class="en-line"><span class="en-k out">輸出 −</span>${enGauge(h,'outScore',l?.outScore ?? null,10)}</div>
+      </div>`;
+  };
+
+  // 連續的睡眠小時（沒有紀錄的）收成一列
+  let rows = '';
+  for (let h = 0; h < 24; ) {
+    if (isEnSleepHour(h) && !enHasData(enGet(h)) && !enSleepExpanded && enOpenHour !== h) {
+      let e = h;
+      while (e + 1 < 24 && isEnSleepHour(e + 1) && !enHasData(enGet(e + 1)) && enOpenHour !== e + 1) e++;
+      rows += `<div class="en-row en-sleep-row" onclick="enExpandSleep()"><span class="en-row-time">${formatHM(h,0)}</span><span class="en-row-event">睡眠 · 到 ${formatHM(e+1 === 24 ? 0 : e+1,0)}</span><span class="en-row-chips"><span class="small-muted">點開補記</span></span></div>`;
+      h = e + 1;
+    } else { rows += rowHtml(h); h++; }
+  }
+
+  const hourOpts = sel => Array.from({length:24},(_,i)=>`<option value="${i}"${i===sel?' selected':''}>${formatHM(i,0)}</option>`).join('');
+
+  container.innerHTML = header + `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:14px;">
       <button class="date-nav-btn" onclick="enPageNav(-1)" style="width:34px;height:34px;">‹</button>
       <div style="display:flex;align-items:center;gap:6px;">
         <button onclick="enPageJumpYesterday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsYesterday?'var(--orange)':'var(--border)'};background:${epIsYesterday?'var(--orange-light)':'var(--white)'};color:${epIsYesterday?'var(--orange)':'var(--text-muted)'};">補昨天</button>
@@ -2204,124 +2368,131 @@ function renderEnergyPage() {
       </div>
       <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
     </div>
-    <div class="energy-entry-form">
-      <div style="display:flex;align-items:baseline;gap:10px;justify-content:center;">
-        <div class="energy-time-label" id="en-time-display">${formatHM(displayHour, displayMinute)}</div>
-        <button onclick="enToggleTimePicker()" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;">${isEditing ? '改時間' : '補登記'}</button>
-      </div>
-      <div class="energy-time-sub">${isEditing ? '編輯紀錄' : '現在時刻'}</div>
-      <div id="en-time-picker" style="display:none;margin:8px 0 4px;text-align:center;">
-        <input type="time" id="en-time-input" value="${String(displayHour).padStart(2,'0')}:${String(displayMinute).padStart(2,'0')}"
-          style="font-size:18px;border:1.5px solid var(--orange);border-radius:8px;padding:6px 12px;background:var(--orange-light);color:var(--text);outline:none;"
-          onchange="enApplyTime(this.value)">
-      </div>
-      <input class="energy-event-input" id="en-event" type="text" placeholder="在做什麼？（可空白）" value="${displayEvent}" oninput="enCurrentEvent=this.value" maxlength="40">
-      <div class="energy-sliders">
-        <div class="energy-slider-group in">
-          <label>輸入能量（+）</label>
-          <div class="energy-slider-wrap">
-            <input type="range" id="en-in" min="0" max="10" value="${displayIn}" oninput="enCurrentInput=+this.value;document.getElementById('en-in-badge').textContent=this.value">
-            <div class="energy-score-badge in" id="en-in-badge">${displayIn}</div>
-          </div>
-        </div>
-        <div class="energy-slider-group out">
-          <label>輸出能量（-）</label>
-          <div class="energy-slider-wrap">
-            <input type="range" id="en-out" min="0" max="10" value="${displayOut}" oninput="enCurrentOutput=+this.value;document.getElementById('en-out-badge').textContent=this.value">
-            <div class="energy-score-badge out" id="en-out-badge">${displayOut}</div>
-          </div>
-        </div>
-      </div>
+    <div class="en-totals">
+      <div><small>${epIsToday?'今日':'當日'}輸入</small><b style="color:var(--green);">+${sumIn}</b></div>
+      <div><small>${epIsToday?'今日':'當日'}輸出</small><b style="color:var(--orange);">-${sumOut}</b></div>
+      <div><small>淨值</small><b>${net > 0 ? '+' : ''}${net}</b></div>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:16px;">
-      <button class="btn-complete orange" style="flex:1;margin-top:0;" id="btn-en-save" onclick="enSaveLog()">
-        ${isEditing ? '儲存修改' : '記錄當下'}
-      </button>
-      ${isEditing ? `<button class="btn-secondary" style="flex:0 0 80px;margin-top:0;" onclick="enDeleteLog('${enEditingLogId}')">刪除</button>` : ''}
+    <div class="en-sleep-set">
+      <span>睡眠</span>
+      <select onchange="enSetSleep('start', this.value)" aria-label="睡眠開始">${hourOpts(enSleep.start)}</select>
+      <span>到</span>
+      <select onchange="enSetSleep('end', this.value)" aria-label="睡眠結束">${hourOpts(enSleep.end)}</select>
+      <span style="margin-left:auto;">自動略過</span>
     </div>
-    ${isEditing ? `<button class="btn-secondary" style="margin-bottom:16px;" onclick="enCancelEdit()">取消</button>` : ''}
-    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">${epIsToday?'今日':'當日'}紀錄（${enLogs.length} 筆）</div>
-    <div class="card" style="padding:4px 14px;">${logRows}</div>`;
+    <div class="card" style="padding:2px 14px;">${rows}</div>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">點一列展開來填，1.5 秒後自動儲存</div>`;
+
+  if (enScrollToOpen && enOpenHour != null) {
+    enScrollToOpen = false;
+    requestAnimationFrame(() => document.getElementById(`en-row-${enOpenHour}`)?.scrollIntoView({ block:'center' }));
+  }
 }
 
-window.enToggleTimePicker = function() {
-  const picker = document.getElementById('en-time-picker');
-  if (picker) picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+window.enSetView = function(v) { enView = v; renderEnergyPage(); };
+window.enToggleHour = function(h) { enOpenHour = enOpenHour === h ? null : h; renderEnergyPage(); };
+window.enExpandSleep = function() { enSleepExpanded = true; renderEnergyPage(); };
+window.enSetEvent = function(h, val) {
+  const l = enEnsure(h);
+  l.event = val.trim();
+  const el = document.getElementById(`en-row-event-${h}`);
+  if (el) el.textContent = l.event;
+  scheduleEnSave();
 };
-window.enApplyTime = function(val) {
-  const [h, m] = val.split(':').map(Number);
-  const display = document.getElementById('en-time-display');
-  if (display) display.textContent = formatHM(h, m);
-  const input = document.getElementById('en-time-input');
-  if (input) input.value = val;
-};
-window.enEditLog = function(id) {
-  enEditingLogId = id;
-  const log = enLogs.find(l=>l.id===id);
-  if (log) { enCurrentEvent=log.event||''; enCurrentInput=log.inScore||5; enCurrentOutput=log.outScore||5; }
+window.enSetScore = function(h, key, n) {
+  const l = enEnsure(h);
+  l[key] = l[key] === n ? null : n;
+  if (!enHasData(l)) enLogs = enLogs.filter(x => x !== l);
   renderEnergyPage();
+  scheduleEnSave();
 };
-window.enCancelEdit = function() {
-  enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-  renderEnergyPage();
-};
-window.enDeleteLog = async function(id) {
-  if (!confirm('刪除這筆紀錄？')) return;
-  enLogs = enLogs.filter(l=>l.id!==id);
-  await saveEnergyLogs(getEnPageDate());
-  enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-  renderEnergyPage();
-};
-window.enSaveLog = async function() {
-  const btn = document.getElementById('btn-en-save');
-  if (btn) { btn.disabled=true; btn.textContent='儲存中⋯'; }
-  const input = document.getElementById('en-time-input');
-  let h, m;
-  if (input) { [h, m] = input.value.split(':').map(Number); }
-  else { const now = new Date(); h = now.getHours(); m = now.getMinutes(); }
 
-  const eventVal = document.getElementById('en-event')?.value?.trim() || enCurrentEvent;
-  const inVal    = +(document.getElementById('en-in')?.value  || enCurrentInput);
-  const outVal   = +(document.getElementById('en-out')?.value || enCurrentOutput);
+// 一日熱力：最近 7 天每小時平均
+async function renderEnergyHeat() {
+  const box = document.getElementById('en-heat');
+  if (!box || !currentUser) return;
   const today = getTodayKey();
+  const days = Array.from({length:7}, (_,i) => offsetDate(today, -6 + i));
+  const snaps = await Promise.all(days.map(k => getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)).catch(()=>null)));
+  if (enView !== 'heat') return;
+  const acc = Array.from({length:24}, () => ({ p:[], i:[], o:[] }));
+  let daysWithProd = 0;
+  snaps.forEach((s, idx) => {
+    if (!s || !s.exists()) return;
+    // 今天用畫面上最新的資料（可能還沒存）
+    const logs = days[idx] === today && getEnPageDate() === today ? enLogs : normalizeEnLogs(s.data().logs || []);
+    let hadProd = false;
+    logs.forEach(l => {
+      if (l.prod != null) { acc[l.hour].p.push(l.prod); hadProd = true; }
+      if (l.inScore != null) acc[l.hour].i.push(l.inScore);
+      if (l.outScore != null) acc[l.hour].o.push(l.outScore);
+    });
+    if (hadProd) daysWithProd++;
+  });
+  const avg = a => a.length ? a.reduce((x,y)=>x+y,0) / a.length : null;
+  const H = acc.map((a,h) => ({ h, p:avg(a.p), i:avg(a.i), o:avg(a.o) }));
+  const withP = H.filter(x => x.p != null);
 
-  if (enEditingLogId) {
-    enLogs = enLogs.map(l => l.id===enEditingLogId
-      ? { ...l, hour:h, minute:m, event:eventVal, inScore:inVal, outScore:outVal } : l);
-  } else {
-    enLogs.push({ id: `${Date.now()}`, hour:h, minute:m, event:eventVal, inScore:inVal, outScore:outVal });
+  if (!withP.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;font-size:13px;color:var(--text-muted);padding:28px 16px;line-height:1.8;">最近 7 天還沒有生產力紀錄<br>在「紀錄」點開每個小時，填生產力就會出現在這裡</div>`;
+    return;
   }
-  try {
-    await saveEnergyLogs(getEnPageDate());
-    enEditingLogId=null; enCurrentEvent=''; enCurrentInput=5; enCurrentOutput=5;
-    renderEnergyPage();
-  } catch(e) { alert('儲存失敗：'+e.message); if(btn){btn.disabled=false;btn.textContent='記錄當下';} }
-};
+  const f1 = v => v.toFixed(1);
+  const range = h => `${String(h).padStart(2,'0')}–${String((h+1)%24).padStart(2,'0')} 點`;
+  const best = [...withP].sort((a,b)=>b.p-a.p || a.h-b.h).slice(0,2);
+  const awake = withP.filter(x => !isEnSleepHour(x.h));
+  const worst = awake.length ? [...awake].sort((a,b)=>a.p-b.p || a.h-b.h)[0] : null;
+
+  const strip = H.map(x => x.p == null
+    ? `<div class="en-heat-cell empty" title="${range(x.h)}：沒有紀錄"></div>`
+    : `<div class="en-heat-cell" style="background:${enProdColor(x.p)};" title="${range(x.h)}：平均 ${f1(x.p)}"></div>`).join('');
+  const axis = H.map(x => `<span>${x.h % 6 === 0 ? x.h : ''}</span>`).join('');
+  const marks = H.map(x => `<div class="en-heat-mark">${x.i != null ? `<span class="in">+${Math.round(x.i)}</span>` : ''}${x.o != null ? `<span class="out">-${Math.round(x.o)}</span>` : ''}</div>`).join('');
+  const legend = [1,2,3,4,5].map(v => `<i style="background:${enProdColor(v)}"></i>`).join('');
+  const tableRows = H.filter(x => x.p != null || x.i != null || x.o != null).map(x => `
+    <tr><td>${formatHM(x.h,0)}</td><td>${x.p != null ? f1(x.p) : '–'}</td><td style="color:var(--green);">${x.i != null ? '+'+f1(x.i) : '–'}</td><td style="color:var(--orange);">${x.o != null ? '-'+f1(x.o) : '–'}</td></tr>`).join('');
+
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px;">你的一天 · 生產力</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">最近 7 天平均 · ${daysWithProd} 天有紀錄</div>
+      <div class="en-heat-strip">${strip}</div>
+      <div class="en-heat-axis">${axis}</div>
+      <div class="en-heat-legend">低 ${legend} 高</div>
+      <div style="font-size:13px;line-height:1.9;margin-top:10px;">
+        最強時段　${best.map(x => `<b>${range(x.h)}</b> ${f1(x.p)}`).join(' · ')}<br>
+        ${worst ? `最弱時段　<b>${range(worst.h)}</b> ${f1(worst.p)}（不含睡眠）` : ''}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin:14px 0 4px;">同時段的能量（平均）</div>
+      <div class="en-heat-marks">${marks}</div>
+    </div>
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">每小時平均</div>
+    <div class="card" style="padding:6px 14px;">
+      <table class="en-heat-table"><tr><th>時段</th><th>生產力</th><th>輸入</th><th>輸出</th></tr>${tableRows}</table>
+    </div>`;
+}
 
 // 能量頁日期切換
-window.enPageNav = async function(dir) {
-  const cur = getEnPageDate();
-  const next = offsetDate(cur, dir);
-  if (dir > 0 && next > getTodayKey()) return;
-  enPageDate = next === getTodayKey() ? null : next;
+async function enGoDate(dateKey) {
+  if (enSavePendingDate) await flushEnSave(enSavePendingDate);
+  enPageDate = dateKey === getTodayKey() ? null : dateKey;
+  enOpenHour = null; enSleepExpanded = false;
   await loadEnergyLogs(getEnPageDate());
-  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
   renderEnergyPage();
+}
+window.enPageNav = async function(dir) {
+  const next = offsetDate(getEnPageDate(), dir);
+  if (dir > 0 && next > getTodayKey()) return;
+  await enGoDate(next);
 };
 window.enPageJumpToday = async function() {
   if (getEnPageDate() === getTodayKey()) return;
-  enPageDate = null;
-  await loadEnergyLogs(getTodayKey());
-  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
-  renderEnergyPage();
+  await enGoDate(getTodayKey());
 };
 window.enPageJumpYesterday = async function() {
   const yesterday = offsetDate(getTodayKey(), -1);
   if (getEnPageDate() === yesterday) return;
-  enPageDate = yesterday;
-  await loadEnergyLogs(yesterday);
-  enEditingLogId = null; enCurrentEvent = ''; enCurrentInput = 5; enCurrentOutput = 5;
-  renderEnergyPage();
+  await enGoDate(yesterday);
 };
 
 // ════════════════════════════════════════
