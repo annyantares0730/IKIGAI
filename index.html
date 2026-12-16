@@ -307,22 +307,22 @@ body {
   padding:10px 12px; font-size:14px; background:var(--bg); color:var(--text);
   outline:none; font-family:inherit; transition:var(--transition);
 }
-.ld-select:focus { border-color:var(--blue); }
+.ld-select:focus { border-color:var(--green); }
 .ld-chip {
   display:inline-flex; align-items:center; gap:6px;
-  padding:6px 12px; background:var(--blue-light); border:1px solid var(--blue);
-  border-radius:8px; font-size:13px; font-weight:500; color:var(--blue);
+  padding:6px 12px; background:var(--green-light); border:1px solid var(--green);
+  border-radius:8px; font-size:13px; font-weight:500; color:var(--green);
   margin:4px 4px 4px 0;
 }
 .ld-chip button {
-  background:none; border:none; color:var(--blue); cursor:pointer;
+  background:none; border:none; color:var(--green); cursor:pointer;
   font-size:16px; line-height:1; padding:0;
 }
 .competency-card {
   background:var(--white); border:1px solid var(--border); border-radius:var(--radius);
   padding:18px; margin-bottom:10px; box-shadow:var(--shadow);
 }
-.competency-num { font-size:12px; font-weight:700; color:var(--blue); letter-spacing:.05em; }
+.competency-num { font-size:12px; font-weight:700; color:var(--green); letter-spacing:.05em; }
 .competency-title {
   font-family: "Noto Serif TC", serif;
   font-size:18px; font-weight:700; margin:5px 0 2px; letter-spacing:0.02em;
@@ -337,8 +337,8 @@ body {
 .l2 .layer-label { color:#2d7a5a; }
 .l3 .layer-label { color:#5a4a8a; }
 .layer-text { font-size:13px; line-height:1.7; color:var(--text-muted); }
-.practice-box-leadership { background:var(--blue-light); border-radius:10px; padding:12px 14px; margin:14px 0; }
-.practice-box-label { font-size:11px; font-weight:700; color:var(--blue); letter-spacing:.5px; margin-bottom:5px; }
+.practice-box-leadership { background:var(--green-light); border-radius:10px; padding:12px 14px; margin:14px 0; }
+.practice-box-label { font-size:11px; font-weight:700; color:var(--green); letter-spacing:.5px; margin-bottom:5px; }
 .practice-box-text { font-size:14px; line-height:1.7; }
 .review-fields { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
 .review-field label { font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:5px; }
@@ -348,7 +348,7 @@ body {
   min-height:72px; color:var(--text); background:var(--bg);
   outline:none; line-height:1.7; transition:var(--transition);
 }
-.review-field textarea:focus { border-color:var(--blue); }
+.review-field textarea:focus { border-color:var(--green); }
 
 /* Energy */
 .energy-entry-form {
@@ -852,10 +852,10 @@ const ACTIVITIES = [
   { id: "gratitude-v1",    icon: "heart", emoji: "🙏", name: "每日感恩",     desc: "寫下今天值得感謝的人事物",                     color: "green",  type: "text" },
   { id: "sensory-v1",      icon: "leaf", emoji: "🌿", name: "感官觀察",     desc: "從五感出發，觀察今天的感受",                   color: "green",  type: "checklist" },
   { id: "inner-v1",        icon: "message-circle", emoji: "💭", name: "內在輸出",     desc: "語言、行為、念頭——今天的內在輸出",             color: "green",  type: "text" },
-  { id: "leadership-v1",   icon: "compass", emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "blue",   type: "leadership" },
+  { id: "leadership-v1",   icon: "compass", emoji: "🧭", name: "每日領導力操練", desc: "31 Leadership Competencies · Action Learning", color: "green",  type: "leadership" },
   { id: "energy-v1",       icon: "zap", emoji: "⚡", name: "當下能量紀錄",   desc: "隨時記下這一刻的能量流動",                     color: "orange", type: "energy" },
-  { id: "sunshine-v1",     icon: "sun", emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green",  type: "simple" },
-  { id: "barefoot-v1",     icon: "grass", emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green",  type: "simple" },
+  { id: "sunshine-v1",     icon: "sun", emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "blue",   type: "simple" },
+  { id: "barefoot-v1",     icon: "grass", emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "blue",   type: "simple" },
   { id: "water-v1",        icon: "droplet", emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue",   type: "simple" },
   { id: "lifeweeks-v1",    icon: "calendar", emoji: "📅", name: "人生週曆",       desc: "每週一次：這週過得好不好，給自己一句悄悄話",   color: "green",  type: "weekly" },
 ];
@@ -2053,13 +2053,13 @@ function renderActivitySection(act, dateKey) {
 
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div class="practice-section-label blue" style="margin-bottom:0;">領導力操練</div>
+        <div class="practice-section-label" style="margin-bottom:0;">領導力操練</div>
         <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('leadership-v1')">取消參加</span>
       </div>
-      <div class="card" style="border:1.5px solid oklch(78% 0.03 230);padding:0;overflow:hidden;">
+      <div class="card" style="border:1.5px solid oklch(78% 0.03 158);padding:0;overflow:hidden;">
         <div style="padding:16px 18px;border-bottom:1px solid var(--border);">
-          <div style="font-size:11px;font-weight:500;color:var(--blue);letter-spacing:.5px;margin-bottom:10px;">選擇今日能力</div>
-          <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 230);">
+          <div style="font-size:11px;font-weight:500;color:var(--green);letter-spacing:.5px;margin-bottom:10px;">選擇今日能力</div>
+          <select class="ld-select" id="ld-add-select" onchange="addLdItem(+this.value);this.value='';" style="border-color:oklch(78% 0.03 158);">
             ${optionsHtml}
           </select>
           ${chipsHtml ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;">${chipsHtml}</div>` : ''}
@@ -3098,7 +3098,7 @@ async function renderRecords() {
 
     const heatActIds = joinedIds.filter(id => !NON_DAILY_IDS.includes(id));
     const heatActNames = { 'gratitude-v1':'感恩', 'sensory-v1':'感官', 'inner-v1':'內在', 'leadership-v1':'領導力', 'sunshine-v1':'曬太陽', 'barefoot-v1':'踩草皮', 'water-v1':'喝水', 'energy-v1':'能量' };
-    const heatCheckColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#3a6a8a', 'sunshine-v1':'#2d7a5a', 'barefoot-v1':'#2d7a5a', 'water-v1':'#3a6a8a', 'energy-v1':'#c9843a' };
+    const heatCheckColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#2d7a5a', 'sunshine-v1':'#3a6a8a', 'barefoot-v1':'#3a6a8a', 'water-v1':'#3a6a8a', 'energy-v1':'#c9843a' };
 
     let checkGridHtml = '';
     if (heatActIds.length > 0 || joinedIds.includes('energy-v1')) {
