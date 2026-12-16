@@ -29,6 +29,10 @@
   --border:       oklch(89% 0.01 70);
   --bg:           oklch(96.5% 0.01 70);
   --white:        oklch(99% 0.006 70);
+  /* 人生週曆專用（2026-12-14 Anny 選定：淡金＋柔和藍） */
+  --lw-good:      oklch(86% 0.11 90);
+  --lw-bad:       oklch(68% 0.07 240);
+  --lw-lived:     oklch(78% 0.012 70);
   --radius: 12px;
   --shadow: 0 1px 3px oklch(0% 0 0 / 6%), 0 1px 8px oklch(0% 0 0 / 4%);
   --shadow-hover: 0 3px 12px oklch(0% 0 0 / 10%), 0 1px 4px oklch(0% 0 0 / 6%);
@@ -390,6 +394,39 @@ body {
 }
 .date-nav-btn:hover:not(:disabled) { background:var(--border); color:var(--text); }
 .date-nav-btn:disabled { opacity:.25; cursor:default; }
+
+/* 人生週曆 */
+.lw-weeknav { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.lw-mood {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+  padding:10px; min-height:44px; border:1.5px solid var(--border); border-radius:10px;
+  background:var(--white); color:var(--text); font-size:14px; font-family:inherit;
+  cursor:pointer; transition:var(--transition);
+}
+.lw-mood i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+.lw-mood.on { border-color:var(--green); background:var(--green-light); color:var(--green); font-weight:600; }
+.lw-label { display:block; font-size:13px; font-weight:600; color:var(--text); margin:16px 0 6px; }
+.lw-input {
+  width:100%; border:1.5px solid var(--border); border-radius:8px; padding:10px 12px;
+  font-size:15px; line-height:1.7; background:var(--bg); color:var(--text);
+  font-family:inherit; outline:none; resize:vertical;
+}
+.lw-input:focus { border-color:var(--green-mid); }
+.lw-head { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; }
+.lw-grid { display:block; width:100%; max-width:460px; height:auto; margin:12px auto 0; cursor:pointer; }
+.lw-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; color:var(--text-muted); margin-top:10px; }
+.lw-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+.lw-year { border-top:1px dashed var(--border); margin-top:14px; padding-top:14px; }
+.lw-weeks { display:grid; grid-template-columns:repeat(27, minmax(0,1fr)); gap:3px; margin:10px 0 4px; }
+.lw-weeks button { aspect-ratio:1; border:0; border-radius:2px; padding:0; cursor:pointer; }
+.lw-weeks button:disabled { cursor:default; }
+.lw-entry { border-top:1px solid var(--border); padding:12px 0; transition:background .6s ease; }
+.lw-entry.flash { background:var(--green-light); }
+.lw-entry-head { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+.lw-entry-head i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+.lw-entry-label { font-size:11px; color:var(--text-muted); margin-top:8px; }
+.lw-entry-text { font-size:14px; line-height:1.7; color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.lw-hint { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--orange); margin-top:6px; }
 .date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 
 /* Records */
@@ -682,12 +719,20 @@ const ACTIVITIES = [
   { id: "sunshine-v1",     icon: "sun", emoji: "☀️", name: "曬太陽打卡",     desc: "走出去，讓陽光落在你身上",                     color: "green",  type: "simple" },
   { id: "barefoot-v1",     icon: "grass", emoji: "🌱", name: "踩草皮打卡",     desc: "赤腳踩地，接地氣",                             color: "green",  type: "simple" },
   { id: "water-v1",        icon: "droplet", emoji: "💧", name: "喝水量打卡",     desc: "今天喝夠水了嗎",                               color: "blue",   type: "simple" },
+  { id: "lifeweeks-v1",    icon: "calendar", emoji: "📅", name: "人生週曆",       desc: "每週一次：這週過得好不好，給自己一句悄悄話",   color: "green",  type: "weekly" },
 ];
+// 不是「每天打卡」的活動：不讀寫 checkins，不算進 30 天總覽、成長與金幣
+const NON_DAILY_IDS = ['energy-v1', 'lifeweeks-v1'];
 
 // ════════════════════════════════════════
 // 細線圖示（Lucide 風格，線寬 1.8）— emoji 只留在成長系統與「複製文字」
 // ════════════════════════════════════════
 const ICON_PATHS = {
+  "calendar": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>",
+  "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+  "chevron-up": "<path d=\"m18 15-6-6-6 6\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>",
+  "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
   "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\"/>",
   "ear": "<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>",
   "leaf": "<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\"/><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\"/>",
@@ -852,6 +897,7 @@ function getGreetingByHour() {
 // ════════════════════════════════════════
 let currentUser = null;
 let customName = '';
+let userBirthday = ''; // 人生週曆用，格式 YYYY-MM-DD
 let customPhotoURL = '';
 let userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let joinedIds = []; // 已參加的活動 id 列表
@@ -1045,11 +1091,13 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('topbar-login-btn').style.display = 'none';
     document.getElementById('topbar-avatar').style.display = '';
     let hasSavedJoined = false;
+    lwAll = null; userBirthday = '';
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
       if (snap.exists()) {
         customName = snap.data().customName||'';
         customPhotoURL = snap.data().customPhotoURL||'';
+        userBirthday = snap.data().birthday||'';
         if (snap.data().timezone) userTimezone = snap.data().timezone;
         hasSavedJoined = Array.isArray(snap.data().joinedActivities);
         joinedIds = snap.data().joinedActivities || [];
@@ -1088,6 +1136,7 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('topbar-login-btn').style.display = '';
     document.getElementById('topbar-avatar').style.display = 'none';
     joinedIds = [];
+    lwAll = null; userBirthday = '';
     renderPlaza();
   }
 });
@@ -1111,7 +1160,8 @@ window.joinActivity = async function(actId) {
     } catch(e) { alert('儲存失敗：'+e.message); return; }
     syncPlazaMembers(joinedIds);
   }
-  switchPage('plaza');
+  // 人生週曆：參加後直接到今日練習，先填生日
+  switchPage(actId === LW_ID ? 'practice' : 'plaza');
 };
 
 window.leaveActivity = async function(actId) {
@@ -1133,7 +1183,7 @@ async function loadPracticeData(dateKey) {
   const uid = currentUser.uid;
 
   // 載入各活動的 checkin
-  const loadPromises = joinedIds.filter(id => id !== 'energy-v1').map(async (actId) => {
+  const loadPromises = joinedIds.filter(id => !NON_DAILY_IDS.includes(id)).map(async (actId) => {
     const docId = `${uid}_${actId}_${dateKey}`;
     try {
       const snap = await getDoc(doc(db,'checkins',docId));
@@ -1212,7 +1262,7 @@ async function doAutoSave() {
   const savePromises = [];
 
   for (const actId of joinedIds) {
-    if (actId === 'energy-v1') continue;
+    if (NON_DAILY_IDS.includes(actId)) continue;
     const data = practiceData[actId];
     if (!data || Object.keys(data).length === 0) continue;
 
@@ -1328,6 +1378,18 @@ async function renderPlaza() {
   const joined = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
   const notJoined = ACTIVITIES.filter(a => a.type !== 'energy' && !joinedIds.includes(a.id));
 
+  // 人生週曆：這週還沒寫就提醒
+  let lwPlazaHint = '';
+  if (currentUser && joinedIds.includes(LW_ID)) {
+    if (!userBirthday) {
+      lwPlazaHint = `<div class="lw-hint">${icon('clock', 14)}先填生日，畫出你的週曆</div>`;
+    } else {
+      await lwLoadAll();
+      const n = lwNow();
+      if (!lwHasContent(lwAll[lwWeekKey(n.y, n.w)])) lwPlazaHint = `<div class="lw-hint">${icon('clock', 14)}這週還沒寫</div>`;
+    }
+  }
+
   // 查詢各活動的參加人數
   let actCounts = {};
   if (currentUser) {
@@ -1352,6 +1414,7 @@ async function renderPlaza() {
               <div class="activity-card-info">
                 <div class="activity-card-name">${act.name}</div>
                 <div class="activity-card-desc">${act.desc}</div>
+                ${act.id === LW_ID ? lwPlazaHint : ''}
               </div>
               <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;">
                 <div class="activity-card-done-badge" style="margin-left:12px;white-space:nowrap;">已參加 ✓</div>
@@ -1434,6 +1497,8 @@ window.showDetail = function(actId) {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}</div>`;
   } else if (act.type === 'simple') {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}。每天打勾一次。</div>`;
+  } else if (act.type === 'weekly') {
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">把人生攤成一週一格，從出生排到 100 歲。每週一次：選這週過得不錯或不好，寫下這週的記事，再給自己一句悄悄話。過去的週也可以補寫。<br><br>需要填寫出生日期，只有你自己看得到。這個練習不算進成長進度和金幣。</div>`;
   }
 
   container.innerHTML = `
@@ -1471,7 +1536,20 @@ async function renderPractice() {
   else if (isYesterday) label = `昨天 · ${formatDate(dateKey)}`;
   else label = formatDate(dateKey);
 
-  const myActivities = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
+  const myActivities = ACTIVITIES.filter(a => !NON_DAILY_IDS.includes(a.id) && joinedIds.includes(a.id));
+  const hasLW = joinedIds.includes(LW_ID);
+  let lwHtml = '';
+  if (hasLW) {
+    await lwLoadAll();
+    if (lwWeekForDate !== dateKey) { lwWeek = isoWeekOf(dateKey); lwWeekForDate = dateKey; }
+    lwHtml = `<div id="lw-section" style="margin-top:24px;">${renderLifeWeeksSection()}</div>`;
+  }
+
+  if (myActivities.length === 0 && hasLW) {
+    container.innerHTML = lwHtml;
+    lwAfterRender();
+    return;
+  }
 
   if (myActivities.length === 0) {
     container.innerHTML = `
@@ -1509,10 +1587,12 @@ async function renderPractice() {
     <div style="display:flex;gap:8px;margin-top:20px;">
       <button class="btn-outline-green" style="flex:1;" onclick="copyPracticeText()">複製文字</button>
       <button class="btn-outline-green" style="flex:1;" onclick="exportPracticeImage()">匯出圖片</button>
-    </div>`;
+    </div>
+    ${lwHtml}`;
 
   // 綁定事件
   bindPracticeEvents();
+  lwAfterRender();
 }
 
 function renderActivitySection(act, dateKey) {
@@ -2066,6 +2146,333 @@ window.enPageJumpYesterday = async function() {
 };
 
 // ════════════════════════════════════════
+// 人生週曆（每週打卡，ISO 8601 週數：週一開始，一年 52 或 53 週）
+// 資料：lifeWeeks/{uid}_{ISO年}-W{週}，{ uid, isoYear, week, mood:'good'|'bad'|'', note, whisper }
+// 不算進成長與金幣
+// ════════════════════════════════════════
+const LW_ID = 'lifeweeks-v1';
+let lwAll = null;            // { 'YYYY-Www': { mood, note, whisper } }；null = 還沒載入
+let lwWeek = null;           // 今日練習裡正在看的週 { y, w }
+let lwWeekForDate = null;    // lwWeek 是依哪一天設定的（日期切換時跟著換週）
+let lwSaveTimer = null;
+let lwPending = null;        // 等待自動儲存的週
+let lwGridOpen = false;      // 小窩週曆卡是否展開
+let lwYearOpen = null;       // 小窩裡點開的年份
+let lwScrollToSection = false;
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function lwUTC(dateKey) { const [y, m, d] = dateKey.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+function isoWeekOf(dateKey) {
+  const d = lwUTC(dateKey);
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);          // 移到同一週的星期四
+  const y = d.getUTCFullYear();
+  return { y, w: Math.ceil(((d - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7) };
+}
+function isoWeeksInYear(y) { return isoWeekOf(`${y}-12-28`).w; }
+function isoWeekMonday(y, w) {
+  const d = new Date(Date.UTC(y, 0, 4));
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() || 7) + 1 + (w - 1) * 7);
+  return d;
+}
+function lwWeekKey(y, w) { return `${y}-W${String(w).padStart(2, '0')}`; }
+function lwCmp(a, b) { return a.y !== b.y ? a.y - b.y : a.w - b.w; }
+function lwShift(wk, dir) {
+  let { y, w } = wk; w += dir;
+  if (w < 1) { y--; w = isoWeeksInYear(y); }
+  else if (w > isoWeeksInYear(y)) { y++; w = 1; }
+  return { y, w };
+}
+function lwRangeLabel(y, w) {
+  const s = isoWeekMonday(y, w), e = new Date(s);
+  e.setUTCDate(e.getUTCDate() + 6);
+  return `${s.getUTCMonth() + 1}/${s.getUTCDate()} – ${e.getUTCMonth() + 1}/${e.getUTCDate()}`;
+}
+function lwNow() { return isoWeekOf(getTodayKey()); }
+function lwBirth() { return userBirthday ? isoWeekOf(userBirthday) : null; }
+function lwName() { return customName || currentUser?.displayName?.split(' ')[0] || ''; }
+function lwGreeting() { return `嘿，親愛的${lwName()}，`; }
+// 悄悄話只有開頭問候、沒寫其他字，不算有內容
+function lwWhisperBody(t) { return (t || '').replace(/^\s*嘿，親愛的[^，,\n]{0,30}[，,]\s*/, '').trim(); }
+function lwHasContent(e) { return !!(e && (e.mood || (e.note || '').trim() || lwWhisperBody(e.whisper))); }
+
+async function lwLoadAll(force = false) {
+  if (!currentUser) return {};
+  if (lwAll && !force) return lwAll;
+  const out = {};
+  try {
+    const snap = await getDocs(query(collection(db, 'lifeWeeks'), where('uid', '==', currentUser.uid)));
+    snap.docs.forEach(d => {
+      const x = d.data();
+      if (x.isoYear && x.week) out[lwWeekKey(x.isoYear, x.week)] = { mood: x.mood || '', note: x.note || '', whisper: x.whisper || '' };
+    });
+  } catch (e) { console.warn('lifeWeeks load failed:', e); }
+  lwAll = out;
+  return out;
+}
+
+async function lwSave(wk) {
+  if (!currentUser || !wk) return;
+  const key = lwWeekKey(wk.y, wk.w);
+  const e = (lwAll || {})[key] || {};
+  const ref = doc(db, 'lifeWeeks', `${currentUser.uid}_${key}`);
+  try {
+    if (!lwHasContent(e)) {
+      await deleteDoc(ref).catch(() => {});
+    } else {
+      await setDoc(ref, {
+        uid: currentUser.uid, isoYear: wk.y, week: wk.w,
+        mood: e.mood || '', note: e.note || '', whisper: lwWhisperBody(e.whisper) ? e.whisper : '',
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+    showSaved();
+  } catch (err) { console.warn('lifeWeeks save failed:', err); }
+}
+function lwScheduleSave() {
+  if (lwSaveTimer) clearTimeout(lwSaveTimer);
+  lwPending = { ...lwWeek };
+  lwSaveTimer = setTimeout(() => { const wk = lwPending; lwPending = null; lwSaveTimer = null; lwSave(wk); }, 1500);
+}
+function lwFlush() {
+  if (!lwSaveTimer) return;
+  clearTimeout(lwSaveTimer); lwSaveTimer = null;
+  const wk = lwPending; lwPending = null;
+  lwSave(wk);
+}
+function lwEntry() {
+  const key = lwWeekKey(lwWeek.y, lwWeek.w);
+  if (!lwAll) lwAll = {};
+  if (!lwAll[key]) lwAll[key] = { mood: '', note: '', whisper: '' };
+  return lwAll[key];
+}
+
+function lwBirthdayForm() {
+  return `
+    <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;margin-bottom:4px;">你是哪一天出生的？</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;line-height:1.6;">用來畫出你的人生週曆，只有你自己看得到。之後可以在會員資料修改。</div>
+    <label for="lw-birthday" style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">出生日期</label>
+    <input type="date" id="lw-birthday" class="lw-input" min="1900-01-01" max="${getTodayKey()}">
+    <button class="btn-complete" style="margin-top:12px;" onclick="lwSaveBirthday()">開始</button>`;
+}
+window.lwSaveBirthday = async function() {
+  const v = document.getElementById('lw-birthday')?.value || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1900-01-01' || v > getTodayKey()) { alert('請選擇出生日期'); return; }
+  try {
+    await setDoc(doc(db, 'users', currentUser.uid), { birthday: v, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (e) { alert('儲存失敗：' + e.message); return; }
+  userBirthday = v;
+  if (document.getElementById('page-records')?.classList.contains('active')) renderRecords();
+  else renderPractice();
+};
+
+// ── 今日練習裡的每週打卡 ──
+function renderLifeWeeksSection() {
+  const head = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <div class="practice-section-label" style="margin:0;">人生週曆 · 每週</div>
+      <span style="font-size:11px;color:var(--text-muted);opacity:.45;cursor:pointer;" onclick="leaveActivity('${LW_ID}')">取消參加</span>
+    </div>`;
+  if (!userBirthday) return head + `<div class="card" style="margin-bottom:14px;">${lwBirthdayForm()}</div>`;
+
+  const now = lwNow(), birth = lwBirth();
+  if (!lwWeek || lwCmp(lwWeek, now) > 0) lwWeek = { ...now };
+  if (lwCmp(lwWeek, birth) < 0) lwWeek = { ...birth };
+  const e = (lwAll || {})[lwWeekKey(lwWeek.y, lwWeek.w)] || {};
+  const isNow = lwCmp(lwWeek, now) === 0;
+  const canBack = lwCmp(lwWeek, birth) > 0;
+  const word = isNow ? '這週' : '那週';
+  const moodBtn = (m, label) => `<button type="button" class="lw-mood${e.mood === m ? ' on' : ''}" aria-pressed="${e.mood === m}" onclick="lwSetMood('${m}')"><i style="background:var(--lw-${m})"></i>${label}</button>`;
+
+  return head + `
+    <div class="card" style="margin-bottom:14px;">
+      <div class="lw-weeknav">
+        <button class="date-nav-btn" onclick="lwMoveWeek(-1)" ${canBack ? '' : 'disabled'} aria-label="上一週" style="width:34px;height:34px;">‹</button>
+        <div style="text-align:center;">
+          <div style="font-size:14px;font-weight:600;color:var(--text);">${lwWeek.y} 年第 ${lwWeek.w} 週</div>
+          <div style="font-size:12px;color:var(--text-muted);">${lwRangeLabel(lwWeek.y, lwWeek.w)}${isNow ? ' · 這週' : ''}</div>
+        </div>
+        <button class="date-nav-btn" onclick="lwMoveWeek(1)" ${isNow ? 'disabled' : ''} aria-label="下一週" style="width:34px;height:34px;">›</button>
+      </div>
+      ${isNow ? '' : `<div style="text-align:center;margin-top:6px;"><button onclick="lwMoveWeek(0)" style="background:none;border:none;color:var(--green);font-size:12px;cursor:pointer;padding:4px;">回到這週</button></div>`}
+      <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;margin:14px 0 10px;">${word}過得怎麼樣？</div>
+      <div style="display:flex;gap:8px;">${moodBtn('good', '過得不錯')}${moodBtn('bad', '過得不好')}</div>
+      <label class="lw-label" for="lw-note">${word}的記事</label>
+      <textarea id="lw-note" class="lw-input" rows="2" placeholder="${word}發生了什麼？" oninput="lwInput('note',this.value)">${escHtml(e.note || '')}</textarea>
+      <label class="lw-label" for="lw-whisper">給自己這週一句悄悄話</label>
+      <textarea id="lw-whisper" class="lw-input" rows="3" oninput="lwInput('whisper',this.value)">${escHtml(e.whisper || lwGreeting())}</textarea>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.6;">例：${escHtml(lwGreeting())}這週很累，但是你還是準時下班了，很棒。</div>
+    </div>`;
+}
+function lwAfterRender() {
+  if (!lwScrollToSection) return;
+  lwScrollToSection = false;
+  document.getElementById('lw-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+window.lwSetMood = function(m) {
+  const e = lwEntry();
+  e.mood = e.mood === m ? '' : m;
+  lwScheduleSave();
+  renderPractice();
+};
+window.lwInput = function(field, value) {
+  lwEntry()[field] = value;
+  lwScheduleSave();
+};
+window.lwMoveWeek = function(dir) {
+  lwFlush();
+  if (dir === 0) lwWeek = lwNow();
+  else {
+    const next = lwShift(lwWeek, dir);
+    if (lwCmp(next, lwNow()) > 0 || lwCmp(next, lwBirth()) < 0) return;
+    lwWeek = next;
+  }
+  renderPractice();
+};
+
+// ── 我的小窩：週曆卡 ──
+function lwStats() {
+  const b = lwBirth(), n = lwNow();
+  let lived = 0, total = 0;
+  for (let y = b.y; y <= b.y + 100; y++) {
+    const W = isoWeeksInYear(y);
+    for (let w = (y === b.y ? b.w : 1); w <= W; w++) {
+      total++;
+      if (y < n.y || (y === n.y && w < n.w)) lived++;
+    }
+  }
+  return { lived, left: total - lived };
+}
+function lwCellFill(y, w, b, n) {
+  if (y === b.y && w < b.w) return 'var(--text)';                 // 還沒出生
+  const e = (lwAll || {})[lwWeekKey(y, w)];
+  if (e?.mood === 'good') return 'var(--lw-good)';
+  if (e?.mood === 'bad') return 'var(--lw-bad)';
+  if (y < n.y || (y === n.y && w <= n.w)) return 'var(--lw-lived)'; // 走過的週（含這週）
+  return 'var(--white)';
+}
+function lwGridSvg() {
+  const b = lwBirth(), n = lwNow();
+  const C = 6, G = 1.5, P = C + G, L = 24, rows = 101;
+  const W = L + 53 * P, H = rows * P;
+  let out = '';
+  for (let r = 0; r < rows; r++) {
+    const y = b.y + 100 - r, top = r * P, age = y - b.y, weeks = isoWeeksInYear(y);
+    out += `<g data-y="${y}"><rect x="0" y="${top - G / 2}" width="${W}" height="${P}" fill="transparent"/>`;
+    if (age % 10 === 0) out += `<text x="${L - 5}" y="${top + C}" font-size="8" text-anchor="end" fill="oklch(58% 0.015 60)">${age}</text>`;
+    for (let w = 1; w <= weeks; w++) {
+      const f = lwCellFill(y, w, b, n);
+      out += `<rect x="${L + (w - 1) * P}" y="${top}" width="${C}" height="${C}" rx="1" style="fill:${f}"${f === 'var(--white)' ? ' stroke="oklch(89% 0.01 70)" stroke-width=".6"' : ''}/>`;
+    }
+    if (y === n.y) out += `<rect x="${L + (n.w - 1) * P - 1}" y="${top - 1}" width="${C + 2}" height="${C + 2}" rx="1.5" fill="none" stroke="oklch(48% 0.055 158)" stroke-width="1.2"/>`;
+    if (y === lwYearOpen) out += `<rect x="${L - 2}" y="${top - 1.5}" width="${weeks * P + 2.5}" height="${C + 3}" rx="1.5" fill="none" stroke="oklch(48% 0.055 158)" stroke-width="1"/>`;
+    out += `</g>`;
+  }
+  return `<svg class="lw-grid" viewBox="0 -8 ${W} ${H + 8}" role="img" aria-label="人生週曆：每一列是一年，每一格是一週，點一列看那一年" onclick="lwGridClick(event)">${out}</svg>`;
+}
+function lwYearHtml(y) {
+  const b = lwBirth(), n = lwNow(), weeks = isoWeeksInYear(y);
+  const cells = Array.from({ length: 53 }, (_, i) => {
+    const w = i + 1;
+    if (w > weeks) return `<span></span>`;
+    const f = lwCellFill(y, w, b, n);
+    const future = y > n.y || (y === n.y && w > n.w);
+    const preBirth = y === b.y && w < b.w;
+    const isNowCell = y === n.y && w === n.w;
+    const border = f === 'var(--white)' ? 'box-shadow:inset 0 0 0 1px var(--border);' : '';
+    const ring = isNowCell ? 'outline:1.5px solid var(--green);outline-offset:1px;' : '';
+    return `<button type="button" style="background:${f};${border}${ring}" title="第 ${w} 週" aria-label="第 ${w} 週" ${future || preBirth ? 'disabled' : ''} onclick="lwPickWeek(${y},${w})"></button>`;
+  }).join('');
+  let entries = '';
+  for (let w = weeks; w >= 1; w--) {
+    const e = (lwAll || {})[lwWeekKey(y, w)];
+    if (!lwHasContent(e)) continue;
+    const moodLabel = e.mood === 'good' ? '過得不錯' : e.mood === 'bad' ? '過得不好' : '';
+    entries += `
+      <div class="lw-entry" id="lw-entry-${y}-${w}">
+        <div class="lw-entry-head">${e.mood ? `<i style="background:var(--lw-${e.mood})"></i>` : ''}第 ${w} 週${moodLabel ? ` · ${moodLabel}` : ''}<span style="margin-left:auto;">${lwRangeLabel(y, w)}</span></div>
+        ${(e.note || '').trim() ? `<div class="lw-entry-label">記事</div><div class="lw-entry-text">${escHtml(e.note.trim())}</div>` : ''}
+        ${lwWhisperBody(e.whisper) ? `<div class="lw-entry-label">悄悄話</div><div class="lw-entry-text">${escHtml(e.whisper.trim())}</div>` : ''}
+        <button onclick="lwPickWeek(${y},${w},true)" style="background:none;border:none;color:var(--green);font-size:12px;cursor:pointer;padding:6px 0 0;">修改</button>
+      </div>`;
+  }
+  return `
+    <div class="lw-year">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:600;">${y} 年 · ${y - b.y} 歲</div>
+        <button onclick="lwOpenYear(null)" aria-label="關閉" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:6px;line-height:0;">${icon('x', 18)}</button>
+      </div>
+      <div class="lw-weeks">${cells}</div>
+      ${entries || `<div style="font-size:13px;color:var(--text-muted);padding:10px 0;line-height:1.6;">這一年還沒有紀錄。點上面的格子，可以補寫那一週。</div>`}
+    </div>`;
+}
+function renderLifeCardHtml() {
+  if (!userBirthday) {
+    return `<div class="card" style="margin-bottom:16px;padding:14px 16px;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">人生週曆</div>
+      ${lwBirthdayForm()}
+    </div>`;
+  }
+  const { lived, left } = lwStats();
+  const head = `
+    <div class="lw-head" onclick="lwToggleGrid()" role="button" aria-expanded="${lwGridOpen}">
+      <div>
+        <div style="font-size:13px;font-weight:500;">人生週曆</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">已走過 ${lived.toLocaleString()} 週，還有 ${left.toLocaleString()} 週到 100 歲</div>
+      </div>
+      <span style="color:var(--text-muted);line-height:0;">${icon(lwGridOpen ? 'chevron-up' : 'chevron-down', 18)}</span>
+    </div>`;
+  if (!lwGridOpen) return `<div class="card" style="margin-bottom:16px;padding:14px 16px;">${head}</div>`;
+  return `
+    <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+      ${head}
+      ${lwGridSvg()}
+      <div class="lw-legend">
+        <span><i style="background:var(--text)"></i>還沒出生</span>
+        <span><i style="background:var(--lw-lived)"></i>走過的週</span>
+        <span><i style="background:var(--lw-good)"></i>過得不錯</span>
+        <span><i style="background:var(--lw-bad)"></i>過得不好</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">點一列，看那一年每一週</div>
+      ${lwYearOpen ? lwYearHtml(lwYearOpen) : ''}
+    </div>`;
+}
+function lwRerenderCard() {
+  const el = document.getElementById('lw-card-wrap');
+  if (el) el.innerHTML = renderLifeCardHtml();
+}
+window.lwToggleGrid = function() { lwGridOpen = !lwGridOpen; if (!lwGridOpen) lwYearOpen = null; lwRerenderCard(); };
+window.lwOpenYear = function(y) {
+  lwYearOpen = y;
+  lwRerenderCard();
+  if (y) document.querySelector('#lw-card-wrap .lw-year')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+window.lwGridClick = function(ev) {
+  const g = ev.target.closest('g[data-y]');
+  if (!g) return;
+  const y = parseInt(g.dataset.y);
+  const b = lwBirth(), n = lwNow();
+  if (y < b.y || y > n.y) return;   // 還沒到的年份沒有東西可看
+  lwOpenYear(y === lwYearOpen ? null : y);
+};
+// 點某一週：有紀錄就跳到那筆；要修改或還沒寫，就到今日練習的那一週
+window.lwPickWeek = function(y, w, edit = false) {
+  const el = document.getElementById(`lw-entry-${y}-${w}`);
+  if (el && !edit) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 900);
+    return;
+  }
+  lwWeek = { y, w };
+  lwWeekForDate = getPracticeDate();
+  lwScrollToSection = true;
+  switchPage('practice');
+};
+
+// ════════════════════════════════════════
 // 我的小窩（純統計報表）
 // ════════════════════════════════════════
 async function renderRecords() {
@@ -2094,7 +2501,7 @@ async function renderRecords() {
     const allDays = [...lastWeekDays, ...thisWeekDays];
 
     // 查所有活動資料
-    const allActIds = ACTIVITIES.filter(a => a.type !== 'energy').map(a => a.id);
+    const allActIds = ACTIVITIES.filter(a => !NON_DAILY_IDS.includes(a.id)).map(a => a.id);
     const snaps = await Promise.all(
       allActIds.map(id =>
         getDocs(query(collection(db,'checkins'), where('uid','==',uid), where('practiceId','==',id))).catch(()=>null)
@@ -2246,7 +2653,7 @@ async function renderRecords() {
     const en30 = {};
     en30Snaps.forEach((s,i) => { if (s && s.exists()) en30[heat30[i]] = s.data().logs || []; });
 
-    const heatActIds = joinedIds.filter(id => id !== 'energy-v1');
+    const heatActIds = joinedIds.filter(id => !NON_DAILY_IDS.includes(id));
     const heatActNames = { 'gratitude-v1':'感恩', 'sensory-v1':'感官', 'inner-v1':'內在', 'leadership-v1':'領導力', 'sunshine-v1':'曬太陽', 'barefoot-v1':'踩草皮', 'water-v1':'喝水', 'energy-v1':'能量' };
     const heatCheckColors = { 'gratitude-v1':'#2d7a5a', 'sensory-v1':'#2d7a5a', 'inner-v1':'#2d7a5a', 'leadership-v1':'#3a6a8a', 'sunshine-v1':'#2d7a5a', 'barefoot-v1':'#2d7a5a', 'water-v1':'#3a6a8a', 'energy-v1':'#c9843a' };
 
@@ -2302,7 +2709,7 @@ async function renderRecords() {
       return null;
     }
 
-    const allJoinedIds = joinedIds.filter(id => id !== 'energy-v1');
+    const allJoinedIds = joinedIds.filter(id => !NON_DAILY_IDS.includes(id));
     const totalCounts = {};
     let totalCoins = 0;
     allJoinedIds.forEach(id => {
@@ -2311,7 +2718,7 @@ async function renderRecords() {
       totalCoins += Math.floor(count / 21) * 21; // 每滿 21 天得 21 枚，進度歸零
     });
 
-    const growingIds = joinedIds.filter(id => id !== 'energy-v1');
+    const growingIds = joinedIds.filter(id => !NON_DAILY_IDS.includes(id));
     const growthRows = growingIds.map((id, idx) => {
       const count = totalCounts[id] || 0;
       const rounds = Math.floor(count / 21);   // 已兌換幾次
@@ -2357,9 +2764,16 @@ async function renderRecords() {
         ${growthRows}
       </div>` : '';
 
+    let lifeHtml = '';
+    if (joinedIds.includes(LW_ID)) {
+      await lwLoadAll();
+      lifeHtml = `<div id="lw-card-wrap">${renderLifeCardHtml()}</div>`;
+    }
+
     container.innerHTML = `
       ${checkGridHtml}
       ${growthHtml}
+      ${lifeHtml}
       ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
       ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
       ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
@@ -2424,6 +2838,12 @@ window.renderProfile = async function(editing=false) {
             ].map(([tz,label])=>`<option value="${tz}" ${userTimezone===tz?'selected':''}>${label}</option>`).join('')}
           </select>
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">影響「今天」的日期邊界計算</div>
+        </div>
+        <div style="margin-top:16px;">
+          <label for="edit-birthday" style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">出生日期</label>
+          <input id="edit-birthday" type="date" value="${userBirthday}" min="1900-01-01" max="${getTodayKey()}"
+            style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg);color:var(--text);outline:none;">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">只用來畫人生週曆，只有你自己看得到</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:16px;">
@@ -2493,10 +2913,13 @@ window.handleAvatarUpload = async function(input) {
 window.saveCustomProfile = async function() {
   const name  = document.getElementById('edit-name')?.value.trim() || '';
   const tz    = document.getElementById('edit-timezone')?.value || userTimezone;
+  const bdRaw = document.getElementById('edit-birthday')?.value ?? userBirthday;
+  const bd    = /^\d{4}-\d{2}-\d{2}$/.test(bdRaw) && bdRaw >= '1900-01-01' && bdRaw <= getTodayKey() ? bdRaw : '';
   customName   = name;
   userTimezone = tz;
   try {
-    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL, timezone: tz, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db,'users',currentUser.uid), { customName: name, customPhotoURL, timezone: tz, birthday: bd, updatedAt: serverTimestamp() }, { merge: true });
+    userBirthday = bd;
   } catch(e) { alert('儲存失敗：' + e.message); return; }
   updateTopbarAvatar();
   renderProfile(false);
