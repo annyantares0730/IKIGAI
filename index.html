@@ -1166,7 +1166,25 @@ window.saveGuestWithGoogle = async function() {
       try { await linkWithRedirect(currentUser, provider); return; } catch(e2) {}
     }
     if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-    alert('保存失敗，請再試一次。');
+    alert('保存失敗，請再試一次。（' + (e.code || e.message) + '）');
+  }
+};
+
+// 訪客改登入自己原本的 Google 帳號（訪客紀錄不會帶過去）
+window.guestSwitchToGoogle = async function() {
+  if (!isGuest()) return;
+  if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
+  if (!confirm('改登入你原本的 Google 帳號？\n現在的訪客紀錄不會帶過去。想保留的話，請改按「用 Google 保存」。')) return;
+  try {
+    if (usesRedirect()) { await signInWithRedirect(auth, provider); return; }
+    await signInWithPopup(auth, provider);
+    location.reload();
+  } catch(e) {
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
+      try { await signInWithRedirect(auth, provider); return; } catch(e2) {}
+    }
+    alert('登入失敗，請再試一次。（' + (e.code || e.message) + '）');
   }
 };
 
@@ -1244,6 +1262,9 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('topbar-login-btn').style.display = 'none';
     document.getElementById('topbar-avatar').style.display = '';
     let hasSavedJoined = false;
+    // 換帳號時先清掉上一個帳號的資料（暱稱、頭像、時區），避免顯示到別人的
+    customName = ''; customPhotoURL = ''; userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    joinedIds = []; practiceData = {}; enLogs = [];
     lwAll = null; userBirthday = '';
     try {
       const snap = await getDoc(doc(db,'users',user.uid));
@@ -1290,9 +1311,12 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('app').style.display = window.innerWidth >= 768 ? 'flex' : 'block';
     document.getElementById('topbar-login-btn').style.display = '';
     document.getElementById('topbar-avatar').style.display = 'none';
-    joinedIds = [];
+    joinedIds = []; practiceData = {}; enLogs = [];
+    customName = ''; customPhotoURL = ''; userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     lwAll = null; userBirthday = '';
-    renderPlaza();
+    updateTopbarAvatar();
+    renderGuestBanners();
+    switchPage('plaza'); // 登出後回到廣場，不停在會員資料頁
   }
 });
 
@@ -3022,6 +3046,7 @@ window.renderProfile = async function(editing=false) {
       <div class="guest-banner-title">${icon('smartphone',18,'orange')}紀錄只存在這台裝置</div>
       <div class="guest-banner-text">綁定 Google 後，目前的紀錄會全部接過去，不會重來。</div>
       <button class="guest-banner-save" onclick="saveGuestWithGoogle()">用 Google 保存</button>
+      <button class="guest-banner-later" onclick="guestSwitchToGoogle()">已經有帳號？改登入原本的帳號</button>
     </div>` : ''}
     <div class="card">
       <div class="settings-row"><span>正在練習</span><span class="settings-row-value" style="max-width:60%;text-align:right;">${joinedNames}</span></div>
