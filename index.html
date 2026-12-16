@@ -495,6 +495,24 @@ body {
 .lw-entry-label { font-size:11px; color:var(--text-muted); margin-top:8px; }
 .lw-entry-text { font-size:14px; line-height:1.7; color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
 .lw-hint { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--orange); margin-top:6px; }
+
+/* 我的小窩房間 */
+.nest-room { position:relative; border-radius:16px; overflow:hidden; background:#fff; border:1px solid var(--border); aspect-ratio:1167/943; max-width:560px; margin:0 auto 16px; }
+.nest-room > img, .nest-room > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.nest-hit { cursor:pointer; fill:transparent; stroke:transparent; stroke-width:4; stroke-dasharray:10 7; }
+.nest-hit:hover, .nest-hit.on { stroke:var(--green); fill:rgb(255 255 255 / 18%); }
+.nest-pill { position:absolute; transform:translate(-50%,-50%); background:var(--white); border:1px solid var(--border); border-radius:99px; font:inherit; font-size:11px; font-weight:600; color:var(--text); padding:2px 9px; white-space:nowrap; box-shadow:0 1px 4px rgb(0 0 0 / 10%); cursor:pointer; }
+.nest-pill:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.nest-backdrop { position:fixed; inset:0; background:rgb(0 0 0 / 25%); z-index:900; opacity:0; pointer-events:none; transition:opacity .2s; }
+.nest-sheet { position:fixed; left:0; right:0; bottom:0; z-index:901; background:var(--bg); border-radius:20px 20px 0 0; border-top:1px solid var(--border); box-shadow:0 -8px 24px rgb(0 0 0 / 10%); padding:10px 16px calc(20px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto; overscroll-behavior:contain; transform:translateY(105%); visibility:hidden; transition:transform .25s, visibility 0s .25s; }
+.nest-open .nest-backdrop { opacity:1; pointer-events:auto; }
+.nest-open .nest-sheet { transform:none; visibility:visible; transition:transform .25s, visibility 0s; }
+.nest-grab { width:40px; height:4px; border-radius:2px; background:var(--border); margin:0 auto 8px; }
+.nest-sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.nest-sheet-head b { font-family:"Noto Serif TC",serif; font-size:17px; }
+.nest-close { border:0; background:none; color:var(--text-muted); width:40px; height:40px; cursor:pointer; line-height:0; }
+.nest-empty { font-size:13px; color:var(--text-muted); line-height:1.7; padding:8px 2px 16px; }
+@media (min-width:768px) { .nest-sheet { left:calc(50% + 100px); right:auto; width:560px; transform:translate(-50%,105%); } .nest-open .nest-sheet { transform:translate(-50%,0); } }
 .date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 
 /* Records */
@@ -2918,8 +2936,82 @@ window.lwPickWeek = function(y, w, edit = false) {
 // ════════════════════════════════════════
 // 我的小窩（純統計報表）
 // ════════════════════════════════════════
+// ═══ 我的小窩：房間（點月曆／書桌／盆栽，從下面拉出原本的卡片） ═══
+const NEST_TITLES = { cal: '人生週曆', log: '練習紀錄', grow: '成長進度' };
+function nestCalCells() {
+  // 牆上月曆：最近 45 週＋之後 5 週，一格一週，用真的人生週曆顏色
+  const today = getTodayKey();
+  const birth = lwBirth();
+  let s = '';
+  for (let i = 0; i < 50; i++) {
+    const k = offsetDate(today, (i - 44) * 7);
+    const wk = isoWeekOf(k);
+    let f = 'oklch(78% 0.012 70)';
+    if (i > 44) f = '#f6f1ec';
+    else if (birth && (wk.y < birth.y || (wk.y === birth.y && wk.w < birth.w))) f = 'oklch(28% 0.018 60)';
+    else {
+      const e = lwAll && lwAll[lwWeekKey(wk.y, wk.w)];
+      if (e && e.mood === 'good') f = 'oklch(86% 0.11 90)';
+      else if (e && e.mood === 'bad') f = 'oklch(68% 0.07 240)';
+    }
+    const c = i % 10, r = Math.floor(i / 10);
+    s += `<rect x="${11 + c * 20.3}" y="${34 + r * 20.3}" width="17.5" height="16.5" rx="2" fill="${f}"${i === 44 ? ' stroke="oklch(48% 0.055 158)" stroke-width="2.5"' : ''}/>`;
+  }
+  return s;
+}
+function nestRoomHtml(showCal, logHtml, growHtml, lifeHtml) {
+  const cal = showCal ? `
+      <g transform="matrix(1,-0.272,0,1,190,415)" aria-hidden="true">
+        <rect x="0" y="0" width="220" height="142" rx="5" fill="#fffdf9" stroke="#e7dfd6" stroke-width="2"/>
+        <rect x="0" y="0" width="220" height="24" rx="5" fill="oklch(60% 0.048 158)"/><rect x="0" y="16" width="220" height="8" fill="oklch(60% 0.048 158)"/>
+        ${nestCalCells()}
+      </g>
+      <polygon class="nest-hit" data-k="cal" onclick="nestOpen('cal')" points="180,418 420,353 420,505 180,570"/>` : '';
+  const empty = t => `<div class="nest-empty">${t}</div>`;
+  return `
+    <div style="font-size:12px;color:var(--text-muted);margin:-6px 0 10px;">點房間裡的東西看紀錄</div>
+    <div class="nest-room">
+      <img src="assets/nest/room-v1.webp" alt="我的小窩房間" width="1000" height="808">
+      <svg viewBox="44 183 1167 943" preserveAspectRatio="none">
+        ${cal}
+        <polygon class="nest-hit" data-k="log" onclick="nestOpen('log')" points="790,572 890,536 1118,626 1015,666"/>
+        <ellipse cx="1122" cy="841" rx="34" ry="11" fill="rgb(120 90 70 / 22%)" style="filter:blur(4px)" aria-hidden="true"/>
+        <image href="assets/nest/plant-01.webp" x="1053" y="646" width="138" height="200" aria-hidden="true"/>
+        <ellipse class="nest-hit" data-k="grow" onclick="nestOpen('grow')" cx="1122" cy="746" rx="77" ry="110"/>
+      </svg>
+      ${showCal ? `<button class="nest-pill" style="left:22%;top:18.2%" onclick="nestOpen('cal')">人生週曆</button>` : ''}
+      <button class="nest-pill" style="left:74%;top:37%" onclick="nestOpen('log')">練習紀錄</button>
+      <button class="nest-pill" style="left:85%;top:76%" onclick="nestOpen('grow')">成長進度</button>
+    </div>
+    <div class="nest-backdrop" onclick="nestClose()"></div>
+    <div class="nest-sheet" role="dialog" aria-modal="true" aria-labelledby="nest-sheet-title">
+      <div class="nest-grab"></div>
+      <div class="nest-sheet-head"><b id="nest-sheet-title"></b><button class="nest-close" onclick="nestClose()" aria-label="關閉">${icon('x', 20)}</button></div>
+      <div class="nest-panel" data-k="cal" hidden>${lifeHtml}</div>
+      <div class="nest-panel" data-k="log" hidden>${logHtml || empty('參加每天的練習之後，這裡會出現近 30 天的打勾紀錄。')}</div>
+      <div class="nest-panel" data-k="grow" hidden>${growHtml || empty('參加每天的練習之後，這裡會出現每個練習的成長進度。')}</div>
+    </div>`;
+}
+window.nestOpen = function(k) {
+  const root = document.getElementById('records-content');
+  if (!root) return;
+  root.querySelectorAll('.nest-panel').forEach(p => { p.hidden = p.dataset.k !== k; });
+  root.querySelectorAll('.nest-hit').forEach(h => h.classList.toggle('on', h.dataset.k === k));
+  document.getElementById('nest-sheet-title').textContent = NEST_TITLES[k] || '';
+  root.classList.add('nest-open');
+  const sh = root.querySelector('.nest-sheet'); if (sh) sh.scrollTop = 0;
+};
+window.nestClose = function() {
+  const root = document.getElementById('records-content');
+  if (!root) return;
+  root.classList.remove('nest-open');
+  root.querySelectorAll('.nest-hit').forEach(h => h.classList.remove('on'));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') window.nestClose(); });
+
 async function renderRecords() {
   const container = document.getElementById('records-content');
+  container.classList.remove('nest-open');
   container.innerHTML = '<div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div>';
   if (!currentUser) return;
 
@@ -3127,8 +3219,8 @@ async function renderRecords() {
       checkGridHtml = `
         <div class="card" style="margin-bottom:16px;padding:14px 10px;overflow-x:auto;">
           <div style="font-size:13px;font-weight:500;margin-bottom:8px;padding-left:4px;">近 30 天練習</div>
-          <table style="width:100%;border-collapse:collapse;min-width:340px;">
-            <tr><td style="padding:0;"></td>${dateHeader}</tr>
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+            <tr><td style="padding:0;width:44px;"></td>${dateHeader}</tr>
             ${actRows}
           </table>
         </div>`;
@@ -3214,9 +3306,7 @@ async function renderRecords() {
     }
 
     container.innerHTML = `
-      ${checkGridHtml}
-      ${growthHtml}
-      ${lifeHtml}
+      ${nestRoomHtml(joinedIds.includes(LW_ID), checkGridHtml, growthHtml, lifeHtml)}
       ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
       ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
       ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
