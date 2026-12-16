@@ -1225,6 +1225,60 @@ window.startGuest = async function() {
   if (btn) { btn.disabled = false; btn.textContent = '先不登入，直接試用'; }
 };
 
+// ── 訪客紀錄合併到已經存在的帳號 ──────────────
+// 訪客選的 Google 帳號已經註冊過時：先把訪客紀錄暫存在這台裝置，
+// 換登入那個帳號後再寫進去。同一天、同一個練習兩邊都有的，保留帳號原本的。
+const GUEST_MERGE_KEY = 'pendingGuestMerge';
+const GUEST_MERGE_COLS = ['checkins', 'energyLogs', 'lifeWeeks'];
+async function snapshotGuestData() {
+  if (!isGuest()) return false;
+  const uid = currentUser.uid;
+  const docs = [];
+  for (const col of GUEST_MERGE_COLS) {
+    const snap = await getDocs(query(collection(db, col), where('uid', '==', uid)));
+    snap.docs.forEach(d => {
+      if (!d.id.startsWith(uid + '_')) return;
+      const data = { ...d.data() };
+      delete data.updatedAt; delete data.createdAt;
+      docs.push({ col, rest: d.id.slice(uid.length), data });
+    });
+  }
+  let profile = {};
+  try {
+    const u = await getDoc(doc(db, 'users', uid));
+    if (u.exists()) profile = { joinedActivities: u.data().joinedActivities || [], birthday: u.data().birthday || '' };
+  } catch(e) {}
+  try { localStorage.setItem(GUEST_MERGE_KEY, JSON.stringify({ fromUid: uid, docs, profile, at: Date.now() })); }
+  catch(e) { return false; }
+  return true;
+}
+async function mergePendingGuestData(user) {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(GUEST_MERGE_KEY) || 'null'); } catch(e) {}
+  if (!pending || !user || user.isAnonymous || pending.fromUid === user.uid) return;
+  let copied = 0;
+  for (const item of (pending.docs || [])) {
+    const ref = doc(db, item.col, user.uid + item.rest);
+    try {
+      const exists = await getDoc(ref);
+      if (exists.exists()) continue; // 帳號原本就有的，保留原本的
+      await setDoc(ref, { ...item.data, uid: user.uid, updatedAt: serverTimestamp() });
+      copied++;
+    } catch(e) { console.warn('merge failed:', item.col, item.rest, e.code); }
+  }
+  const p = pending.profile || {};
+  const update = {};
+  const joinedAdd = (p.joinedActivities || []).filter(id => !joinedIds.includes(id));
+  if (joinedAdd.length) { joinedIds = joinedIds.concat(joinedAdd); update.joinedActivities = joinedIds; }
+  if (p.birthday && !userBirthday) { userBirthday = p.birthday; update.birthday = p.birthday; }
+  if (Object.keys(update).length) {
+    try { await setDoc(doc(db, 'users', user.uid), { ...update, updatedAt: serverTimestamp() }, { merge: true }); } catch(e) {}
+  }
+  if (joinedAdd.length) syncPlazaMembers(joinedIds);
+  try { localStorage.removeItem(GUEST_MERGE_KEY); } catch(e) {}
+  if (copied || joinedAdd.length) alert(`已經把訪客紀錄合併到你的帳號（${copied} 筆）。`);
+}
+
 // 訪客按「用 Google 保存」：把訪客帳號升級成 Google 帳號，紀錄全部接過去
 window.saveGuestWithGoogle = async function() {
   if (!isGuest()) return;
@@ -1236,23 +1290,31 @@ window.saveGuestWithGoogle = async function() {
   } catch(e) {
     console.warn('link failed:', e.code, e);
     if (e.code === 'auth/credential-already-in-use') {
-      const ok = confirm('這個 Google 帳號已經有紀錄了。\n要改登入那個帳號嗎？現在的訪客紀錄不會帶過去。');
-      if (!ok) return;
+      // 這個 Google 帳號已經註冊過：登入那個帳號，並把訪客紀錄合併過去
+      try { await snapshotGuestData(); } catch(e3) { console.warn('snapshot failed:', e3); }
       const cred = GoogleAuthProvider.credentialFromError(e);
-      if (!cred) {
-        alert('沒辦法直接換過去。請到「會員資料」，按「已經有帳號？改登入原本的帳號」。');
-        switchPage('profile');
-        return;
+      if (cred) {
+        try { await signInWithCredential(auth, cred); return; } // 登入後會自動合併
+        catch(e2) { console.warn('credential sign-in failed:', e2.code); }
       }
-      try { await signInWithCredential(auth, cred); location.reload(); }
-      catch(e2) { alert('登入失敗，請再試一次。（' + (e2.code || e2.message) + '）'); }
+      // 拿不到憑證：離開訪客，讓使用者在登入窗親手按 Google，登入後一樣會合併
+      alert('這個 Google 帳號已經有紀錄了。\n請在下一個畫面再按一次「用 Google 帳號登入」，登入後會把訪客紀錄合併過去。');
+      try { await signOut(auth); } catch(e4) {}
+      setTimeout(() => showLoginPrompt(), 300);
       return;
     }
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
       try { await linkWithRedirect(currentUser, provider); return; } catch(e2) {}
     }
     if (e.code === 'auth/cancelled-popup-request') return;
-    if (e.code === 'auth/popup-closed-by-user') { alert(LOGIN_INCOMPLETE_MSG); return; }
+    if (e.code === 'auth/popup-closed-by-user') {
+      // 有些瀏覽器（例如學校管理的 Chrome）會讓這個視窗拿不到結果；改走一般登入窗，登入後合併
+      if (!confirm('登入沒有完成。要換個方式再試一次嗎？\n訪客紀錄會先保留在這台裝置，登入後合併到你的帳號。')) return;
+      try { await snapshotGuestData(); } catch(e3) {}
+      try { await signOut(auth); } catch(e4) {}
+      setTimeout(() => showLoginPrompt(), 300);
+      return;
+    }
     alert('保存失敗，請再試一次。（' + (e.code || e.message) + '）');
   }
 };
@@ -1261,7 +1323,8 @@ window.saveGuestWithGoogle = async function() {
 window.guestSwitchToGoogle = async function() {
   if (!isGuest()) return;
   if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
-  if (!confirm('改登入你原本的 Google 帳號？\n現在的訪客紀錄不會帶過去。想保留的話，請改按「用 Google 保存」。')) return;
+  if (!confirm('改登入你原本的 Google 帳號？\n登入後，現在的訪客紀錄會合併到那個帳號。')) return;
+  try { await snapshotGuestData(); } catch(e) { console.warn('snapshot failed:', e); }
   // 先離開訪客狀態，再打開一般的登入窗：使用者在登入窗親手按 Google，
   // 瀏覽器才不會把登入視窗當成彈出廣告擋掉（和沒登入時的流程完全相同）
   try { await signOut(auth); } catch(e) {}
@@ -1384,6 +1447,7 @@ onAuthStateChanged(auth, async (user) => {
     if (joinedIds.length > 0) syncPlazaMembers(joinedIds); // 訪客不會寫入（見 syncPlazaMembers）
     updateTopbarAvatar();
     await setDoc(doc(db,'users',user.uid), { name: user.displayName||(user.isAnonymous?'訪客':'練習者'), email: user.email||'', photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
+    if (!user.isAnonymous) await mergePendingGuestData(user);
     await loadPracticeData(getTodayKey());
     await loadEnergyLogs(getTodayKey());
     renderGuestBanners();
@@ -3246,7 +3310,7 @@ window.renderProfile = async function(editing=false) {
       <div class="guest-banner-title">${icon('smartphone',18,'orange')}紀錄只存在這台裝置</div>
       <div class="guest-banner-text">綁定 Google 後，目前的紀錄會全部接過去，不會重來。</div>
       <button class="guest-banner-save" onclick="saveGuestWithGoogle()">用 Google 保存</button>
-      <button class="guest-banner-later" onclick="guestSwitchToGoogle()">已經有帳號？改登入原本的帳號</button>
+      <button class="guest-banner-later" onclick="guestSwitchToGoogle()">已經有帳號？登入後合併紀錄</button>
     </div>` : ''}
     <div class="card">
       <div class="settings-row"><span>正在練習</span><span class="settings-row-value" style="max-width:60%;text-align:right;">${joinedNames}</span></div>
