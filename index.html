@@ -1199,22 +1199,25 @@ document.getElementById('btn-google-login').onclick = async () => {
   if (btn) { btn.disabled = true; btn.textContent = '登入中…'; }
   try {
     if (usesRedirect()) {
-      await signInWithRedirect(auth, provider);
+      markRedirect(); await signInWithRedirect(auth, provider);
     } else {
       await signInWithPopup(auth, provider);
     }
   } catch(e) {
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
-      try { await signInWithRedirect(auth, provider); return; } catch(e2) {}
+      try { markRedirect(); await signInWithRedirect(auth, provider); return; } catch(e2) {}
     }
     if (btn) { btn.disabled = false; btn.textContent = '用 Google 帳號登入'; }
+    if (e.code === 'auth/cancelled-popup-request') return;
     if (e.code === 'auth/popup-closed-by-user') { alert(LOGIN_INCOMPLETE_MSG); return; }
-    alert('登入失敗：請用 Safari 或 Chrome 開啟此頁面，不要在 LINE 中直接開啟。');
+    alert('登入沒有完成。（' + (e.code || e.message) + '）\n請改用其他瀏覽器或手機再試一次。');
   }
 };
 
 // ── 訪客（匿名登入）──────────────────────
 window.startGuest = async function() {
+  // LINE 內建瀏覽器的資料不可靠，之後也沒辦法在 LINE 裡綁定 Google：先換到預設瀏覽器
+  if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
   const btn = document.getElementById('btn-guest-login');
   if (btn) { btn.disabled = true; btn.textContent = '準備中…'; }
   try {
@@ -1283,12 +1286,14 @@ async function mergePendingGuestData(user) {
 window.saveGuestWithGoogle = async function() {
   if (!isGuest()) return;
   if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
+  // 主畫面捷徑（App 模式）裡彈出視窗不可靠：直接走一般登入窗，登入後合併
+  if (usesRedirect()) { await guestToLoginWindow(); return; }
   try {
-    if (usesRedirect()) { await linkWithRedirect(currentUser, provider); return; }
-    await linkWithPopup(currentUser, provider);
+    await linkWithPopup(currentUser, provider); // 新的 Google 帳號：紀錄直接接過去
     location.reload();
   } catch(e) {
     console.warn('link failed:', e.code, e);
+    if (e.code === 'auth/cancelled-popup-request') return;
     if (e.code === 'auth/credential-already-in-use') {
       // 這個 Google 帳號已經註冊過：登入那個帳號，並把訪客紀錄合併過去
       try { await snapshotGuestData(); } catch(e3) { console.warn('snapshot failed:', e3); }
@@ -1297,38 +1302,33 @@ window.saveGuestWithGoogle = async function() {
         try { await signInWithCredential(auth, cred); return; } // 登入後會自動合併
         catch(e2) { console.warn('credential sign-in failed:', e2.code); }
       }
-      // 拿不到憑證：離開訪客，讓使用者在登入窗親手按 Google，登入後一樣會合併
       alert('這個 Google 帳號已經有紀錄了。\n請在下一個畫面再按一次「用 Google 帳號登入」，登入後會把訪客紀錄合併過去。');
-      try { await signOut(auth); } catch(e4) {}
-      setTimeout(() => showLoginPrompt(), 300);
+      await guestToLoginWindow(true);
       return;
     }
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
-      try { await linkWithRedirect(currentUser, provider); return; } catch(e2) {}
-    }
-    if (e.code === 'auth/cancelled-popup-request') return;
-    if (e.code === 'auth/popup-closed-by-user') {
-      // 有些瀏覽器（例如學校管理的 Chrome）會讓這個視窗拿不到結果；改走一般登入窗，登入後合併
-      if (!confirm('登入沒有完成。要換個方式再試一次嗎？\n訪客紀錄會先保留在這台裝置，登入後合併到你的帳號。')) return;
-      try { await snapshotGuestData(); } catch(e3) {}
-      try { await signOut(auth); } catch(e4) {}
-      setTimeout(() => showLoginPrompt(), 300);
-      return;
-    }
-    alert('保存失敗，請再試一次。（' + (e.code || e.message) + '）');
+    // 視窗被關掉、被擋住、或其他錯誤：都改走一般登入窗（這條路在學校管理的 Chrome 也確認可以登入）
+    const msg = e.code === 'auth/popup-closed-by-user'
+      ? '登入沒有完成。要換個方式再試一次嗎？\n訪客紀錄會先保留在這台裝置，登入後合併到你的帳號。'
+      : '登入視窗沒有成功打開。要換個方式再試一次嗎？\n訪客紀錄會先保留在這台裝置，登入後合併到你的帳號。';
+    if (!confirm(msg)) return;
+    await guestToLoginWindow();
   }
 };
+// 訪客 → 先暫存紀錄 → 離開訪客 → 打開一般登入窗（使用者親手按 Google），登入後自動合併
+async function guestToLoginWindow(alreadySnapshotted) {
+  if (!alreadySnapshotted) { try { await snapshotGuestData(); } catch(e) { console.warn('snapshot failed:', e); } }
+  try { await signOut(auth); } catch(e) {}
+  setTimeout(() => showLoginPrompt(), 300);
+}
 
 // 訪客改登入自己原本的 Google 帳號（訪客紀錄不會帶過去）
 window.guestSwitchToGoogle = async function() {
   if (!isGuest()) return;
   if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
   if (!confirm('改登入你原本的 Google 帳號？\n登入後，現在的訪客紀錄會合併到那個帳號。')) return;
-  try { await snapshotGuestData(); } catch(e) { console.warn('snapshot failed:', e); }
   // 先離開訪客狀態，再打開一般的登入窗：使用者在登入窗親手按 Google，
   // 瀏覽器才不會把登入視窗當成彈出廣告擋掉（和沒登入時的流程完全相同）
-  try { await signOut(auth); } catch(e) {}
-  setTimeout(() => showLoginPrompt(), 300);
+  await guestToLoginWindow();
 };
 
 // 訪客清除自己的紀錄（打卡、能量紀錄、個人資料），然後刪除訪客帳號
@@ -1382,9 +1382,25 @@ window.snoozeGuestBanner = function() {
   renderGuestBanners();
 };
 
-getRedirectResult(auth).then(result => {}).catch(e => {
+// 跳轉式登入：出發前記一個標記；回來後如果沒有登入成功，說明原因，不要讓使用者以為沒反應
+function markRedirect() { try { sessionStorage.setItem('authRedirectPending', '1'); } catch(e) {} }
+getRedirectResult(auth).then(result => {
+  let pending = false;
+  try { pending = sessionStorage.getItem('authRedirectPending') === '1'; sessionStorage.removeItem('authRedirectPending'); } catch(e) {}
+  if (pending && !result) {
+    setTimeout(() => { if (!currentUser || currentUser.isAnonymous) alert(LOGIN_INCOMPLETE_MSG); }, 1500);
+  }
+}).catch(e => {
+  try { sessionStorage.removeItem('authRedirectPending'); } catch(e2) {}
+  if (e.code === 'auth/credential-already-in-use') {
+    // 訪客用跳轉方式保存、但帳號已註冊：改走一般登入，登入後合併
+    alert('這個 Google 帳號已經有紀錄了。\n請再按一次「用 Google 帳號登入」，登入後會把訪客紀錄合併過去。');
+    signOut(auth).catch(()=>{}).finally(() => setTimeout(() => showLoginPrompt(), 300));
+    return;
+  }
   if (e.code !== 'auth/no-current-user' && e.code !== 'auth/null-user') {
     console.warn('redirect result error:', e.code);
+    alert('登入沒有完成。（' + e.code + '）\n請改用其他瀏覽器或手機再試一次。');
   }
 });
 
