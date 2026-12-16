@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- html2canvas-pro：支援 oklch 配色（原版 1.4.1 遇到 oklch 會匯出失敗） -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.6.7/dist/html2canvas-pro.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
@@ -402,9 +403,22 @@ body {
 .energy-bar-out { background:var(--orange-mid); border-radius:0 4px 4px 0; min-width:2px; }
 .energy-chart-avg { font-size:11px; color:var(--text-muted); width:36px; flex-shrink:0; text-align:right; }
 /* 每小時能量紀錄 */
-.en-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-.en-totals div { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:8px; text-align:center; }
-.en-totals small { display:block; font-size:11px; color:var(--text-muted); }
+.en-totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+.en-totals div { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:8px 2px; text-align:center; }
+.en-totals small { display:block; font-size:11px; color:var(--text-muted); white-space:nowrap; }
+.en-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; font-size:12px; color:var(--text-muted); margin:0 2px 8px; }
+.en-legend span { display:inline-flex; align-items:center; gap:4px; }
+.en-export-btn { display:inline-flex; align-items:center; gap:3px; padding:6px 8px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; border:1.5px solid var(--green); background:var(--green-light); color:var(--green); }
+.en-sheet-bg { position:fixed; inset:0; background:rgb(0 0 0 / 30%); z-index:900; display:flex; align-items:flex-end; justify-content:center; }
+.en-sheet { width:100%; max-width:480px; background:var(--white); border-radius:16px 16px 0 0; padding:14px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -4px 20px rgb(0 0 0 / 12%); }
+.en-sheet-t { font-weight:700; font-size:14px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; }
+.en-sheet-t button { border:none; background:none; color:var(--text-muted); font-size:13px; cursor:pointer; padding:4px; }
+.en-sheet-i { display:flex; gap:12px; align-items:center; width:100%; padding:11px 0; border:none; border-bottom:1px solid var(--border); background:none; font:inherit; font-size:14px; color:var(--text); text-align:left; cursor:pointer; }
+.en-sheet-i:last-child { border-bottom:none; }
+.en-sheet-i small { display:block; font-size:11px; color:var(--text-muted); }
+.en-sheet-i svg { flex:none; color:var(--green); }
+.en-sheet-sub { display:flex; gap:6px; margin-left:auto; }
+.en-sheet-sub span { padding:4px 10px; border-radius:8px; border:1.5px solid var(--border); font-size:12px; font-weight:600; color:var(--text); }
 .en-totals b { font-size:20px; font-variant-numeric:tabular-nums; }
 .en-sleep-set { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); background:var(--white); border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-bottom:10px; }
 .en-sleep-set select { font:inherit; font-size:13px; color:var(--text); border:1px solid var(--border); border-radius:6px; background:var(--bg); padding:2px 4px; }
@@ -2419,6 +2433,8 @@ function renderEnergyPage() {
   let sumIn = 0, sumOut = 0;
   enLogs.forEach(l => { sumIn += (l.inScore || 0); sumOut += (l.outScore || 0); });
   const net = sumIn - sumOut;
+  const prodVals = enLogs.filter(l => l.prod != null).map(l => l.prod);
+  const prodAvg = prodVals.length ? prodVals.reduce((a,b)=>a+b,0) / prodVals.length : null;
   const nowHour = getNowHourMinute().hour;
 
   const rowHtml = h => {
@@ -2462,12 +2478,14 @@ function renderEnergyPage() {
         <button onclick="enPageJumpYesterday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsYesterday?'var(--orange)':'var(--border)'};background:${epIsYesterday?'var(--orange-light)':'var(--white)'};color:${epIsYesterday?'var(--orange)':'var(--text-muted)'};">補昨天</button>
         <span style="font-size:14px;font-weight:600;color:var(--text);">${formatDate(epDate).replace(/\d{4} 年 /,'')}</span>
         <button onclick="enPageJumpToday()" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid ${epIsToday?'var(--orange)':'var(--border)'};background:${epIsToday?'var(--orange-light)':'var(--white)'};color:${epIsToday?'var(--orange)':'var(--text-muted)'};">今天</button>
+        <button class="en-export-btn" onclick="enOpenExport()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>匯出</button>
       </div>
       <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
     </div>
     <div class="en-totals">
-      <div><small>${epIsToday?'今日':'當日'}補充</small><b style="color:var(--green);">+${sumIn}</b></div>
-      <div><small>${epIsToday?'今日':'當日'}減少</small><b style="color:var(--orange);">-${sumOut}</b></div>
+      <div><small>生產力平均</small><b style="color:var(--prod);">${prodAvg != null ? prodAvg.toFixed(1) : '–'}</b></div>
+      <div><small>能量補充</small><b style="color:var(--green);">+${sumIn}</b></div>
+      <div><small>能量減少</small><b style="color:var(--orange);">-${sumOut}</b></div>
       <div><small>淨值</small><b>${net > 0 ? '+' : ''}${net}</b></div>
     </div>
     <div class="en-sleep-set">
@@ -2477,6 +2495,7 @@ function renderEnergyPage() {
       <select onchange="enSetSleep('end', this.value)" aria-label="睡眠結束">${hourOpts(enSleep.end)}</select>
       <span style="margin-left:auto;">自動略過</span>
     </div>
+    <div class="en-legend"><span><span class="en-chip prod">3</span>生產力</span><span><span class="en-chip in">+5</span>能量補充</span><span><span class="en-chip out">-4</span>能量減少</span></div>
     <div class="card" style="padding:2px 14px;">${rows}</div>
     <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">點一列展開來填，1.5 秒後自動儲存</div>`;
 
@@ -2502,6 +2521,118 @@ window.enSetScore = function(h, key, n) {
   if (!enHasData(l)) enLogs = enLogs.filter(x => x !== l);
   renderEnergyPage();
   scheduleEnSave();
+};
+
+// ── 紀錄頁匯出：圖片／複製文字／表格（CSV）──
+const EN_SVG_DL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const EN_SVG_COPY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const EN_SVG_TABLE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>';
+function enDayStats(logs) {
+  const L = logs.filter(enHasData).sort((a,b)=>a.hour-b.hour);
+  const sumIn = L.reduce((a,l)=>a+(l.inScore||0),0), sumOut = L.reduce((a,l)=>a+(l.outScore||0),0);
+  const pv = L.filter(l=>l.prod!=null).map(l=>l.prod);
+  return { L, sumIn, sumOut, net: sumIn - sumOut, prodAvg: pv.length ? pv.reduce((a,b)=>a+b,0)/pv.length : null };
+}
+function enDateTitle(k) {
+  const [y,m,d] = k.split('-').map(Number);
+  return `${m} 月 ${d} 日（${['日','一','二','三','四','五','六'][new Date(y,m-1,d).getDay()]}）`;
+}
+window.enOpenExport = function() {
+  enCloseExport();
+  const k = getEnPageDate();
+  const bg = document.createElement('div');
+  bg.className = 'en-sheet-bg'; bg.id = 'en-sheet';
+  bg.onclick = e => { if (e.target === bg) enCloseExport(); };
+  bg.innerHTML = `<div class="en-sheet" role="dialog" aria-label="匯出">
+    <div class="en-sheet-t"><span>匯出 ${enDateTitle(k)}</span><button onclick="enCloseExport()">取消</button></div>
+    <button class="en-sheet-i" onclick="enExportImage()">${EN_SVG_DL.replace('width="14" height="14"','width="20" height="20"')}<div>圖片<small>存相簿、傳 LINE</small></div></button>
+    <button class="en-sheet-i" onclick="enExportText()">${EN_SVG_COPY}<div>複製文字<small>貼到筆記、日記</small></div></button>
+    <div class="en-sheet-i" style="cursor:default;">${EN_SVG_TABLE}<div>表格（Excel）<small>一個小時一列</small></div>
+      <div class="en-sheet-sub"><span role="button" style="cursor:pointer;" onclick="enExportCsv(1)">這一天</span><span role="button" style="cursor:pointer;" onclick="enExportCsv(7)">最近 7 天</span></div></div>
+  </div>`;
+  document.body.appendChild(bg);
+};
+window.enCloseExport = function() { document.getElementById('en-sheet')?.remove(); };
+
+// 手機：跳出分享選單（存相簿、傳 LINE）；不支援就直接下載
+async function enShareOrDownload(blob, filename) {
+  const file = new File([blob], filename, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+window.enExportImage = async function() {
+  if (typeof html2canvas === 'undefined') { alert('匯出功能載入中，請稍後再試'); return; }
+  if (enSavePendingDate) await flushEnSave(enSavePendingDate);
+  const k = getEnPageDate();
+  const st = enDayStats(enLogs);
+  const rows = st.L.map(l => `<div class="en-row" style="cursor:default;"><span class="en-row-time">${formatHM(l.hour,0)}</span><span class="en-row-event" style="white-space:normal;">${enEsc(l.event || '')}</span><span class="en-row-chips">${enChips(l)}</span></div>`).join('')
+    || '<div style="padding:16px 0;text-align:center;font-size:13px;color:var(--text-muted);">這一天還沒有紀錄</div>';
+  const area = document.createElement('div');
+  area.style.cssText = 'position:fixed;left:-10000px;top:0;width:380px;padding:18px;background:#f5f3ee;font-family:inherit;';
+  area.innerHTML = `
+    <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;color:var(--text);">${enDateTitle(k)} · 當下能量紀錄</div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">航向你的 IKIGAI</div>
+    <div class="en-totals">
+      <div><small>生產力平均</small><b style="color:var(--prod);">${st.prodAvg != null ? st.prodAvg.toFixed(1) : '–'}</b></div>
+      <div><small>能量補充</small><b style="color:var(--green);">+${st.sumIn}</b></div>
+      <div><small>能量減少</small><b style="color:var(--orange);">-${st.sumOut}</b></div>
+      <div><small>淨值</small><b>${st.net > 0 ? '+' : ''}${st.net}</b></div>
+    </div>
+    <div class="en-legend"><span><span class="en-chip prod">3</span>生產力</span><span><span class="en-chip in">+5</span>能量補充</span><span><span class="en-chip out">-4</span>能量減少</span></div>
+    <div class="card" style="padding:2px 14px;">${rows}</div>`;
+  document.body.appendChild(area);
+  try {
+    const canvas = await html2canvas(area, { backgroundColor: '#f5f3ee', scale: 2, useCORS: true });
+    area.remove();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    enCloseExport();
+    await enShareOrDownload(blob, `energy-${k}.png`);
+  } catch(e) { area.remove(); alert('匯出失敗：' + e.message); }
+};
+
+window.enExportText = function() {
+  const k = getEnPageDate();
+  const st = enDayStats(enLogs);
+  const lines = [`${enDateTitle(k)} 當下能量紀錄`,
+    `生產力平均 ${st.prodAvg != null ? st.prodAvg.toFixed(1) : '–'}｜能量補充 +${st.sumIn}｜能量減少 -${st.sumOut}｜淨值 ${st.net > 0 ? '+' : ''}${st.net}`, ''];
+  st.L.forEach(l => {
+    lines.push(`${formatHM(l.hour,0)} ${l.event || '（沒寫事情）'}`);
+    lines.push(`　生產力 ${l.prod ?? '–'}｜能量補充 ${l.inScore != null ? '+' + l.inScore : '–'}｜能量減少 ${l.outScore != null ? '-' + l.outScore : '–'}`);
+  });
+  if (!st.L.length) lines.push('（這一天還沒有紀錄）');
+  lines.push('', '——', '航向你的 IKIGAI APP');
+  const text = lines.join('\n');
+  enCloseExport();
+  navigator.clipboard.writeText(text).then(() => alert('已複製到剪貼簿')).catch(() => alert(text));
+};
+
+window.enExportCsv = async function(nDays) {
+  if (enSavePendingDate) await flushEnSave(enSavePendingDate);
+  const end = getEnPageDate();
+  const days = Array.from({length:nDays}, (_,i) => offsetDate(end, -(nDays-1) + i));
+  const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g,'""')}"` : t; };
+  const out = [['日期','時段','事情','生產力','能量補充','能量減少'].join(',')];
+  for (const k of days) {
+    let logs;
+    if (k === end) logs = enLogs;
+    else {
+      try { const snap = await getDoc(doc(db,'energyLogs',`${currentUser.uid}_${k}`)); logs = snap.exists() ? normalizeEnLogs(snap.data().logs || []) : []; }
+      catch(e) { logs = []; }
+    }
+    enDayStats(logs).L.forEach(l => out.push([k, formatHM(l.hour,0), l.event || '', l.prod ?? '', l.inScore ?? '', l.outScore ?? ''].map(q).join(',')));
+  }
+  // 開頭加 BOM，Excel 才不會中文亂碼
+  const blob = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  enCloseExport();
+  await enShareOrDownload(blob, nDays === 1 ? `energy-${end}.csv` : `energy-${days[0]}_${end}.csv`);
 };
 
 // 能量紀錄統計：最近 7 天，每天一排（生產力、能量淨值）＋ 7 天平均
