@@ -420,11 +420,15 @@ body {
 .en-chip.out { background:var(--orange-light); color:var(--orange); }
 .en-edit { background:var(--orange-light); border-radius:10px; padding:10px 12px; margin:2px -6px 8px; }
 .en-edit .energy-event-input { margin-bottom:10px; }
-.en-line { display:flex; align-items:center; gap:8px; margin:6px 0; }
-.en-k { font-size:11px; font-weight:700; width:44px; flex-shrink:0; }
+.en-line { display:flex; align-items:center; gap:6px; margin:6px 0; }
+.en-k { font-size:11px; font-weight:700; width:64px; flex-shrink:0; white-space:nowrap; }
 .en-k.prod { color:var(--prod); } .en-k.in { color:var(--green); } .en-k.out { color:var(--orange); }
 .en-gauge { display:flex; flex:1; gap:2px; }
-.en-gauge-seg { flex:1; min-width:0; height:32px; border:1px solid var(--border); background:var(--white); color:var(--text-muted); font-size:10px; padding:0 0 2px; display:flex; align-items:flex-end; justify-content:center; cursor:pointer; font-family:inherit; }
+.en-gauge-seg { flex:1; min-width:0; height:28px; border:1px solid var(--border); background:var(--white); color:var(--text-muted); font-size:11px; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.15; cursor:pointer; font-family:inherit; }
+.en-gauge.prod .en-gauge-seg { height:36px; }
+.en-gauge-seg em { font-style:normal; font-size:10px; white-space:nowrap; }
+.en-hint { display:flex; gap:6px; align-items:flex-start; font-size:12px; line-height:1.6; color:var(--text-muted); margin-top:8px; padding-top:8px; border-top:1px dashed oklch(85% 0.02 60); }
+.en-hint svg { flex-shrink:0; margin-top:2px; }
 .en-gauge-seg:first-child { border-radius:6px 0 0 6px; }
 .en-gauge-seg:last-child { border-radius:0 6px 6px 0; }
 .en-gauge-seg:focus-visible { outline:2px solid var(--text); outline-offset:1px; }
@@ -2291,11 +2295,13 @@ function enProdColor(v) {
   return `oklch(${(95 - t*53).toFixed(1)}% ${(0.012 + t*0.058).toFixed(3)} 250)`;
 }
 function enEsc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const EN_PROD_LABELS = ['卡關','低產出','正常','高效','心流'];
 function enGauge(h, key, v, max) {
   const cls = key === 'prod' ? 'prod' : key === 'inScore' ? 'in' : 'out';
   const cells = Array.from({length:max}, (_,i) => {
     const n = i + 1;
-    return `<button type="button" class="en-gauge-seg${v != null && n <= v ? ' on' : ''}" onclick="enSetScore(${h},'${key}',${n})" aria-label="${n}">${n}</button>`;
+    const lab = key === 'prod' ? EN_PROD_LABELS[n-1] : '';
+    return `<button type="button" class="en-gauge-seg${v != null && n <= v ? ' on' : ''}" onclick="enSetScore(${h},'${key}',${n})" aria-label="${n}${lab ? ' ' + lab : ''}">${n}${lab ? `<em>${lab}</em>` : ''}</button>`;
   }).join('');
   return `<div class="en-gauge ${cls}">${cells}</div><div class="en-gauge-val ${cls}">${v ?? '–'}</div>`;
 }
@@ -2352,8 +2358,9 @@ function renderEnergyPage() {
       <div class="en-edit">
         <input class="energy-event-input" id="en-event-${h}" type="text" placeholder="在做什麼？（可空白）" value="${enEsc(l?.event || '')}" maxlength="40" oninput="enSetEvent(${h}, this.value)">
         <div class="en-line"><span class="en-k prod">生產力</span>${enGauge(h,'prod',l?.prod ?? null,5)}</div>
-        <div class="en-line"><span class="en-k in">輸入 +</span>${enGauge(h,'inScore',l?.inScore ?? null,10)}</div>
-        <div class="en-line"><span class="en-k out">輸出 −</span>${enGauge(h,'outScore',l?.outScore ?? null,10)}</div>
+        <div class="en-line"><span class="en-k in">能量補充 +</span>${enGauge(h,'inScore',l?.inScore ?? null,10)}</div>
+        <div class="en-line"><span class="en-k out">能量減少 −</span>${enGauge(h,'outScore',l?.outScore ?? null,10)}</div>
+        <div class="en-hint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>生產力與能量分開評估：生產力看投入專注度與品質，能量是看身心耗能與補充。</span></div>
       </div>`;
   };
 
@@ -2381,8 +2388,8 @@ function renderEnergyPage() {
       <button class="date-nav-btn" onclick="enPageNav(1)" ${epCanFwd?'':'disabled'} style="width:34px;height:34px;">›</button>
     </div>
     <div class="en-totals">
-      <div><small>${epIsToday?'今日':'當日'}輸入</small><b style="color:var(--green);">+${sumIn}</b></div>
-      <div><small>${epIsToday?'今日':'當日'}輸出</small><b style="color:var(--orange);">-${sumOut}</b></div>
+      <div><small>${epIsToday?'今日':'當日'}補充</small><b style="color:var(--green);">+${sumIn}</b></div>
+      <div><small>${epIsToday?'今日':'當日'}減少</small><b style="color:var(--orange);">-${sumOut}</b></div>
       <div><small>淨值</small><b>${net > 0 ? '+' : ''}${net}</b></div>
     </div>
     <div class="en-sleep-set">
@@ -2480,7 +2487,7 @@ async function renderEnergyHeat() {
     </div>
     <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">每小時平均</div>
     <div class="card" style="padding:6px 14px;">
-      <table class="en-heat-table"><tr><th>時段</th><th>生產力</th><th>輸入</th><th>輸出</th></tr>${tableRows}</table>
+      <table class="en-heat-table"><tr><th>時段</th><th>生產力</th><th>補充</th><th>減少</th></tr>${tableRows}</table>
     </div>`;
 }
 
