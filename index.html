@@ -486,6 +486,42 @@ body {
 }
 .btn-logout:hover { background: oklch(97% 0.02 25); }
 
+/* LINE 跳轉畫面 */
+#line-redirect {
+  display:none; position:fixed; inset:0; z-index:10000; background:var(--white);
+  flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  padding:32px; text-align:center;
+}
+#line-redirect.active { display:flex; }
+#line-redirect .lr-title { font-family:"Noto Serif TC",serif; font-size:20px; font-weight:700; color:var(--green); letter-spacing:.02em; }
+#line-redirect .lr-sub { font-size:14px; color:var(--text-muted); line-height:1.7; }
+#line-redirect .lr-fallback { border-top:1px dashed var(--border); padding-top:16px; margin-top:8px; width:100%; max-width:300px; }
+#line-redirect .lr-btn { width:100%; padding:13px; border-radius:10px; border:none; background:var(--orange); color:var(--white); font-size:15px; font-weight:600; cursor:pointer; margin-top:8px; }
+#line-redirect .lr-stay { background:none; border:none; color:var(--text-muted); font-size:13px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; margin-top:14px; padding:6px; }
+
+/* 訪客 */
+.btn-guest {
+  background:none; border:none; color:var(--green); font-size:15px; font-weight:600;
+  text-decoration:underline; text-underline-offset:4px; cursor:pointer; padding:4px 8px;
+}
+.guest-hint { font-size:12px; color:var(--text-muted); text-align:center; margin-top:-1rem; line-height:1.5; }
+.guest-banner {
+  background:var(--orange-light); border:1.5px solid var(--orange-mid); border-radius:14px;
+  padding:16px 18px; margin-bottom:16px;
+}
+.guest-banner-title { font-family:"Noto Serif TC",serif; font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; color:var(--text); }
+.guest-banner-text { font-size:13px; color:var(--text-muted); line-height:1.7; margin-top:4px; }
+.guest-banner-save {
+  display:block; width:100%; margin-top:12px; padding:12px; border:none; border-radius:10px;
+  background:var(--green); color:var(--white); font-size:15px; font-weight:600; cursor:pointer;
+}
+.guest-banner-save:hover { opacity:.88; }
+.guest-banner-later { display:block; margin:8px auto 0; background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; padding:4px 10px; }
+.guest-banner.slim { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
+.guest-banner.slim .guest-banner-title { font-family:inherit; font-size:13px; font-weight:600; color:var(--orange); }
+.guest-banner-link { background:none; border:none; color:var(--green); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:4px; flex-shrink:0; }
+.btn-text-danger { width:100%; background:none; border:none; color:oklch(55% 0.19 25); font-size:14px; cursor:pointer; padding:14px 0 0; text-decoration:underline; text-underline-offset:3px; }
+
 /* Buttons */
 .btn-complete {
   width:100%; background:var(--green); color:var(--white); border:none;
@@ -535,12 +571,41 @@ body {
 /* Export area */
 #export-area { position:absolute; left:-9999px; top:0; }
 </style>
+<script>
+// LINE 內建瀏覽器：自動改用手機的預設瀏覽器打開（LINE 官方參數 openExternalBrowser=1）
+(function(){
+  try {
+    var u = new URL(location.href);
+    if (/\bLine\//i.test(navigator.userAgent)) {
+      if (u.searchParams.get('openExternalBrowser') !== '1') {
+        u.searchParams.set('openExternalBrowser','1');
+        location.replace(u.toString());
+      }
+    } else if (u.searchParams.has('openExternalBrowser')) {
+      // 已經在外部瀏覽器：把參數從網址拿掉
+      u.searchParams.delete('openExternalBrowser');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  } catch(e) {}
+})();
+</script>
 </head>
 <body>
 
 <div id="loading-screen" class="loading-screen">
   <div class="spinner"></div>
   <div style="color:var(--text-muted);font-size:14px;">載入中⋯</div>
+</div>
+
+<div id="line-redirect" role="dialog" aria-label="用瀏覽器打開">
+  <div class="spinner"></div>
+  <div class="lr-title">正在用瀏覽器打開⋯</div>
+  <div class="lr-sub">LINE 裡無法保存紀錄，<br>會自動換到你手機的預設瀏覽器。</div>
+  <div class="lr-fallback">
+    <div style="font-size:13px;color:var(--text-muted);">沒有自動跳出？</div>
+    <button class="lr-btn" onclick="openInExternalBrowser()">用瀏覽器開啟</button>
+  </div>
+  <button class="lr-stay" onclick="document.getElementById('line-redirect').classList.remove('active')">先在 LINE 裡看看</button>
 </div>
 
 <div id="login-screen" onclick="if(event.target===this)closeLoginModal()">
@@ -564,6 +629,8 @@ body {
       </svg>
       用 Google 帳號登入
     </button>
+    <button class="btn-guest" id="btn-guest-login" onclick="startGuest()">先不登入，直接試用</button>
+    <div class="guest-hint">試用的紀錄只存在這台電腦或手機</div>
     <div style="font-size:12px;color:var(--text-muted);text-align:center;max-width:260px;line-height:1.5;">
       登入即表示你同意<a href="javascript:void(0)" onclick="document.getElementById('terms-modal').style.display='flex'" style="color:var(--green);text-decoration:underline;">使用條款與隱私權政策</a>，<br>你的個人資料僅用於顯示暱稱與大頭貼。
     </div>
@@ -650,10 +717,10 @@ body {
     </div>
 
     <div class="page active" id="page-plaza"><div class="page-inner"><div id="plaza-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
-    <div class="page" id="page-practice"><div class="page-inner"><div id="practice-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-practice"><div class="page-inner"><div id="guest-banner-practice"></div><div id="practice-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-detail"><div class="page-inner"><div id="detail-content"></div></div></div>
     <div class="page" id="page-energy"><div class="page-inner"><div id="energy-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
-    <div class="page" id="page-records"><div class="page-inner"><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-records"><div class="page-inner"><div id="guest-banner-records"></div><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
     <div class="page" id="page-admin"><div class="page-inner"><div class="page-title">會員管理</div><div id="admin-content"></div></div></div>
     <div class="page" id="page-admin-events"><div class="page-inner"><div id="admin-events-content"></div></div></div>
@@ -686,9 +753,10 @@ body {
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut,
+  signInAnonymously, linkWithPopup, linkWithRedirect, signInWithCredential, deleteUser }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where,
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, query, where, writeBatch,
   orderBy, getDocs, serverTimestamp, increment, getCountFromServer }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -750,6 +818,7 @@ const ICON_PATHS = {
   "brain": "<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\"/><path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.465\"/><path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.465\"/><path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\"/>",
   "grass": "<path d=\"M3 21h18\"/><path d=\"M6 21c0-4-1-7-3-9\"/><path d=\"M10 21c0-5 1-9 3-12\"/><path d=\"M15 21c0-4 1-6 4-8\"/>",
   "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+  "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
   "thumbs-up": "<path d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88\"/><path d=\"M7 10v12\"/>"
   };
 const COLOR_VAR = { green: 'var(--green)', blue: 'var(--blue)', orange: 'var(--orange)' };
@@ -954,7 +1023,8 @@ function getNowHourMinute() {
   const now = new Date();
   return { hour: now.getHours(), minute: now.getMinutes() };
 }
-function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || '練習者'; }
+function isGuest() { return !!currentUser?.isAnonymous; }
+function getDisplayName() { return customName || currentUser?.displayName?.split(' ')[0] || (isGuest() ? '訪客' : '練習者'); }
 function getDisplayPhoto() { return customPhotoURL || currentUser?.photoURL || ''; }
 function getDefaultLeadershipId(dateKey) {
   const day = parseInt(dateKey.split('-')[2]);
@@ -981,8 +1051,11 @@ window.closeLoginModal = function() {
   document.getElementById('login-screen').classList.remove('active');
 };
 
+// 登入前想做的事（例如按了「參加」），登入或開始試用後接著做
+let pendingAfterLogin = null;
 window.requireLogin = function(action) {
   if (currentUser) return true;
+  pendingAfterLogin = typeof action === 'function' ? action : null;
   showLoginPrompt();
   return false;
 };
@@ -990,6 +1063,7 @@ window.requireLogin = function(action) {
 window.switchPage = function(page) {
   // 需要登入才能進的頁面
   if (['practice','records','energy','profile','admin','admin-events','admin-event-edit','event'].includes(page) && !currentUser) {
+    pendingAfterLogin = (page === 'practice' || page === 'records' || page === 'energy' || page === 'profile') ? () => switchPage(page) : null;
     showLoginPrompt();
     return;
   }
@@ -999,6 +1073,7 @@ window.switchPage = function(page) {
   document.getElementById(`page-${page}`)?.classList.add('active');
   document.getElementById(`nav-${page}`)?.classList.add('active');
   document.getElementById(`dnav-${page}`)?.classList.add('active');
+  renderGuestBanners();
   if (page === 'plaza')    renderPlaza();
   if (page === 'practice') renderPractice();
   if (page === 'records')  renderRecords();
@@ -1014,23 +1089,24 @@ window.switchPage = function(page) {
 // 登入 / Auth
 // ════════════════════════════════════════
 function isLineInAppBrowser() {
-  return /Line/i.test(navigator.userAgent);
+  return /\bLine\//i.test(navigator.userAgent);
 }
+// 用手機的預設瀏覽器打開（不指定 Chrome）
 window.openInExternalBrowser = function() {
-  const url = location.href;
+  const u = new URL(location.href);
+  u.searchParams.set('openExternalBrowser', '1');
   if (/Android/i.test(navigator.userAgent)) {
-    location.href = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+    u.searchParams.delete('openExternalBrowser');
+    location.href = `intent://${u.toString().replace(/^https?:\/\//, '')}#Intent;scheme=https;end`;
   } else {
-    // iOS: 用 window.open 嘗試跳出 LINE
-    window.open(url, '_blank');
+    location.href = u.toString();
   }
 };
-// 頁面載入時偵測 LINE 瀏覽器
+// 在 LINE 裡：顯示「正在用瀏覽器打開」，head 裡的程式會自動跳轉；沒跳出就用備用按鈕
 if (isLineInAppBrowser()) {
-  document.addEventListener('DOMContentLoaded', () => {
-    const hint = document.getElementById('line-browser-hint');
-    if (hint) hint.style.display = 'block';
-  });
+  document.getElementById('line-redirect')?.classList.add('active');
+  const hint = document.getElementById('line-browser-hint');
+  if (hint) hint.style.display = 'block';
 }
 function usesRedirect() {
   return window.navigator.standalone === true;
@@ -1038,18 +1114,7 @@ function usesRedirect() {
 
 document.getElementById('btn-google-login').onclick = async () => {
   // LINE 內建瀏覽器：直接跳出去外部瀏覽器
-  if (isLineInAppBrowser()) {
-    const url = location.href;
-    // Android LINE: intent scheme 開外部瀏覽器
-    // iOS LINE: openURL scheme
-    if (/Android/i.test(navigator.userAgent)) {
-      location.href = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
-    } else {
-      // iOS: 用 safari 開
-      window.open(url, '_system') || (location.href = url);
-    }
-    return;
-  }
+  if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
 
   const btn = document.getElementById('btn-google-login');
   if (btn) { btn.disabled = true; btn.textContent = '登入中…'; }
@@ -1066,6 +1131,94 @@ document.getElementById('btn-google-login').onclick = async () => {
     if (btn) { btn.disabled = false; btn.textContent = '用 Google 帳號登入'; }
     alert('登入失敗：請用 Safari 或 Chrome 開啟此頁面，不要在 LINE 中直接開啟。');
   }
+};
+
+// ── 訪客（匿名登入）──────────────────────
+window.startGuest = async function() {
+  const btn = document.getElementById('btn-guest-login');
+  if (btn) { btn.disabled = true; btn.textContent = '準備中…'; }
+  try {
+    await signInAnonymously(auth);
+  } catch(e) {
+    alert('暫時無法試用，請稍後再試，或用 Google 帳號登入。');
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '先不登入，直接試用'; }
+};
+
+// 訪客按「用 Google 保存」：把訪客帳號升級成 Google 帳號，紀錄全部接過去
+window.saveGuestWithGoogle = async function() {
+  if (!isGuest()) return;
+  if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
+  try {
+    if (usesRedirect()) { await linkWithRedirect(currentUser, provider); return; }
+    await linkWithPopup(currentUser, provider);
+    location.reload();
+  } catch(e) {
+    if (e.code === 'auth/credential-already-in-use') {
+      const ok = confirm('這個 Google 帳號已經有紀錄了。\n要改登入那個帳號嗎？現在的訪客紀錄不會帶過去。');
+      if (!ok) return;
+      const cred = GoogleAuthProvider.credentialFromError(e);
+      try { if (cred) { await signInWithCredential(auth, cred); location.reload(); } }
+      catch(e2) { alert('登入失敗，請再試一次。'); }
+      return;
+    }
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
+      try { await linkWithRedirect(currentUser, provider); return; } catch(e2) {}
+    }
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+    alert('保存失敗，請再試一次。');
+  }
+};
+
+// 訪客清除自己的紀錄（打卡、能量紀錄、個人資料），然後刪除訪客帳號
+window.clearGuestData = async function() {
+  if (!isGuest()) return;
+  if (!confirm('確定要清除這台裝置上的所有訪客紀錄嗎？清除後無法復原。')) return;
+  const uid = currentUser.uid;
+  try {
+    for (const col of ['checkins','energyLogs']) {
+      const snap = await getDocs(query(collection(db,col), where('uid','==',uid)));
+      for (let i = 0; i < snap.docs.length; i += 400) {
+        const batch = writeBatch(db);
+        snap.docs.slice(i, i+400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+    }
+    await deleteDoc(doc(db,'users',uid));
+  } catch(e) { alert('清除失敗：' + e.message); return; }
+  try { localStorage.removeItem('guestBannerSnoozed'); } catch(e) {}
+  try { await deleteUser(currentUser); } catch(e) { await signOut(auth); }
+  location.reload();
+};
+
+// 訪客提醒卡：今日練習、我的小窩最上面常駐，綁定後消失。
+// 按「之後再說」→ 當天縮成一行，隔天再展開。
+function guestBannerHTML() {
+  if (!isGuest()) return '';
+  let snoozed = false;
+  try { snoozed = localStorage.getItem('guestBannerSnoozed') === getTodayKey(); } catch(e) {}
+  if (snoozed) {
+    return `<div class="guest-banner slim">
+      <span class="guest-banner-title">${icon('smartphone',16)}紀錄只存在這台裝置</span>
+      <button class="guest-banner-link" onclick="saveGuestWithGoogle()">保存</button>
+    </div>`;
+  }
+  return `<div class="guest-banner">
+    <div class="guest-banner-title">${icon('smartphone',18,'orange')}紀錄還沒保存</div>
+    <div class="guest-banner-text">這些紀錄現在只存在這台電腦或手機。換瀏覽器或太久沒打開，就會不見。</div>
+    <button class="guest-banner-save" onclick="saveGuestWithGoogle()">用 Google 保存</button>
+    <button class="guest-banner-later" onclick="snoozeGuestBanner()">之後再說</button>
+  </div>`;
+}
+function renderGuestBanners() {
+  ['practice','records'].forEach(p => {
+    const el = document.getElementById(`guest-banner-${p}`);
+    if (el) el.innerHTML = guestBannerHTML();
+  });
+}
+window.snoozeGuestBanner = function() {
+  try { localStorage.setItem('guestBannerSnoozed', getTodayKey()); } catch(e) {}
+  renderGuestBanners();
 };
 
 getRedirectResult(auth).then(result => {}).catch(e => {
@@ -1122,12 +1275,14 @@ onAuthStateChanged(auth, async (user) => {
       } catch(e) { joinedIds = []; }
     }
     // 把參加紀錄同步到廣場公開名單（只有活動清單，沒有個資）
-    if (joinedIds.length > 0) syncPlazaMembers(joinedIds);
+    if (joinedIds.length > 0) syncPlazaMembers(joinedIds); // 訪客不會寫入（見 syncPlazaMembers）
     updateTopbarAvatar();
-    await setDoc(doc(db,'users',user.uid), { name: user.displayName||'練習者', email: user.email, photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(doc(db,'users',user.uid), { name: user.displayName||(user.isAnonymous?'訪客':'練習者'), email: user.email||'', photoURL: user.photoURL||'', updatedAt: serverTimestamp() }, { merge: true });
     await loadPracticeData(getTodayKey());
     await loadEnergyLogs(getTodayKey());
+    renderGuestBanners();
     renderPlaza();
+    if (pendingAfterLogin) { const fn = pendingAfterLogin; pendingAfterLogin = null; fn(); }
   } else {
     currentUser = null;
     // 預覽模式：顯示廣場，確保登入 modal 關閉
@@ -1146,13 +1301,13 @@ onAuthStateChanged(auth, async (user) => {
 // ════════════════════════════════════════
 // 廣場公開名單：只存參加了哪些活動，用來計算「N 人在練」
 function syncPlazaMembers(ids) {
-  if (!currentUser) return;
+  if (!currentUser || isGuest()) return; // 訪客不算進「N 人在練」
   setDoc(doc(db,'plazaMembers',currentUser.uid), { joinedActivities: ids, updatedAt: serverTimestamp() })
     .catch(e => console.warn('plaza sync failed:', e));
 }
 
 window.joinActivity = async function(actId) {
-  if (!requireLogin()) return;
+  if (!requireLogin(() => joinActivity(actId))) return;
   if (!joinedIds.includes(actId)) {
     joinedIds.push(actId);
     try {
@@ -2799,7 +2954,7 @@ window.renderProfile = async function(editing=false) {
     container.innerHTML = `
       <div class="profile-header">
         <div class="profile-avatar">${dispPhoto?`<img src="${dispPhoto}" alt="" onerror="this.style.display='none'">`:initial}</div>
-        <div><div class="profile-name">${dispName}</div><div class="profile-email">${currentUser.email}</div></div>
+        <div><div class="profile-name">${dispName}</div><div class="profile-email">${isGuest() ? '訪客' : currentUser.email}</div></div>
       </div>
       <div class="card" style="margin-bottom:16px;">
         <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:12px;">自定義顯示資訊</div>
@@ -2807,7 +2962,7 @@ window.renderProfile = async function(editing=false) {
           <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:4px;">顯示名稱</label>
           <input id="edit-name" type="text" value="${customName}" placeholder="${currentUser.displayName||'練習者'}"
             style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg);color:var(--text);outline:none;">
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">留空則顯示 Google 帳號名稱</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${isGuest() ? '留空則顯示「訪客」' : '留空則顯示 Google 帳號名稱'}</div>
         </div>
         <div style="margin-bottom:4px;">
           <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:8px;">頭像圖片</label>
@@ -2859,13 +3014,18 @@ window.renderProfile = async function(editing=false) {
       <div class="profile-avatar">${dispPhoto?`<img src="${dispPhoto}" alt="${dispName}" onerror="this.style.display='none'">`:initial}</div>
       <div style="flex:1;">
         <div class="profile-name">${dispName}</div>
-        <div class="profile-email">${currentUser.email}</div>
+        <div class="profile-email">${isGuest() ? '暱稱可以之後再改' : currentUser.email}</div>
       </div>
       <button onclick="renderProfile(true)" style="font-size:13px;color:var(--green);background:none;border:1.5px solid var(--green);border-radius:8px;padding:6px 14px;cursor:pointer;">編輯</button>
     </div>
+    ${isGuest() ? `<div class="guest-banner">
+      <div class="guest-banner-title">${icon('smartphone',18,'orange')}紀錄只存在這台裝置</div>
+      <div class="guest-banner-text">綁定 Google 後，目前的紀錄會全部接過去，不會重來。</div>
+      <button class="guest-banner-save" onclick="saveGuestWithGoogle()">用 Google 保存</button>
+    </div>` : ''}
     <div class="card">
       <div class="settings-row"><span>正在練習</span><span class="settings-row-value" style="max-width:60%;text-align:right;">${joinedNames}</span></div>
-      <div class="settings-row"><span>登入方式</span><span class="settings-row-value">Google</span></div>
+      <div class="settings-row"><span>登入方式</span><span class="settings-row-value">${isGuest() ? '訪客' : 'Google'}</span></div>
     </div>
     <div class="card"><div style="font-size:13px;color:var(--text-muted);line-height:1.6;">「航向你的 IKIGAI」是一個讓有意願的人，每天在自己的頻率裡練習的地方。<br><br>不是打卡競賽，而是讓你看見——今天還有人在練。</div></div>
     ${await renderIkigaiReportSection()}
@@ -2873,7 +3033,9 @@ window.renderProfile = async function(editing=false) {
       <button class="btn-complete" style="margin-bottom:8px;" onclick="switchPage('admin')">會員管理</button>
       <button class="btn-complete" style="margin-bottom:12px;background:var(--orange);border-color:var(--orange);" onclick="switchPage('admin-events')">活動管理</button>
     ` : ''}
-    <button class="btn-logout" onclick="handleLogout()">登出</button>`;
+    ${isGuest()
+      ? `<button class="btn-text-danger" onclick="clearGuestData()">清除我的紀錄</button>`
+      : `<button class="btn-logout" onclick="handleLogout()">登出</button>`}`;
 };
 
 window.handleAvatarUpload = async function(input) {
