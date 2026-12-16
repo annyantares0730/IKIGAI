@@ -1262,18 +1262,10 @@ window.guestSwitchToGoogle = async function() {
   if (!isGuest()) return;
   if (isLineInAppBrowser()) { openInExternalBrowser(); return; }
   if (!confirm('改登入你原本的 Google 帳號？\n現在的訪客紀錄不會帶過去。想保留的話，請改按「用 Google 保存」。')) return;
-  try {
-    if (usesRedirect()) { await signInWithRedirect(auth, provider); return; }
-    await signInWithPopup(auth, provider);
-    location.reload();
-  } catch(e) {
-    if (e.code === 'auth/cancelled-popup-request') return;
-    if (e.code === 'auth/popup-closed-by-user') { alert(LOGIN_INCOMPLETE_MSG); return; }
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-browser') {
-      try { await signInWithRedirect(auth, provider); return; } catch(e2) {}
-    }
-    alert('登入失敗，請再試一次。（' + (e.code || e.message) + '）');
-  }
+  // 先離開訪客狀態，再打開一般的登入窗：使用者在登入窗親手按 Google，
+  // 瀏覽器才不會把登入視窗當成彈出廣告擋掉（和沒登入時的流程完全相同）
+  try { await signOut(auth); } catch(e) {}
+  setTimeout(() => showLoginPrompt(), 300);
 };
 
 // 訪客清除自己的紀錄（打卡、能量紀錄、個人資料），然後刪除訪客帳號
