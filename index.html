@@ -213,6 +213,19 @@ body {
 .activity-card-done-badge.blue   { background:var(--blue-light);   color:var(--blue); }
 .activity-card-done-badge.orange { background:var(--orange-light); color:var(--orange); }
 
+/* 廣場：近期活動卡、能量紀錄卡 */
+.plaza-sec { font-size:13px; font-weight:600; color:var(--green); letter-spacing:.5px; margin:0 0 10px; }
+.plaza-sec.muted { color:var(--text-muted); }
+.event-pill { display:inline-block; font-size:11px; padding:2px 7px; border-radius:4px; background:var(--orange-light); color:var(--orange); font-weight:600; white-space:nowrap; margin-bottom:4px; }
+.event-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.event-meta { font-size:12px; color:var(--text-muted); margin-top:3px; line-height:1.6; }
+.event-meta a { color:var(--green); text-decoration:underline; }
+.activity-card-btn.line-orange { background:none; border:1.5px solid var(--orange); color:var(--orange); padding:6px 14px; }
+.pulse-dots { display:flex; gap:4px; flex-wrap:wrap; }
+.pulse-dots span { width:8px; height:8px; border-radius:50%; background:oklch(88% 0.02 60); }
+.pulse-dots span.on { background:var(--orange); }
+.energy-rec-btn { display:inline-flex; align-items:center; gap:6px; background:var(--orange); color:var(--white); border:none; border-radius:10px; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+
 /* Practice unified page */
 .practice-section-label {
   font-size:11px; font-weight:700; color:var(--green);
@@ -1495,67 +1508,66 @@ async function renderPlaza() {
     activeEvents.forEach(ev => {
       const openTime = ev.openTime ? new Date(ev.openTime).getTime() : 0;
       const isPending = now < openTime;
-      const badge = isPending ? `<span style="font-size:9px;padding:2px 6px;border-radius:4px;background:var(--orange-light);color:var(--orange);font-weight:600;">即將開放</span>` : '';
+      const badge = isPending ? `<span class="event-pill">即將開放</span>` : '';
+      const meta = [ev.displayTime||'', ev.platform||'', ev.link ? '<a href="'+ev.link+'" target="_blank" onclick="event.stopPropagation();">社群連結</a>' : ''].filter(Boolean).join(' · ');
       liveEventHtml += `
-        <div style="border-top:1px dashed var(--border);margin:14px -20px 0;padding:12px 20px 0;">
-          <div style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;" onclick="openEventPage('${ev.id}')">
-            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;margin-top:1px;">
-              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);"></span>
-              <span style="font-size:11px;font-weight:600;color:var(--orange);">活動</span>
+        <div class="activity-card" onclick="openEventPage('${ev.id}')">
+          <div class="activity-card-stripe orange"></div>
+          <div class="activity-card-body" style="gap:10px;min-width:0;">
+            <div class="activity-card-info" style="min-width:0;">
+              ${badge}
+              <div class="activity-card-name event-title">${ev.title}</div>
+              ${meta ? `<div class="event-meta">${meta}</div>` : ''}
             </div>
-            <div style="flex:1;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <div style="font-size:14px;font-weight:500;color:var(--text);">${ev.title}</div>
-                ${badge}
-              </div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${ev.displayTime||''} ${ev.platform ? '· '+ev.platform : ''} ${ev.link ? '· <a href="'+ev.link+'" target="_blank" style="color:var(--green);text-decoration:underline;" onclick="event.stopPropagation();">社群連結</a>' : ''}</div>
-            </div>
-            <button style="padding:6px 14px;border-radius:8px;border:none;background:var(--orange);color:var(--white);font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;" onclick="event.stopPropagation();openEventPage('${ev.id}')">參加</button>
+            <button class="activity-card-btn line-orange" onclick="event.stopPropagation();openEventPage('${ev.id}')">查看</button>
           </div>
         </div>`;
     });
   } catch(e) { console.warn('load events failed:', e); }
 
   const calCard = `
-    <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);border-left:4px solid var(--green-mid);padding:16px 20px;margin-bottom:16px;position:relative;overflow:hidden;">
-      <span style="position:absolute;top:12px;right:16px;font-size:14px;opacity:.55;">🌱</span>
-      <div style="display:flex;align-items:center;gap:16px;">
-        <div style="display:flex;flex-direction:column;align-items:center;background:var(--bg);color:var(--text-muted);border-radius:8px;padding:8px 12px;min-width:50px;text-align:center;font-size:11px;">
-          <div>${mo} 月</div>
-          <div style="font-size:20px;font-weight:700;line-height:1.2;color:var(--text);">${dy}</div>
-          <div>週${weekday}</div>
-        </div>
-        <div style="flex:1;padding-right:20px;">
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">${greeting}，${name}</div>
-          <div style="font-size:17px;font-weight:500;color:var(--text);line-height:1.7;">${getDailyQuote(today)}</div>
-        </div>
+    <div class="activity-card" style="cursor:default;margin-bottom:16px;">
+      <div class="activity-card-stripe" style="background:var(--green-mid);"></div>
+      <div style="padding:16px 18px;flex:1;min-width:0;position:relative;">
+        <span style="position:absolute;top:12px;right:14px;font-size:14px;opacity:.55;">🌱</span>
+        <div style="font-size:13px;color:var(--text-muted);padding-right:22px;">${mo} 月 ${dy} 日 週${weekday} · ${greeting}，${name}</div>
+        <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;color:var(--text);line-height:1.7;margin-top:6px;letter-spacing:.02em;">${getDailyQuote(today)}</div>
       </div>
-      ${liveEventHtml}
-      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,oklch(85% 0.04 158),oklch(75% 0.05 158),oklch(85% 0.04 158));opacity:.45;"></div>
     </div>`;
+  const eventsHtml = liveEventHtml
+    ? `<div class="plaza-sec muted">近期活動</div><div class="plaza-grid" style="margin-bottom:20px;">${liveEventHtml}</div>`
+    : '';
 
-  // 能量紀錄卡（脈搏大按鈕，始終置頂）
+  // 能量紀錄卡：參加了才出現，排在「我的練習」第一張
   const maxPulse = 10;
-  const pulseDots = Array.from({length: maxPulse}, (_, i) =>
-    `<div style="width:8px;height:8px;border-radius:50%;background:${i < enLogs.length ? 'var(--orange)' : 'oklch(88% 0.02 60)'};"></div>`
-  ).join('');
+  const pulseDots = Array.from({length: maxPulse}, (_, i) => `<span class="${i < enLogs.length ? 'on' : ''}"></span>`).join('');
   const energyCard = `
-    <div style="background:var(--orange-light);border-radius:14px;border:1.5px solid oklch(78% 0.04 54);padding:18px 20px;margin-bottom:20px;cursor:pointer;" onclick="switchPage('energy')">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div>
-          <div style="font-size:16px;font-weight:700;color:var(--text);">當下能量紀錄</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">隨時記下這一刻的感受</div>
+    <div class="activity-card" onclick="togglePlazaExpand('energy-v1')">
+      <div class="activity-card-stripe orange"></div>
+      <div class="activity-card-body" style="flex-direction:column;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+          <div class="activity-card-info" style="min-width:0;">
+            <div class="activity-card-name">當下能量紀錄</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <div class="pulse-dots">${pulseDots}</div>
+              <span style="font-size:12px;color:var(--text-muted);">今天 ${enLogs.length} 筆</span>
+            </div>
+          </div>
+          <button class="energy-rec-btn" onclick="event.stopPropagation();switchPage('energy')">${icon('zap', 16)}記錄</button>
         </div>
-        ${enLogs.length > 0 ? `<div style="font-size:12px;font-weight:600;color:var(--orange);">已記 ${enLogs.length} 筆</div>` : ''}
+        <div class="plaza-expand-actions" id="plaza-expand-energy-v1" style="display:none;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="display:flex;gap:8px;">
+            <button style="flex:1;padding:10px 0;border-radius:8px;background:var(--orange);color:var(--white);border:none;font-size:14px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();switchPage('energy')">看今天的紀錄</button>
+            <button style="padding:10px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-size:14px;cursor:pointer;" onclick="event.stopPropagation();leaveActivity('energy-v1')">取消參加</button>
+          </div>
+        </div>
       </div>
-      <div style="display:flex;gap:4px;margin-bottom:12px;">${pulseDots}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">今天的能量脈搏</div>
-      <button style="width:100%;background:var(--orange);color:var(--white);border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:0.02em;" onclick="event.stopPropagation();switchPage('energy')"><span style="display:inline-flex;align-items:center;gap:8px;">${icon('zap', 18)}記錄當下</span></button>
     </div>`;
 
   // 分「我的練習」和「探索更多」
-  const joined = ACTIVITIES.filter(a => a.type !== 'energy' && joinedIds.includes(a.id));
-  const notJoined = ACTIVITIES.filter(a => a.type !== 'energy' && !joinedIds.includes(a.id));
+  // 能量紀錄也是一個練習：參加了排第一張
+  const joined = ACTIVITIES.filter(a => joinedIds.includes(a.id)).sort((a,b) => (b.type==='energy') - (a.type==='energy'));
+  const notJoined = ACTIVITIES.filter(a => !joinedIds.includes(a.id));
 
   // 人生週曆：這週還沒寫就提醒
   let lwPlazaHint = '';
@@ -1572,7 +1584,7 @@ async function renderPlaza() {
   // 查詢各活動的參加人數
   let actCounts = {};
   if (currentUser) {
-    await Promise.all(ACTIVITIES.filter(a => a.type !== 'energy').map(async a => {
+    await Promise.all(ACTIVITIES.map(async a => {
       try {
         const c = await getCountFromServer(query(collection(db,'plazaMembers'), where('joinedActivities','array-contains',a.id)));
         actCounts[a.id] = c.data().count;
@@ -1581,6 +1593,7 @@ async function renderPlaza() {
   }
 
   function renderActivityCard(act, isJoined) {
+    if (isJoined && act.type === 'energy') return energyCard;
     const colorClass = act.color === 'green' ? '' : act.color;
     const count = actCounts[act.id] || 0;
     const countLabel = count > 0 ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${count} 人在練</div>` : '';
@@ -1624,7 +1637,7 @@ async function renderPlaza() {
   }
 
   const joinedHtml = joined.length > 0
-    ? `<div style="font-size:13px;font-weight:600;color:var(--green);letter-spacing:.5px;margin-bottom:10px;">我的練習</div>
+    ? `<div class="plaza-sec">我的練習</div>
        <div class="plaza-grid">${joined.map(a => renderActivityCard(a, true)).join('')}</div>`
     : `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;margin-bottom:16px;">還沒有參加任何練習，去下方探索吧</div>`;
 
@@ -1636,11 +1649,8 @@ async function renderPlaza() {
     : '';
 
   container.innerHTML = `
-    <div style="padding:4px 0 4px;">
-      <div style="font-size:13px;color:var(--text-muted);">${formatDate(today)}</div>
-    </div>
     ${calCard}
-    ${energyCard}
+    ${eventsHtml}
     ${joinedHtml}
     ${notJoinedHtml}
     <div style="margin-top:20px;text-align:center;">
@@ -1676,6 +1686,8 @@ window.showDetail = function(actId) {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}</div>`;
   } else if (act.type === 'simple') {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">${act.desc}。每天打勾一次。</div>`;
+  } else if (act.type === 'energy') {
+    detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">一天當中隨時記下這一刻的能量和感受，不限次數。參加後會排在廣場「我的練習」第一張，方便隨手記錄。這個練習不算進成長進度和金幣。</div>`;
   } else if (act.type === 'weekly') {
     detailBody = `<div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:16px;">把人生攤成一週一格，從出生排到 100 歲。每週一次：選這週過得不錯或不好，寫下這週的記事，再給自己一句悄悄話。過去的週也可以補寫。<br><br>需要填寫出生日期，只有你自己看得到。這個練習不算進成長進度和金幣。</div>`;
   }
@@ -1691,7 +1703,7 @@ window.showDetail = function(actId) {
     </div>
     ${detailBody}
     ${isJoined
-      ? `<button class="btn-complete" onclick="switchPage('practice')">開始練習</button>
+      ? `<button class="btn-complete" onclick="switchPage('${act.type === 'energy' ? 'energy' : 'practice'}')">開始練習</button>
          <button class="btn-secondary" style="color:oklch(55% 0.19 25);border-color:oklch(55% 0.19 25);" onclick="leaveActivity('${actId}')">取消參加</button>`
       : `<button class="btn-complete" onclick="joinActivity('${actId}')">參加這個練習</button>`}`;
 
