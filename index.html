@@ -512,6 +512,14 @@ body {
 .lw-entry-head i { width:10px; height:10px; border-radius:2px; display:inline-block; }
 .lw-entry-label { font-size:11px; color:var(--text-muted); margin-top:8px; }
 .lw-entry-text { font-size:14px; line-height:1.7; color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+#lw-section { scroll-margin-top:80px; }
+.lw-page { display:grid; grid-template-columns:minmax(0,1fr); gap:0 20px; align-items:start; }
+@media (min-width:1100px) {
+  .lw-page-inner { max-width:1080px; }
+  .lw-page { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
+  .lw-page #lw-card-wrap { margin-top:28px; }
+  .lw-page .lw-grid { max-width:none; }
+}
 .lw-hint { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--orange); margin-top:6px; }
 .date-nav-label { font-size:14px; font-weight:600; color:var(--text); }
 
@@ -778,6 +786,10 @@ body {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
       今日練習
     </button>
+    <button class="desktop-nav-item" id="dnav-weekly" onclick="switchPage('weekly')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+      每週紀錄
+    </button>
     <button class="desktop-nav-item" id="dnav-records" onclick="switchPage('records')">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       我的小窩
@@ -807,6 +819,7 @@ body {
     <div class="page" id="page-practice"><div class="page-inner"><div id="guest-banner-practice"></div><div id="practice-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-detail"><div class="page-inner"><div id="detail-content"></div></div></div>
     <div class="page" id="page-energy"><div class="page-inner"><div id="energy-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
+    <div class="page" id="page-weekly"><div class="page-inner lw-page-inner"><div id="guest-banner-weekly"></div><div class="page-title">每週紀錄</div><div id="weekly-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-records"><div class="page-inner"><div id="guest-banner-records"></div><div class="page-title">我的小窩</div><div id="records-content"><div class="loading-screen" style="min-height:200px;"><div class="spinner"></div></div></div></div></div>
     <div class="page" id="page-profile"><div class="page-inner"><div class="page-title">會員資料</div><div id="profile-content"></div></div></div>
     <div class="page" id="page-admin"><div class="page-inner"><div class="page-title">會員管理</div><div id="admin-content"></div></div></div>
@@ -822,6 +835,10 @@ body {
       <button class="nav-item" id="nav-practice" onclick="switchPage('practice')">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         今日練習
+      </button>
+      <button class="nav-item" id="nav-weekly" onclick="switchPage('weekly')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+        每週紀錄
       </button>
       <button class="nav-item" id="nav-records" onclick="switchPage('records')">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -1154,8 +1171,8 @@ window.requireLogin = function(action) {
 
 window.switchPage = function(page) {
   // 需要登入才能進的頁面
-  if (['practice','records','energy','profile','admin','admin-events','admin-event-edit','event'].includes(page) && !currentUser) {
-    pendingAfterLogin = (page === 'practice' || page === 'records' || page === 'energy' || page === 'profile') ? () => switchPage(page) : null;
+  if (['practice','weekly','records','energy','profile','admin','admin-events','admin-event-edit','event'].includes(page) && !currentUser) {
+    pendingAfterLogin = (page === 'practice' || page === 'weekly' || page === 'records' || page === 'energy' || page === 'profile') ? () => switchPage(page) : null;
     showLoginPrompt();
     return;
   }
@@ -1168,6 +1185,7 @@ window.switchPage = function(page) {
   renderGuestBanners();
   if (page === 'plaza')    renderPlaza();
   if (page === 'practice') renderPractice();
+  if (page === 'weekly')   { if (!lwKeepWeek) lwWeek = null; lwKeepWeek = false; renderWeekly(); }
   if (page === 'records')  renderRecords();
   if (page === 'energy')   {
     // 從「記錄當下」進來：今天就直接展開現在這個小時
@@ -1390,7 +1408,7 @@ function guestBannerHTML() {
   </div>`;
 }
 function renderGuestBanners() {
-  ['plaza','practice','records'].forEach(p => {
+  ['plaza','practice','weekly','records'].forEach(p => {
     const el = document.getElementById(`guest-banner-${p}`);
     if (el) el.innerHTML = guestBannerHTML();
   });
@@ -1522,8 +1540,8 @@ window.joinActivity = async function(actId) {
     } catch(e) { alert('儲存失敗：'+e.message); return; }
     syncPlazaMembers(joinedIds);
   }
-  // 人生週曆：參加後直接到今日練習，先填生日
-  switchPage(actId === LW_ID ? 'practice' : 'plaza');
+  // 人生週曆：參加後直接到每週紀錄，先填生日
+  switchPage(actId === LW_ID ? 'weekly' : 'plaza');
 };
 
 window.leaveActivity = async function(actId) {
@@ -1785,7 +1803,7 @@ async function renderPlaza() {
             </div>
             <div class="plaza-expand-actions" id="plaza-expand-${act.id}" style="display:none;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
               <div style="display:flex;gap:8px;">
-                <button style="flex:1;padding:10px 0;border-radius:8px;background:var(--green);color:var(--white);border:none;font-size:14px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();switchPage('practice')">繼續練習</button>
+                <button style="flex:1;padding:10px 0;border-radius:8px;background:var(--green);color:var(--white);border:none;font-size:14px;font-weight:600;cursor:pointer;" onclick="event.stopPropagation();switchPage('${act.id === LW_ID ? 'weekly' : 'practice'}')">繼續練習</button>
                 <button style="padding:10px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-size:14px;cursor:pointer;" onclick="event.stopPropagation();leaveActivity('${act.id}')">取消參加</button>
               </div>
             </div>
@@ -1873,7 +1891,7 @@ window.showDetail = function(actId) {
     </div>
     ${detailBody}
     ${isJoined
-      ? `<button class="btn-complete" onclick="switchPage('${act.type === 'energy' ? 'energy' : 'practice'}')">開始練習</button>
+      ? `<button class="btn-complete" onclick="switchPage('${act.type === 'energy' ? 'energy' : act.type === 'weekly' ? 'weekly' : 'practice'}')">開始練習</button>
          <button class="btn-secondary" style="color:oklch(55% 0.19 25);border-color:oklch(55% 0.19 25);" onclick="leaveActivity('${actId}')">取消參加</button>`
       : `<button class="btn-complete" onclick="joinActivity('${actId}')">參加這個練習</button>`}`;
 
@@ -1898,26 +1916,15 @@ async function renderPractice() {
   else label = formatDate(dateKey);
 
   const myActivities = ACTIVITIES.filter(a => !NON_DAILY_IDS.includes(a.id) && joinedIds.includes(a.id));
-  const hasLW = joinedIds.includes(LW_ID);
-  let lwHtml = '';
-  if (hasLW) {
-    await lwLoadAll();
-    if (lwWeekForDate !== dateKey) { lwWeek = isoWeekOf(dateKey); lwWeekForDate = dateKey; }
-    lwHtml = `<div id="lw-section" style="margin-top:24px;">${renderLifeWeeksSection()}</div>`;
-  }
-
-  if (myActivities.length === 0 && hasLW) {
-    container.innerHTML = lwHtml;
-    lwAfterRender();
-    return;
-  }
-
   if (myActivities.length === 0) {
+    // 只參加了人生週曆（每週）：告訴他在哪裡寫
+    const onlyWeekly = joinedIds.includes(LW_ID);
     container.innerHTML = `
       <div class="empty-state">
-        <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px;">還沒有參加任何練習</div>
-        <div style="font-size:13px;">去廣場探索，選擇你想參加的活動</div>
-        <button class="btn-outline-green" style="max-width:200px;margin:16px auto 0;" onclick="switchPage('plaza')">前往廣場</button>
+        <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:8px;">${onlyWeekly ? '今日練習放每天的練習' : '還沒有參加任何練習'}</div>
+        <div style="font-size:13px;">${onlyWeekly ? '人生週曆在「每週紀錄」寫。想多做每天的練習，可以去廣場看看' : '去廣場探索，選擇你想參加的活動'}</div>
+        ${onlyWeekly ? `<button class="btn-outline-green" style="max-width:200px;margin:16px auto 0;" onclick="switchPage('weekly')">前往每週紀錄</button>` : ''}
+        <button class="btn-outline-green" style="max-width:200px;margin:${onlyWeekly ? '8px' : '16px'} auto 0;" onclick="switchPage('plaza')">前往廣場</button>
       </div>`;
     return;
   }
@@ -1948,12 +1955,10 @@ async function renderPractice() {
     <div style="display:flex;gap:8px;margin-top:20px;">
       <button class="btn-outline-green" style="flex:1;" onclick="copyPracticeText()">複製文字</button>
       <button class="btn-outline-green" style="flex:1;" onclick="exportPracticeImage()">匯出圖片</button>
-    </div>
-    ${lwHtml}`;
+    </div>`;
 
   // 綁定事件
   bindPracticeEvents();
-  lwAfterRender();
 }
 
 function renderActivitySection(act, dateKey) {
@@ -2772,12 +2777,12 @@ window.enPageJumpYesterday = async function() {
 // ════════════════════════════════════════
 const LW_ID = 'lifeweeks-v1';
 let lwAll = null;            // { 'YYYY-Www': { mood, note, whisper } }；null = 還沒載入
-let lwWeek = null;           // 今日練習裡正在看的週 { y, w }
-let lwWeekForDate = null;    // lwWeek 是依哪一天設定的（日期切換時跟著換週）
+let lwWeek = null;           // 每週紀錄頁正在看的週 { y, w }；null = 這週
+let lwKeepWeek = false;      // 換到每週紀錄頁時，保留 lwWeek（從週曆點某週進來）
 let lwSaveTimer = null;
 let lwPending = null;        // 等待自動儲存的週
-let lwGridOpen = false;      // 小窩週曆卡是否展開
-let lwYearOpen = null;       // 小窩裡點開的年份
+let lwGridOpen = null;       // 週曆卡是否展開；null = 第一次，寬螢幕預設展開
+let lwYearOpen = null;       // 週曆裡點開的年份
 let lwScrollToSection = false;
 
 function escHtml(s) {
@@ -2884,11 +2889,40 @@ window.lwSaveBirthday = async function() {
     await setDoc(doc(db, 'users', currentUser.uid), { birthday: v, updatedAt: serverTimestamp() }, { merge: true });
   } catch (e) { alert('儲存失敗：' + e.message); return; }
   userBirthday = v;
-  if (document.getElementById('page-records')?.classList.contains('active')) renderRecords();
-  else renderPractice();
+  renderWeekly();
 };
 
-// ── 今日練習裡的每週打卡 ──
+// ── 每週紀錄頁：左邊寫這週，右邊看人生週曆 ──
+async function renderWeekly() {
+  const container = document.getElementById('weekly-content');
+  if (!container || !currentUser) return;
+  if (!joinedIds.includes(LW_ID)) {
+    const act = ACTIVITIES.find(a => a.id === LW_ID);
+    container.innerHTML = `
+      <div class="card" style="text-align:center;padding:28px 20px;max-width:520px;margin:0 auto;">
+        <div style="line-height:0;margin-bottom:12px;">${icon(act.icon, 30, act.color, 1.5)}</div>
+        <div style="font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;margin-bottom:8px;">人生週曆</div>
+        <div style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:18px;">把人生攤成一週一格，從出生排到 100 歲。每週一次：這週過得好不好、記下這週的事，再給自己一句悄悄話。</div>
+        <button class="btn-complete" onclick="joinActivity('${LW_ID}')">參加人生週曆</button>
+      </div>`;
+    return;
+  }
+  await lwLoadAll();
+  if (!document.getElementById('page-weekly')?.classList.contains('active')) return;
+  if (!userBirthday) {
+    container.innerHTML = `<div id="lw-section" style="max-width:520px;">${renderLifeWeeksSection()}</div>`;
+    return;
+  }
+  if (lwGridOpen === null) lwGridOpen = window.matchMedia('(min-width:1100px)').matches;
+  container.innerHTML = `
+    <div class="lw-page">
+      <div id="lw-section">${renderLifeWeeksSection()}</div>
+      <div id="lw-card-wrap">${renderLifeCardHtml()}</div>
+    </div>`;
+  lwAfterRender();
+}
+
+// ── 每週打卡 ──
 function renderLifeWeeksSection() {
   const head = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -2929,13 +2963,15 @@ function renderLifeWeeksSection() {
 function lwAfterRender() {
   if (!lwScrollToSection) return;
   lwScrollToSection = false;
-  document.getElementById('lw-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // 電腦版左右兩欄時打卡已經在畫面上，不用捲；手機版捲到打卡
+  const el = document.getElementById('lw-section');
+  if (el && el.getBoundingClientRect().top < 60) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 window.lwSetMood = function(m) {
   const e = lwEntry();
   e.mood = e.mood === m ? '' : m;
   lwScheduleSave();
-  renderPractice();
+  renderWeekly();
 };
 window.lwInput = function(field, value) {
   lwEntry()[field] = value;
@@ -2949,7 +2985,7 @@ window.lwMoveWeek = function(dir) {
     if (lwCmp(next, lwNow()) > 0 || lwCmp(next, lwBirth()) < 0) return;
     lwWeek = next;
   }
-  renderPractice();
+  renderWeekly();
 };
 
 // ── 我的小窩：週曆卡 ──
@@ -3077,7 +3113,7 @@ window.lwGridClick = function(ev) {
   if (y < b.y || y > n.y) return;   // 還沒到的年份沒有東西可看
   lwOpenYear(y === lwYearOpen ? null : y);
 };
-// 點某一週：有紀錄就跳到那筆；要修改或還沒寫，就到今日練習的那一週
+// 點某一週：有紀錄就跳到那筆；要修改或還沒寫，就在同一頁切到那一週
 window.lwPickWeek = function(y, w, edit = false) {
   const el = document.getElementById(`lw-entry-${y}-${w}`);
   if (el && !edit) {
@@ -3086,10 +3122,11 @@ window.lwPickWeek = function(y, w, edit = false) {
     setTimeout(() => el.classList.remove('flash'), 900);
     return;
   }
+  lwFlush();
   lwWeek = { y, w };
-  lwWeekForDate = getPracticeDate();
   lwScrollToSection = true;
-  switchPage('practice');
+  if (document.getElementById('page-weekly')?.classList.contains('active')) renderWeekly();
+  else { lwKeepWeek = true; switchPage('weekly'); }
 };
 
 // ════════════════════════════════════════
@@ -3384,16 +3421,10 @@ async function renderRecords() {
         ${growthRows}
       </div>` : '';
 
-    let lifeHtml = '';
-    if (joinedIds.includes(LW_ID)) {
-      await lwLoadAll();
-      lifeHtml = `<div id="lw-card-wrap">${renderLifeCardHtml()}</div>`;
-    }
 
     container.innerHTML = `
       ${checkGridHtml}
       ${growthHtml}
-      ${lifeHtml}
       ${renderWeekCard(tw, thisWeekLabel, lwHasData ? lw : null)}
       ${lwHasData ? renderWeekCard(lw, lastWeekLabel, null) : ''}
       ${!lwHasData && tw.practiceDays === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;">開始練習後，統計報表會出現在這裡</div>` : ''}
